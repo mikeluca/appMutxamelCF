@@ -379,9 +379,9 @@ String mensajeErrorFamilia(AppLocalizations t, Object? error) {
     return t.familyTooManyAttempts;
   }
 
-  // El registro está cerrado en el servidor (403 REGISTRO_NO_DISPONIBLE): su mensaje, que no es un "sin permiso".
+  // El registro está cerrado en el servidor (REGISTRO_NO_DISPONIBLE, hoy con 409; antes 403): su mensaje, que no es un
+  // "sin permiso". Se reconoce por el campo "estado", sea cual sea el código.
   if (error is ApiException &&
-      error.statusCode == 403 &&
       error.datos is Map<String, dynamic> &&
       (error.datos as Map<String, dynamic>)['estado'] ==
           'REGISTRO_NO_DISPONIBLE' &&

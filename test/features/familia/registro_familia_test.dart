@@ -505,24 +505,31 @@ void main() {
       },
     );
 
-    testWidgets(
-      'un 403 REGISTRO_NO_DISPONIBLE enseña su mensaje, sin pasos siguientes',
-      (tester) async {
-        const mensaje =
-            'El registro de familias estará disponible próximamente. Mientras tanto, pide la invitación a tu entrenador o al club.';
-        backend.registro = () =>
-            json({'estado': 'REGISTRO_NO_DISPONIBLE', 'mensaje': mensaje}, 403);
-        await conRegistro(tester, () async {
-          await _hastaCasillas(tester);
-          await _marcarCasillas(tester);
-          await _siguiente(tester);
-          expect(find.text(mensaje), findsOneWidget);
-          expect(find.text('No tienes permiso para hacer esto.'), findsNothing);
-          expect(find.byType(CodigoFamiliaPage), findsNothing);
-          expect(backend.veces('/solicitudes-familia'), 1);
-        });
-      },
-    );
+    for (final codigo in [409, 403]) {
+      testWidgets(
+        'un $codigo REGISTRO_NO_DISPONIBLE enseña su mensaje, sin pasos siguientes',
+        (tester) async {
+          const mensaje =
+              'El registro de familias estará disponible próximamente. Mientras tanto, pide la invitación a tu entrenador o al club.';
+          backend.registro = () => json({
+            'estado': 'REGISTRO_NO_DISPONIBLE',
+            'mensaje': mensaje,
+          }, codigo);
+          await conRegistro(tester, () async {
+            await _hastaCasillas(tester);
+            await _marcarCasillas(tester);
+            await _siguiente(tester);
+            expect(find.text(mensaje), findsOneWidget);
+            expect(
+              find.text('No tienes permiso para hacer esto.'),
+              findsNothing,
+            );
+            expect(find.byType(CodigoFamiliaPage), findsNothing);
+            expect(backend.veces('/solicitudes-familia'), 1);
+          });
+        },
+      );
+    }
     testWidgets('demasiados intentos', (tester) async {
       backend.registro = () => json({
         'codigo': 'DEMASIADOS_INTENTOS',
