@@ -4468,7 +4468,7 @@ class AppLocalizationsEs extends AppLocalizations {
   }
 
   @override
-  String get navGame => 'Mutxigol';
+  String get navGame => 'Fan Zone';
 
   @override
   String get homeSeeAllNews => 'Ver todas las noticias';
@@ -4861,4 +4861,37 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get matchesFilterMine => 'Mis equipos';
+
+  @override
+  String get fanZoneTitle => 'Fan Zone';
+
+  @override
+  String get fanZoneSongCard => 'Canción del club';
+
+  @override
+  String get fanZoneLyrics => 'Letra';
+
+  @override
+  String get fanZoneListenSpotify => 'Escuchar en Spotify';
+
+  @override
+  String get fanZoneWatchYoutube => 'Ver en YouTube';
+
+  @override
+  String get fanZoneGamesSection => 'Juegos de Mutxigol';
+
+  @override
+  String get fanZonePlaySong => 'Reproducir la canción';
+
+  @override
+  String get fanZonePauseSong => 'Pausar la canción';
+
+  @override
+  String get fanZoneLoadingSong => 'Cargando la canción';
+
+  @override
+  String get fanZoneSongPosition => 'Posición de la canción';
+
+  @override
+  String get fanZoneSongError => 'No se ha podido reproducir la canción';
 }

@@ -7740,7 +7740,7 @@ abstract class AppLocalizations {
   /// No description provided for @navGame.
   ///
   /// In es, this message translates to:
-  /// **'Mutxigol'**
+  /// **'Fan Zone'**
   String get navGame;
 
   /// No description provided for @homeSeeAllNews.
@@ -8408,6 +8408,72 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'Mis equipos'**
   String get matchesFilterMine;
+
+  /// No description provided for @fanZoneTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Fan Zone'**
+  String get fanZoneTitle;
+
+  /// No description provided for @fanZoneSongCard.
+  ///
+  /// In es, this message translates to:
+  /// **'Canción del club'**
+  String get fanZoneSongCard;
+
+  /// No description provided for @fanZoneLyrics.
+  ///
+  /// In es, this message translates to:
+  /// **'Letra'**
+  String get fanZoneLyrics;
+
+  /// No description provided for @fanZoneListenSpotify.
+  ///
+  /// In es, this message translates to:
+  /// **'Escuchar en Spotify'**
+  String get fanZoneListenSpotify;
+
+  /// No description provided for @fanZoneWatchYoutube.
+  ///
+  /// In es, this message translates to:
+  /// **'Ver en YouTube'**
+  String get fanZoneWatchYoutube;
+
+  /// No description provided for @fanZoneGamesSection.
+  ///
+  /// In es, this message translates to:
+  /// **'Juegos de Mutxigol'**
+  String get fanZoneGamesSection;
+
+  /// No description provided for @fanZonePlaySong.
+  ///
+  /// In es, this message translates to:
+  /// **'Reproducir la canción'**
+  String get fanZonePlaySong;
+
+  /// No description provided for @fanZonePauseSong.
+  ///
+  /// In es, this message translates to:
+  /// **'Pausar la canción'**
+  String get fanZonePauseSong;
+
+  /// No description provided for @fanZoneLoadingSong.
+  ///
+  /// In es, this message translates to:
+  /// **'Cargando la canción'**
+  String get fanZoneLoadingSong;
+
+  /// No description provided for @fanZoneSongPosition.
+  ///
+  /// In es, this message translates to:
+  /// **'Posición de la canción'**
+  String get fanZoneSongPosition;
+
+  /// No description provided for @fanZoneSongError.
+  ///
+  /// In es, this message translates to:
+  /// **'No se ha podido reproducir la canción'**
+  String get fanZoneSongError;
 }
 
 class _AppLocalizationsDelegate

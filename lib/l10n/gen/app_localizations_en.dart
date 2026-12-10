@@ -4427,7 +4427,7 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get navGame => 'Mutxigol';
+  String get navGame => 'Fan Zone';
 
   @override
   String get homeSeeAllNews => 'See all news';
@@ -4818,4 +4818,37 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get matchesFilterMine => 'My teams';
+
+  @override
+  String get fanZoneTitle => 'Fan Zone';
+
+  @override
+  String get fanZoneSongCard => 'Club song';
+
+  @override
+  String get fanZoneLyrics => 'Lyrics';
+
+  @override
+  String get fanZoneListenSpotify => 'Listen on Spotify';
+
+  @override
+  String get fanZoneWatchYoutube => 'Watch on YouTube';
+
+  @override
+  String get fanZoneGamesSection => 'Mutxigol games';
+
+  @override
+  String get fanZonePlaySong => 'Play the song';
+
+  @override
+  String get fanZonePauseSong => 'Pause the song';
+
+  @override
+  String get fanZoneLoadingSong => 'Loading the song';
+
+  @override
+  String get fanZoneSongPosition => 'Song position';
+
+  @override
+  String get fanZoneSongError => 'The song could not be played';
 }

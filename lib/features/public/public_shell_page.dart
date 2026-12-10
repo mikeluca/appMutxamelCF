@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../../l10n/gen/app_localizations.dart';
+import '../fanzone/audio/reproductor_club.dart';
 import '../club/pages/club_info_page.dart';
 import '../home/home_page.dart';
 import '../matches/pages/matches_page.dart';
@@ -10,7 +11,7 @@ import '../juego/pages/mutxigol_page.dart';
 import '../store/pages/store_page.dart';
 
 class PublicShellPage extends StatefulWidget {
-  /// Las pestañas (en este orden: Inicio, Mutxigol, Partidos, Tienda, Club). Solo se pasan en los tests, para no
+  /// Las pestañas (en este orden: Inicio, Fan Zone, Partidos, Tienda, Club). Solo se pasan en los tests, para no
   /// levantar pantallas que necesitan red o WebView; sin ellas, las de siempre.
   @visibleForTesting
   final List<Widget>? paginas;
@@ -69,6 +70,9 @@ class _PublicShellPageState extends State<PublicShellPage> {
   }
 
   void _seleccionar(int index) {
+    // Al cambiar de pestaña la canción del club se pausa (y no se reanuda sola al volver).
+    if (index != _currentIndex) ReproductorClub.pausar();
+
     setState(() {
       _currentIndex = index;
     });
@@ -88,7 +92,7 @@ class _PublicShellPageState extends State<PublicShellPage> {
 
     final items = <(Widget, Widget, String)>[
       (const Icon(Icons.home_outlined), const Icon(Icons.home), t.navHome),
-      // La pestaña de Mutxigol lleva su cara (con la equipación elegida) recortada en círculo.
+      // La pestaña de la Fan Zone lleva la cara de Mutxigol (con la equipación elegida) recortada en círculo.
       (
         const _CaraMutxigol(seleccionada: false),
         const _CaraMutxigol(seleccionada: true),

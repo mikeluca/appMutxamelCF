@@ -1591,7 +1591,7 @@
   "ffcvCreatedClubs": "Clubs creats sense escut: {clubes}",
   "@ffcvCreatedClubs": { "placeholders": { "clubes": { "type": "String" } } },
 
-  "navGame": "Mutxigol",
+  "navGame": "Fan Zone",
   "homeSeeAllNews": "Veure totes les notícies",
 
   "gameTitle": "Mutxigol",
@@ -1728,5 +1728,17 @@
   "pendingAllDone": "Tot al dia ✓",
   "pendingSeeAll": "Veure'ls tots",
   "matchesFilterAll": "Tots",
-  "matchesFilterMine": "Els meus equips"
+  "matchesFilterMine": "Els meus equips",
+  "fanZoneTitle": "Fan Zone",
+  "fanZoneSongCard": "Cançó del club",
+  "fanZoneLyrics": "Lletra",
+  "fanZoneListenSpotify": "Escoltar a Spotify",
+  "fanZoneWatchYoutube": "Veure a YouTube",
+  "fanZoneGamesSection": "Jocs de Mutxigol",
+  "fanZonePlaySong": "Reproduir la cançó",
+  "fanZonePauseSong": "Pausar la cançó",
+  "fanZoneLoadingSong": "Carregant la cançó",
+  "fanZoneSongPosition": "Posició de la cançó",
+  "fanZoneSongError": "No s'ha pogut reproduir la cançó"
+
 }

@@ -33,6 +33,8 @@ dependencies:
   firebase_crashlytics: 6.1.0
   add_2_calendar: ^3.1.1
   file_picker: ^13.4.1
+  just_audio: ^0.10.6
+  audio_session: ^0.2.4
 
 dev_dependencies:
   flutter_test:

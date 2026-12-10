@@ -1591,7 +1591,7 @@
   "ffcvCreatedClubs": "Clubs created without a crest: {clubes}",
   "@ffcvCreatedClubs": { "placeholders": { "clubes": { "type": "String" } } },
 
-  "navGame": "Mutxigol",
+  "navGame": "Fan Zone",
   "homeSeeAllNews": "See all news",
 
   "gameTitle": "Mutxigol",
@@ -1728,5 +1728,17 @@
   "pendingAllDone": "All caught up ✓",
   "pendingSeeAll": "See all",
   "matchesFilterAll": "All",
-  "matchesFilterMine": "My teams"
+  "matchesFilterMine": "My teams",
+  "fanZoneTitle": "Fan Zone",
+  "fanZoneSongCard": "Club song",
+  "fanZoneLyrics": "Lyrics",
+  "fanZoneListenSpotify": "Listen on Spotify",
+  "fanZoneWatchYoutube": "Watch on YouTube",
+  "fanZoneGamesSection": "Mutxigol games",
+  "fanZonePlaySong": "Play the song",
+  "fanZonePauseSong": "Pause the song",
+  "fanZoneLoadingSong": "Loading the song",
+  "fanZoneSongPosition": "Song position",
+  "fanZoneSongError": "The song could not be played"
+
 }

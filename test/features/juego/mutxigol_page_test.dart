@@ -80,7 +80,10 @@ void main() {
       // Cada tarjeta lleva su pose.
       expect(imagenDe(ImagenesMutxigol.pose(Equipacion.azul, PoseMutxigol.atrapando)), findsOneWidget);
       expect(imagenDe(ImagenesMutxigol.pose(Equipacion.azul, PoseMutxigol.salto)), findsOneWidget);
-      expect(imagenDe(ImagenesMutxigol.pose(Equipacion.azul, PoseMutxigol.cara)), findsOneWidget);
+      // La cara sale en la tarjeta de Parejas y en el encabezado de la sección de juegos.
+      expect(imagenDe(ImagenesMutxigol.pose(Equipacion.azul, PoseMutxigol.cara)), findsNWidgets(2));
+      expect(find.byKey(const ValueKey('seccion-juegos')), findsOneWidget);
+      expect(find.text('Juegos de Mutxigol'), findsOneWidget);
     });
 
     testWidgets('la tarjeta de Atrapa tiene el botón "¿Cómo se juega?" con la leyenda', (tester) async {

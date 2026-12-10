@@ -4,6 +4,9 @@ import '../../../core/network/api_client.dart';
 import '../../../core/utils/mensaje_error.dart';
 import '../../../core/widget/club_app_bar_title.dart';
 import '../../../l10n/gen/app_localizations.dart';
+import '../../fanzone/audio/reproductor_club.dart';
+import '../../fanzone/services/fanzone_service.dart';
+import '../../fanzone/widgets/tarjeta_cancion_club.dart';
 import '../../auth/services/auth_manager.dart';
 import '../estado_mutxigol.dart';
 import '../models/juego_modelos.dart';
@@ -14,12 +17,21 @@ import '../widgets/leyenda_atrapa.dart';
 import 'partida_juego_page.dart';
 import 'ranking_juego_page.dart';
 
-/// La pestaña Mutxigol: la mascota con su equipación, los tres juegos (con tu récord si hay sesión), el ranking y el
+/// La pestaña Fan Zone: la canción del club y, debajo, la sección de juegos de Mutxigol: la mascota con su equipación, los tres juegos (con tu récord si hay sesión), el ranking y el
 /// alias. Sin sesión se puede jugar pero no se guarda nada; la equipación vale mientras la app está abierta.
 class MutxigolPage extends StatefulWidget {
-  const MutxigolPage({super.key, this.servicio = const JuegoService()});
+  const MutxigolPage({
+    super.key,
+    this.servicio = const JuegoService(),
+    this.fanZone = const FanZoneService(),
+    this.abrirUrl = abrirFueraDeLaApp,
+  });
 
   final JuegoService servicio;
+
+  /// La canción del club (arriba de la página) y cómo se abren Spotify y YouTube.
+  final FanZoneService fanZone;
+  final Future<bool> Function(Uri url) abrirUrl;
 
   @override
   State<MutxigolPage> createState() => _MutxigolPageState();
@@ -179,6 +191,11 @@ class _MutxigolPageState extends State<MutxigolPage> {
   }
 
   Future<void> _jugar(Juego juego) async {
+    // Al entrar en una partida la canción se pausa.
+    await ReproductorClub.pausar();
+
+    if (!mounted) return;
+
     await Navigator.push(
       context,
       MaterialPageRoute(
@@ -214,7 +231,7 @@ class _MutxigolPageState extends State<MutxigolPage> {
     final t = _t;
 
     return Scaffold(
-      appBar: AppBar(title: ClubAppBarTitle(titulo: t.gameTitle)),
+      appBar: AppBar(title: ClubAppBarTitle(titulo: t.fanZoneTitle)),
       body: ValueListenableBuilder<Equipacion>(
         valueListenable: EstadoMutxigol.equipacion,
         builder: (context, equipacion, _) => ListView(
@@ -226,6 +243,11 @@ class _MutxigolPageState extends State<MutxigolPage> {
             16 + MediaQuery.paddingOf(context).bottom,
           ),
           children: [
+            TarjetaCancionClub(
+              servicio: widget.fanZone,
+              abrirUrl: widget.abrirUrl,
+            ),
+            _EncabezadoJuegos(equipacion: equipacion),
             Center(
               child: Image.asset(
                 ImagenesMutxigol.pose(equipacion, PoseMutxigol.parado),
@@ -477,6 +499,51 @@ class _TarjetaDeJuego extends StatelessWidget {
               const Icon(Icons.play_circle_fill, size: 34),
             ],
           ),
+        ),
+      ),
+    );
+  }
+}
+
+/// El encabezado de la sección de juegos: la cara de Mutxigol y "Juegos de Mutxigol".
+class _EncabezadoJuegos extends StatelessWidget {
+  const _EncabezadoJuegos({required this.equipacion});
+
+  final Equipacion equipacion;
+
+  @override
+  Widget build(BuildContext context) {
+    final t = AppLocalizations.of(context);
+
+    return Padding(
+      padding: const EdgeInsets.only(top: 8, bottom: 4),
+      child: Semantics(
+        header: true,
+        child: Row(
+          key: const ValueKey('seccion-juegos'),
+          children: [
+            ClipOval(
+              child: Image.asset(
+                ImagenesMutxigol.pose(equipacion, PoseMutxigol.cara),
+                width: 36,
+                height: 36,
+                fit: BoxFit.cover,
+                gaplessPlayback: true,
+                excludeFromSemantics: true,
+                errorBuilder: (context, error, stackTrace) =>
+                    const Icon(Icons.sports_esports, size: 30),
+              ),
+            ),
+            const SizedBox(width: 10),
+            Expanded(
+              child: Text(
+                t.fanZoneGamesSection,
+                style: Theme.of(
+                  context,
+                ).textTheme.titleLarge?.copyWith(fontWeight: FontWeight.bold),
+              ),
+            ),
+          ],
         ),
       ),
     );

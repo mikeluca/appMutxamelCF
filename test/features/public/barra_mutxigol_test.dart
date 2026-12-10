@@ -65,10 +65,10 @@ void main() {
       await tester.pump();
     }
 
-    testWidgets('lleva Mutxigol en lugar de Noticias, con su cara en un círculo', (tester) async {
+    testWidgets('lleva la Fan Zone en lugar de Noticias, con su cara en un círculo', (tester) async {
       await pintarShell(tester);
 
-      expect(find.text('Mutxigol'), findsOneWidget);
+      expect(find.text('Fan Zone'), findsOneWidget);
       expect(find.text('Noticias'), findsNothing);
 
       // Las demás pestañas siguen en su sitio.
@@ -111,7 +111,7 @@ void main() {
       );
     });
 
-    testWidgets('Mutxigol ocupa el sitio que tenía Noticias y abre la pantalla del juego', (tester) async {
+    testWidgets('la Fan Zone ocupa el sitio que tenía Noticias y abre la pantalla del juego', (tester) async {
       await pintarShell(tester);
 
       int pestanaVisible() =>
@@ -119,7 +119,7 @@ void main() {
 
       expect(pestanaVisible(), 0);
 
-      await tester.tap(find.text('Mutxigol'));
+      await tester.tap(find.text('Fan Zone'));
       await tester.pump();
 
       expect(pestanaVisible(), 1);
