@@ -2,6 +2,8 @@ import 'dart:async';
 
 import 'package:material_ui/material_ui.dart';
 
+import '../../../core/widget/avatar_club.dart';
+import '../models/comunicacion_model.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../l10n/gen/app_localizations.dart';
 import '../models/mensaje_conversacion_model.dart';
@@ -13,11 +15,15 @@ class ChatPrivadoPage extends StatefulWidget {
   final String? contraparteNombre;
   final String? contraparteRol;
 
+  /// El hilo de los avisos del club ("Mutxamel CF", contraparte 0): solo lectura, sin responder ni reportar.
+  final bool delClub;
+
   const ChatPrivadoPage({
     super.key,
     required this.contraparteId,
     this.contraparteNombre,
     this.contraparteRol,
+    this.delClub = false,
   });
 
   @override
@@ -174,29 +180,47 @@ class _ChatPrivadoPageState extends State<ChatPrivadoPage> {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        title: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Text(
-              widget.contraparteNombre ?? _t.chatDefaultTitle,
-              style: const TextStyle(fontSize: 17, fontWeight: FontWeight.bold),
-            ),
-            if (widget.contraparteRol != null)
-              Text(
-                widget.contraparteRol!,
-                style: const TextStyle(
-                  fontSize: 12,
-                  fontWeight: FontWeight.normal,
-                ),
+        title: widget.delClub
+            ? Row(
+                children: [
+                  const AvatarClub(tamano: 34),
+                  const SizedBox(width: 10),
+                  Text(
+                    ComunicacionModel.nombreClub,
+                    style: const TextStyle(
+                      fontSize: 17,
+                      fontWeight: FontWeight.bold,
+                    ),
+                  ),
+                ],
+              )
+            : Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Text(
+                    widget.contraparteNombre ?? _t.chatDefaultTitle,
+                    style: const TextStyle(
+                      fontSize: 17,
+                      fontWeight: FontWeight.bold,
+                    ),
+                  ),
+                  if (widget.contraparteRol != null)
+                    Text(
+                      widget.contraparteRol!,
+                      style: const TextStyle(
+                        fontSize: 12,
+                        fontWeight: FontWeight.normal,
+                      ),
+                    ),
+                ],
               ),
-          ],
-        ),
       ),
       body: Column(
         children: [
           Expanded(child: _construirContenido()),
-          _construirCajaEnvio(),
+          // A "Mutxamel CF" no se le puede escribir
+          if (!widget.delClub) _construirCajaEnvio(),
         ],
       ),
     );
@@ -271,7 +295,7 @@ class _ChatPrivadoPageState extends State<ChatPrivadoPage> {
       alignment: esMia ? Alignment.centerRight : Alignment.centerLeft,
       // Mantener pulsado un mensaje ajeno también permite reportarlo.
       child: GestureDetector(
-        onLongPress: esMia ? null : () => _reportar(mensaje),
+        onLongPress: esMia || widget.delClub ? null : () => _reportar(mensaje),
         child: Container(
           margin: const EdgeInsets.symmetric(vertical: 4),
           padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
@@ -302,7 +326,7 @@ class _ChatPrivadoPageState extends State<ChatPrivadoPage> {
               Row(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  if (!esMia)
+                  if (!esMia && !widget.delClub && !mensaje.delClub)
                     InkWell(
                       onTap: () => _reportar(mensaje),
                       child: Padding(

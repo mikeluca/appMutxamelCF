@@ -627,7 +627,8 @@ class _EquipoSeccionState extends State<_EquipoSeccion> {
     // y estadísticas por jugador en el formulario dedicado; el resto de
     // partidos (todavía por jugar) siguen usando el diálogo de edición
     // general (rival, fecha, hora, campo, tipo...).
-    final introducirResultado = partido.esPartidoPasado && !partido.cancelado;
+    final introducirResultado =
+        partido.esPartidoPasado && !partido.cancelado && !partido.rivalRetirado;
 
     return Stack(
       children: [

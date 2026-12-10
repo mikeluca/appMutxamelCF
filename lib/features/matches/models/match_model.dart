@@ -79,6 +79,10 @@ class MatchModel {
   final String? escudoRivalUrl;
   final bool rivalEsPropio;
 
+  /// El rival se ha retirado de la competición: el partido no se juega. Lo manda el servidor (una sola regla); la app pone
+  /// "Rival retirado" en lugar de la cuenta atrás o del resultado y no ofrece convocar, poner resultado ni directo.
+  final bool rivalRetirado;
+
   /// El rival como se enseña: sin las siglas de la entidad ("C.D. Salesianos Alicante" → "Salesianos Alicante"). Los
   /// equipos de nuestro club (el filial) siguen como vienen. Solo para pintar: [rival] no cambia.
   String get rivalVisible => nombreRivalVisible(rival, esPropio: rivalEsPropio);
@@ -115,6 +119,7 @@ class MatchModel {
     this.reloj,
     this.escudoRivalUrl,
     this.rivalEsPropio = false,
+    this.rivalRetirado = false,
   });
 
   factory MatchModel.fromJson(Map<String, dynamic> json) {
@@ -156,6 +161,7 @@ class MatchModel {
       reloj: RelojDirecto.desdeJson(json['reloj']),
       escudoRivalUrl: json['escudoRivalUrl'] as String?,
       rivalEsPropio: json['rivalEsPropio'] as bool? ?? false,
+      rivalRetirado: json['rivalRetirado'] as bool? ?? false,
     );
   }
 

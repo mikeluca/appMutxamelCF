@@ -6,6 +6,7 @@ import '../../../l10n/gen/app_localizations.dart';
 import '../models/comunicacion_model.dart';
 import '../services/auth_manager.dart';
 import '../services/comunicacion_service.dart';
+import '../../../core/widget/avatar_club.dart';
 import '../widgets/reportar_mensaje_dialog.dart';
 
 class ComunicacionDetallePage extends StatefulWidget {
@@ -62,8 +63,9 @@ class _ComunicacionDetallePageState extends State<ComunicacionDetallePage> {
       appBar: AppBar(
         title: ClubAppBarTitle(titulo: _t.commDetailTitle),
         actions: [
-          // Solo se pueden reportar mensajes de otras personas.
+          // Solo se pueden reportar mensajes de otras personas (no los avisos del club)
           if (_comunicacion != null &&
+              !_comunicacion!.delClub &&
               _comunicacion!.usuarioAutorId !=
                   AuthManager.usuarioActual?.usuarioId)
             IconButton(
@@ -124,19 +126,23 @@ class _ComunicacionDetallePageState extends State<ComunicacionDetallePage> {
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Container(
-            width: 50,
-            height: 50,
-            decoration: const BoxDecoration(
-              color: AppColors.blancoCalido,
-              shape: BoxShape.circle,
+          // Un aviso del club lleva su escudo; los demás, la campana de siempre
+          if (comunicacion.delClub)
+            const AvatarClub(tamano: 50)
+          else
+            Container(
+              width: 50,
+              height: 50,
+              decoration: const BoxDecoration(
+                color: AppColors.blancoCalido,
+                shape: BoxShape.circle,
+              ),
+              child: const Icon(
+                Icons.notifications,
+                color: AppColors.azulOscuro,
+                size: 26,
+              ),
             ),
-            child: const Icon(
-              Icons.notifications,
-              color: AppColors.azulOscuro,
-              size: 26,
-            ),
-          ),
 
           const SizedBox(width: 15),
 
@@ -144,6 +150,19 @@ class _ComunicacionDetallePageState extends State<ComunicacionDetallePage> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
+                if (comunicacion.delClub) ...[
+                  Text(
+                    comunicacion.autorNombre ?? ComunicacionModel.nombreClub,
+                    key: const ValueKey('autor-aviso'),
+                    style: const TextStyle(
+                      color: Colors.white70,
+                      fontSize: 13,
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
+                  const SizedBox(height: 4),
+                ],
+
                 Text(
                   comunicacion.titulo ?? '',
                   style: const TextStyle(

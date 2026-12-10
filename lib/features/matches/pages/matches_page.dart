@@ -365,6 +365,9 @@ class PartidoListaCard extends StatelessWidget {
 
     if (partido.estaDescansando) {
       tarjeta = _buildDescansoCard(context);
+    } else if (partido.rivalRetirado) {
+      // El rival se ha retirado: el partido no se juega, sin resultado ni cuenta atrás
+      tarjeta = _buildProximoCard(context, retirado: true);
     } else if (partido.estaJugado) {
       tarjeta = _buildResultadoCard(context);
     } else if (partido.pendienteResultado) {
@@ -456,7 +459,7 @@ class PartidoListaCard extends StatelessWidget {
     );
   }
 
-  Widget _buildProximoCard(BuildContext context) {
+  Widget _buildProximoCard(BuildContext context, {bool retirado = false}) {
     return Card(
       margin: const EdgeInsets.only(bottom: 12),
       shape: _shapeTipo,
@@ -467,8 +470,10 @@ class PartidoListaCard extends StatelessWidget {
           children: [
             _buildHeader(
               context,
-              AppLocalizations.of(context).matchUpcoming,
-              Icons.sports_soccer,
+              retirado
+                  ? AppLocalizations.of(context).matchRivalWithdrawn
+                  : AppLocalizations.of(context).matchUpcoming,
+              retirado ? Icons.event_busy : Icons.sports_soccer,
             ),
 
             const SizedBox(height: 10),
@@ -517,6 +522,9 @@ class PartidoListaCard extends StatelessWidget {
   /// derecha en la misma fila. Si no caben (pantalla pequeña o letra grande) bajan uno debajo del otro, sin cortarse.
   /// Sin clasificación, el del calendario queda solo en la fila.
   List<Widget> _filaAcciones(BuildContext context) {
+    // Un partido que no se juega no se añade al calendario
+    if (partido.rivalRetirado) return const [];
+
     final calendario = partido.dia != null && !partido.cancelado
         ? BotonAnadirCalendario(
             padding: _rellenoBotonFila,

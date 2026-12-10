@@ -15,6 +15,11 @@ class ComunicacionModel {
   final String? contraparteRol;
   final int noLeidos;
 
+  /// Un aviso firmado por el club (sin autor), como los de los periodos festivos: el servidor manda autorNombre
+  /// "Mutxamel CF", autorRol "CLUB", usuarioAutorId 0 y delClub. Se muestra con el escudo del club, sin rol de persona, y no se
+  /// puede reportar ni responder.
+  final bool delClub;
+
   const ComunicacionModel({
     required this.id,
     required this.tipo,
@@ -31,7 +36,14 @@ class ComunicacionModel {
     this.contraparteNombre,
     this.contraparteRol,
     this.noLeidos = 0,
+    this.delClub = false,
   });
+
+  /// El nombre con el que el club firma sus avisos.
+  static const String nombreClub = 'Mutxamel CF';
+
+  /// El rol que manda el servidor para el autor "club".
+  static const String rolClub = 'CLUB';
 
   bool get esPrivada => tipo.toUpperCase() == 'PRIVADA';
 
@@ -56,7 +68,22 @@ class ComunicacionModel {
       contraparteNombre: json['contraparteNombre'] as String?,
       contraparteRol: json['contraparteRol'] as String?,
       noLeidos: (json['noLeidos'] as num?)?.toInt() ?? 0,
+      delClub: _esDelClub(json),
     );
+  }
+
+  /// true si viene delClub, o si el autor (o la contraparte) tiene el rol CLUB, o si el id es 0 y el nombre es "Mutxamel CF".
+  static bool _esDelClub(Map<String, dynamic> json) {
+    if (json['delClub'] == true) return true;
+
+    if (json['autorRol'] == rolClub || json['contraparteRol'] == rolClub) {
+      return true;
+    }
+
+    final autorId = (json['usuarioAutorId'] as num? ?? json['autorId'] as num?)
+        ?.toInt();
+
+    return autorId == 0 && json['autorNombre'] == nombreClub;
   }
 
   static DateTime? _parseFecha(dynamic value) {

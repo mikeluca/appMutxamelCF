@@ -600,6 +600,7 @@ class _CalendarioPageState extends State<CalendarioPage> {
         !item.esEntrenamiento &&
         evento.jugadorId != null &&
         !item.cancelado &&
+        item.partido?.rivalRetirado != true &&
         item.partido?.id != null;
 
     final icono = item.esEntrenamiento
@@ -683,6 +684,9 @@ class _CalendarioPageState extends State<CalendarioPage> {
                         if (item.cancelado) ...[
                           const SizedBox(width: 8),
                           _construirBadgeCancelado(),
+                        ] else if (item.partido?.rivalRetirado == true) ...[
+                          const SizedBox(width: 8),
+                          _construirBadgeRivalRetirado(),
                         ] else if (yaJustificado) ...[
                           const SizedBox(width: 8),
                           _construirBadgeJustificado(),
@@ -879,6 +883,26 @@ class _CalendarioPageState extends State<CalendarioPage> {
               ),
             ],
           ),
+        ),
+      ),
+    );
+  }
+
+  /// "Rival retirado" en gris: el partido no se juega.
+  Widget _construirBadgeRivalRetirado() {
+    return Container(
+      key: const ValueKey('badge-rival-retirado'),
+      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+      decoration: BoxDecoration(
+        color: _colors.surfaceContainerHighest,
+        borderRadius: BorderRadius.circular(10),
+      ),
+      child: Text(
+        _t.matchRivalWithdrawn,
+        style: TextStyle(
+          fontSize: 11,
+          fontWeight: FontWeight.bold,
+          color: _colors.onSurfaceVariant,
         ),
       ),
     );

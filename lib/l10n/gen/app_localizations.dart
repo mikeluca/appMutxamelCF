@@ -8678,6 +8678,12 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'No ha cambiado ningún entrenamiento.'**
   String get holidaySummaryNothing;
+
+  /// No description provided for @matchRivalWithdrawn.
+  ///
+  /// In es, this message translates to:
+  /// **'Rival retirado'**
+  String get matchRivalWithdrawn;
 }
 
 class _AppLocalizationsDelegate

@@ -90,6 +90,9 @@ class CabeceraFicha {
   final String? escudoRivalUrl;
   final bool rivalEsPropio;
 
+  /// El rival se ha retirado: el partido no se juega ("Rival retirado" en lugar del estado y la cuenta atrás).
+  final bool rivalRetirado;
+
   /// Cómo se llama el club en todo lo que se ve (el backend antiguo manda "Mutxamel CF"; el nuevo, quizá, con puntos).
   static const String nombreClub = 'Mutxamel C.F.';
 
@@ -131,6 +134,7 @@ class CabeceraFicha {
     this.minutosParte = 45,
     this.escudoRivalUrl,
     this.rivalEsPropio = false,
+    this.rivalRetirado = false,
     this.mutxamelLocal,
     this.enCasaElsOms,
     this.goleadores = const [],
@@ -153,6 +157,7 @@ class CabeceraFicha {
       minutosParte: _minutosParte(json['minutosParte']),
       escudoRivalUrl: json['escudoRivalUrl'] as String?,
       rivalEsPropio: json['rivalEsPropio'] as bool? ?? false,
+      rivalRetirado: json['rivalRetirado'] as bool? ?? false,
       mutxamelLocal: json['mutxamelLocal'] as bool?,
       enCasaElsOms: json['enCasaElsOms'] as bool?,
       goleadores: _lista(json['goleadores'], GoleadorFicha.fromJson),

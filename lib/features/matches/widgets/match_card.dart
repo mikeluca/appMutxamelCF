@@ -40,6 +40,11 @@ class MatchCard extends StatelessWidget {
   Widget build(BuildContext context) {
     if (match.estaDescansando) return _buildRestCard(context);
     if (match.enJuego) return _buildLiveMatchCard(context);
+    // El rival se ha retirado: el partido no se juega, sin resultado ni cuenta atrás
+    if (match.rivalRetirado) {
+      return _buildUpcomingMatchCard(context, retirado: true);
+    }
+
     if (match.estaJugado) return _buildPlayedMatchCard(context);
     if (match.pendienteResultado) return _buildPendingResultCard(context);
 
@@ -48,6 +53,7 @@ class MatchCard extends StatelessWidget {
 
   /// El partido aun no se ha jugado, no esta cancelado y tiene dia: se puede anadir al calendario.
   bool get _sePuedeAnadirAlCalendario =>
+      !match.rivalRetirado &&
       match.dia != null &&
       !match.cancelado &&
       !match.estaJugado &&
@@ -176,12 +182,19 @@ class MatchCard extends StatelessWidget {
   // PRÓXIMO PARTIDO
   // ============================================================
 
-  Widget _buildUpcomingMatchCard(BuildContext context) {
+  /// Con [retirado] (el rival se ha retirado: el partido no se juega) la cabecera dice "Rival retirado" en gris y no hay
+  /// cuenta atrás ni botón de calendario ni resultado.
+  Widget _buildUpcomingMatchCard(
+    BuildContext context, {
+    bool retirado = false,
+  }) {
     final t = AppLocalizations.of(context);
 
     // La tarjeta del Primer Equipo de Inicio: el mismo hueco vertical entre los nombres, la cuenta atrás y la fecha.
     final conCuentaAtras =
-        mostrarPrimerEquipo && CuentaAtrasTexto.aplica(match.dia, match.hora);
+        !retirado &&
+        mostrarPrimerEquipo &&
+        CuentaAtrasTexto.aplica(match.dia, match.hora);
     final hueco = mostrarPrimerEquipo ? _huecoVertical(context) : null;
 
     return Card(
@@ -192,8 +205,12 @@ class MatchCard extends StatelessWidget {
         Column(
           children: [
             _buildHeader(
-              mostrarPrimerEquipo ? t.matchUpcomingFirstTeam : t.matchUpcoming,
-              color: AppColors.azul,
+              retirado
+                  ? t.matchRivalWithdrawn
+                  : mostrarPrimerEquipo
+                  ? t.matchUpcomingFirstTeam
+                  : t.matchUpcoming,
+              color: retirado ? Colors.grey.shade600 : AppColors.azul,
             ),
 
             Padding(

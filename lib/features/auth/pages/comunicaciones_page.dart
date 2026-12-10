@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../../../core/widget/avatar_club.dart';
 import '../../../core/widget/club_app_bar_title.dart';
 import '../../../l10n/gen/app_localizations.dart';
 import '../models/comunicacion_model.dart';
@@ -239,6 +240,7 @@ class _ComunicacionesPageState extends State<ComunicacionesPage>
           contraparteId: contraparteId,
           contraparteNombre: conversacion.contraparteNombre,
           contraparteRol: conversacion.contraparteRol,
+          delClub: conversacion.delClub,
         ),
       ),
     );
@@ -497,19 +499,23 @@ class _ComunicacionesPageState extends State<ComunicacionesPage>
           child: Row(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Container(
-                width: 46,
-                height: 46,
-                decoration: BoxDecoration(
-                  color: fondoIcono,
-                  borderRadius: BorderRadius.circular(23),
+              // El hilo del club ("Mutxamel CF"): su escudo en lugar del icono de chat de una persona
+              if (conversacion.delClub)
+                const AvatarClub()
+              else
+                Container(
+                  width: 46,
+                  height: 46,
+                  decoration: BoxDecoration(
+                    color: fondoIcono,
+                    borderRadius: BorderRadius.circular(23),
+                  ),
+                  child: Icon(
+                    Icons.chat_bubble_outline,
+                    color: colorIcono,
+                    size: 24,
+                  ),
                 ),
-                child: Icon(
-                  Icons.chat_bubble_outline,
-                  color: colorIcono,
-                  size: 24,
-                ),
-              ),
 
               const SizedBox(width: 14),
 
@@ -521,8 +527,10 @@ class _ComunicacionesPageState extends State<ComunicacionesPage>
                       children: [
                         Expanded(
                           child: Text(
-                            conversacion.contraparteNombre ??
-                                _t.chatDefaultTitle,
+                            conversacion.delClub
+                                ? ComunicacionModel.nombreClub
+                                : conversacion.contraparteNombre ??
+                                      _t.chatDefaultTitle,
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
                             style: TextStyle(
@@ -534,7 +542,8 @@ class _ComunicacionesPageState extends State<ComunicacionesPage>
                             ),
                           ),
                         ),
-                        if (conversacion.contraparteRol != null)
+                        // Sin rol de persona debajo del nombre en un aviso del club
+                        if (!conversacion.delClub && conversacion.contraparteRol != null)
                           Padding(
                             padding: const EdgeInsets.only(left: 8),
                             child: Container(

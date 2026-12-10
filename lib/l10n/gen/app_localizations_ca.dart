@@ -5040,4 +5040,7 @@ class AppLocalizationsCa extends AppLocalizations {
 
   @override
   String get holidaySummaryNothing => 'No ha canviat cap entrenament.';
+
+  @override
+  String get matchRivalWithdrawn => 'Rival retirat';
 }

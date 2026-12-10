@@ -5049,4 +5049,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get holidaySummaryNothing => 'No ha cambiado ningún entrenamiento.';
+
+  @override
+  String get matchRivalWithdrawn => 'Rival retirado';
 }

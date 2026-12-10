@@ -5006,4 +5006,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get holidaySummaryNothing => 'No training session has changed.';
+
+  @override
+  String get matchRivalWithdrawn => 'Opponent withdrawn';
 }

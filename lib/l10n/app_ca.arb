@@ -1778,6 +1778,6 @@
   "holidaySummaryCancelled": "{count, plural, one{({count} cancel·lat perquè tenia assistència)} other{({count} cancel·lats perquè tenien assistència)}}",
   "holidaySummaryRegenerated": "{count, plural, one{S'ha tornat a generar {count} entrenament.} other{S'han tornat a generar {count} entrenaments.}}",
   "holidaySummaryNotified": "{count, plural, one{S'ha avisat {count} equip.} other{S'ha avisat {count} equips.}}",
-  "holidaySummaryNothing": "No ha canviat cap entrenament."
-
+  "holidaySummaryNothing": "No ha canviat cap entrenament.",
+  "matchRivalWithdrawn": "Rival retirat"
 }

@@ -6,6 +6,9 @@ class MensajeConversacionModel {
   final bool esMia;
   final bool leida;
 
+  /// Un mensaje del club (sin autor): autorId 0. No se puede reportar.
+  final bool delClub;
+
   const MensajeConversacionModel({
     required this.id,
     required this.contenido,
@@ -13,6 +16,7 @@ class MensajeConversacionModel {
     required this.autorId,
     required this.esMia,
     required this.leida,
+    this.delClub = false,
   });
 
   factory MensajeConversacionModel.fromJson(Map<String, dynamic> json) {
@@ -23,6 +27,7 @@ class MensajeConversacionModel {
       autorId: (json['autorId'] as num).toInt(),
       esMia: json['esMia'] as bool? ?? false,
       leida: json['leida'] as bool? ?? false,
+      delClub: json['delClub'] == true || (json['autorId'] as num).toInt() == 0,
     );
   }
 

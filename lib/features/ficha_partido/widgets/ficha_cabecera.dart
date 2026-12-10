@@ -190,12 +190,25 @@ class _Centro extends StatelessWidget {
                 ),
         ),
         const SizedBox(height: 4),
-        _Estado(
-          cabecera: cabecera,
-          t: t,
-          ahora: ahora,
-          crearTemporizador: crearTemporizador,
-        ),
+        if (cabecera.rivalRetirado)
+          Text(
+            t.matchRivalWithdrawn,
+            key: const ValueKey('ficha-rival-retirado'),
+            textAlign: TextAlign.center,
+            style: TextStyle(
+              color: Colors.grey.shade300,
+              fontSize: 12,
+              fontWeight: FontWeight.bold,
+              letterSpacing: 1,
+            ),
+          )
+        else
+          _Estado(
+            cabecera: cabecera,
+            t: t,
+            ahora: ahora,
+            crearTemporizador: crearTemporizador,
+          ),
       ],
     );
   }

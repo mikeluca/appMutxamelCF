@@ -590,6 +590,28 @@ class _CalendarioGestionPageState extends State<CalendarioGestionPage> {
                           letterSpacing: 0.5,
                         ),
                       ),
+                      if (item.partido?.rivalRetirado == true && !item.cancelado) ...[
+                        const SizedBox(width: 8),
+                        Container(
+                          key: const ValueKey('badge-rival-retirado'),
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 8,
+                            vertical: 2,
+                          ),
+                          decoration: BoxDecoration(
+                            color: _colors.surfaceContainerHighest,
+                            borderRadius: BorderRadius.circular(10),
+                          ),
+                          child: Text(
+                            _t.matchRivalWithdrawn,
+                            style: TextStyle(
+                              fontSize: 11,
+                              fontWeight: FontWeight.bold,
+                              color: _colors.onSurfaceVariant,
+                            ),
+                          ),
+                        ),
+                      ],
                       if (item.cancelado) ...[
                         const SizedBox(width: 8),
                         Container(
@@ -715,7 +737,8 @@ class _CalendarioGestionPageState extends State<CalendarioGestionPage> {
     } else if (item.partido != null && !item.cancelado) {
       final partido = item.partido!;
 
-      if (partido.esPartidoPasado) {
+      // Un rival retirado no tiene resultado que poner
+      if (partido.esPartidoPasado && !partido.rivalRetirado) {
         botones.add(
           IconButton(
             icon: const Icon(Icons.scoreboard_outlined),
