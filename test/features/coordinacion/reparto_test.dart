@@ -15,7 +15,6 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter_secure_storage/test/test_flutter_secure_storage_platform.dart';
 import 'package:flutter_secure_storage_platform_interface/flutter_secure_storage_platform_interface.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:http/http.dart' as http;
 
 import '../../support/http_test_helpers.dart';
 
@@ -336,7 +335,7 @@ void main() {
         final categorias = await conMockHttp((request) async {
           expect(request.url.path, endsWith('/app/reparto/categorias'));
           expect(request.headers['Authorization'], 'Bearer t');
-          return http.Response(jsonEncode(['Alevín', 'Cadete']), 200);
+          return respuestaJson(['Alevín', 'Cadete'], 200);
         }, () => RepartoService().obtenerCategorias());
 
         expect(categorias, ['Alevín', 'Cadete']);
@@ -344,7 +343,7 @@ void main() {
         final reparto = await conMockHttp((request) async {
           expect(request.url.path, endsWith('/app/reparto'));
           expect(request.url.queryParameters['categoria'], 'Alevín');
-          return http.Response(
+          return respuestaUtf8(
             jsonEncode({
               'categoria': 'Alevín',
               'pretemporada': null,
@@ -374,7 +373,7 @@ void main() {
             ],
             'confirmarPruebas': false,
           });
-          return http.Response(
+          return respuestaUtf8(
             jsonEncode({
               'asignados': 2,
               'avisos': [],
@@ -402,7 +401,7 @@ void main() {
 
       await expectLater(
         conMockHttp(
-          (request) async => http.Response(
+          (request) async => respuestaUtf8(
             jsonEncode({
               'codigo': 'PRUEBAS_SIN_CONFIRMAR',
               'mensaje': 'Hay jugadores de prueba',
@@ -430,7 +429,7 @@ void main() {
 
       await expectLater(
         conMockHttp(
-          (request) async => http.Response('No hay temporada activa.', 409),
+          (request) async => respuestaUtf8('No hay temporada activa.', 409),
           () => RepartoService().asignar(
             equipoId: 11,
             jugadores: const [AsignacionJugador(1, 3)],
@@ -450,7 +449,7 @@ void main() {
         expect(jsonDecode(request.body), {
           'jugadorIds': [1, 3],
         });
-        return http.Response(
+        return respuestaUtf8(
           jsonEncode({'devueltos': 2, 'pretemporadaReactivada': false}),
           200,
         );
@@ -461,7 +460,7 @@ void main() {
         expect(request.method, 'POST');
         expect(request.url.path, endsWith('/app/reparto/equipos'));
         expect(request.url.queryParameters['categoria'], 'Alevín');
-        return http.Response(
+        return respuestaUtf8(
           jsonEncode({
             'equipoId': 40,
             'nombre': 'Alevín C',
@@ -484,7 +483,7 @@ void main() {
             'apellidos': 'Gil',
             'anioNacimiento': 2016,
           });
-          return http.Response(
+          return respuestaUtf8(
             jsonEncode({
               'jugadorId': 99,
               'categoria': 'Alevín',

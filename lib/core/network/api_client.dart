@@ -97,10 +97,10 @@ class ApiClient {
     }
 
     throw ApiException(
-      _extraerMensaje(response.body) ??
+      _extraerMensaje(_texto(response)) ??
           'Error en la petición (${response.statusCode}).',
       statusCode: response.statusCode,
-      datos: _decodificar(response.body),
+      datos: _decodificar(_texto(response)),
     );
   }
 
@@ -279,31 +279,38 @@ class ApiClient {
       }
 
       throw ApiException(
-        _extraerMensaje(response.body) ??
+        _extraerMensaje(_texto(response)) ??
             'La sesión ha caducado o no es válida.',
         statusCode: 401,
       );
     }
 
     if (response.statusCode >= 200 && response.statusCode < 300) {
-      if (response.body.isEmpty) {
+      final texto = _texto(response);
+
+      if (texto.isEmpty) {
         return null;
       }
 
       try {
-        return jsonDecode(response.body);
+        return jsonDecode(texto);
       } on FormatException {
         throw const ApiException('Respuesta inesperada del servidor.');
       }
     }
 
     throw ApiException(
-      _extraerMensaje(response.body) ??
+      _extraerMensaje(_texto(response)) ??
           'Error en la petición (${response.statusCode}).',
       statusCode: response.statusCode,
-      datos: _decodificar(response.body),
+      datos: _decodificar(_texto(response)),
     );
   }
+
+  /// El cuerpo de la respuesta como texto, siempre en UTF-8: el paquete http decide la codificación por el charset de
+  /// Content-Type (y sin él, Latin-1), y el servidor manda `application/json` sin charset. Las tildes no dependen de eso.
+  static String _texto(http.Response response) =>
+      utf8.decode(response.bodyBytes, allowMalformed: true);
 
   static dynamic _decodificar(String body) {
     try {

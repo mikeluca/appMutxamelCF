@@ -140,7 +140,7 @@ void main() {
       (tester) async {
         await conMockHttp(
           (request) async =>
-              http.Response(jsonEncode(_avisoDelClubJson()), 200),
+              respuestaJson(_avisoDelClubJson(), 200),
           () => _pintar(
             tester,
             const ComunicacionDetallePage(comunicacionId: 50),
@@ -160,7 +160,7 @@ void main() {
       'una comunicación normal sigue igual: campana y botón de reportar',
       (tester) async {
         await conMockHttp(
-          (request) async => http.Response(jsonEncode(_avisoNormalJson()), 200),
+          (request) async => respuestaJson(_avisoNormalJson(), 200),
           () => _pintar(
             tester,
             const ComunicacionDetallePage(comunicacionId: 51),
@@ -183,7 +183,7 @@ void main() {
       final ruta = r.url.path;
 
       if (ruta.endsWith('/app/perfil')) {
-        return http.Response(
+        return respuestaUtf8(
           jsonEncode({
             'usuarioId': 1,
             'email': 'a@a.com',
@@ -196,10 +196,10 @@ void main() {
       }
 
       if (ruta.endsWith('/comunicaciones/conversaciones')) {
-        return http.Response(jsonEncode(conversaciones), 200);
+        return respuestaJson(conversaciones, 200);
       }
 
-      return http.Response(jsonEncode([]), 200);
+      return respuestaJson([], 200);
     }
 
     testWidgets(
@@ -246,7 +246,7 @@ void main() {
       'el hilo del club es de solo lectura: sin caja de envío ni reportar',
       (tester) async {
         await conMockHttp(
-          (request) async => http.Response(
+          (request) async => respuestaUtf8(
             jsonEncode([
               {
                 'id': 50,
@@ -285,7 +285,7 @@ void main() {
       'el chat con una persona conserva la caja de envío y el reportar',
       (tester) async {
         await conMockHttp(
-          (request) async => http.Response(
+          (request) async => respuestaUtf8(
             jsonEncode([
               {
                 'id': 60,

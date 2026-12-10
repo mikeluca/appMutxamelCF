@@ -1,3 +1,4 @@
+import 'dart:convert';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
 
@@ -23,3 +24,23 @@ Future<T> conMockHttpQueNoDebeLlamarse<T>(Future<T> Function() body) {
     );
   }, body);
 }
+
+/// Una respuesta JSON como la manda el servidor: bytes UTF-8 (el constructor con String codificaría en Latin-1 sin charset, y
+/// ApiClient lee siempre en UTF-8).
+http.Response respuestaJson(Object? cuerpo, [int estado = 200]) =>
+    http.Response.bytes(
+      utf8.encode(jsonEncode(cuerpo)),
+      estado,
+      headers: {'content-type': 'application/json'},
+    );
+
+/// Como `http.Response(cuerpo, estado)`, pero con el cuerpo en bytes UTF-8 (como lo manda el servidor).
+http.Response respuestaUtf8(
+  String cuerpo,
+  int estado, {
+  Map<String, String>? headers,
+}) => http.Response.bytes(
+  utf8.encode(cuerpo),
+  estado,
+  headers: headers ?? {'content-type': 'application/json'},
+);

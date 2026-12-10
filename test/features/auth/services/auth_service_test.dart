@@ -3,7 +3,6 @@ import 'dart:convert';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:app_mutxamel_cf/core/config/app_preferences.dart';
-import 'package:http/http.dart' as http;
 import 'package:flutter_secure_storage/test/test_flutter_secure_storage_platform.dart';
 import 'package:flutter_secure_storage_platform_interface/flutter_secure_storage_platform_interface.dart';
 
@@ -33,7 +32,7 @@ void main() {
             'idioma': 'ca',
           });
 
-          return http.Response(
+          return respuestaUtf8(
             jsonEncode({
               'token': 'jwt-abc',
               'usuarioId': 5,
@@ -59,7 +58,7 @@ void main() {
       'con credenciales incorrectas no anota el idioma como enviado',
       () async {
         await conMockHttp(
-          (request) async => http.Response('', 401),
+          (request) async => respuestaUtf8('', 401),
           () => expectLater(
             AuthService.login(email: 'a@a.com', password: 'mala'),
             throwsA(isA<Exception>()),
@@ -74,7 +73,7 @@ void main() {
       await conMockHttp(
         (request) async {
           expect(jsonDecode(request.body)['email'], 'usuario@mutxamelcf.es');
-          return http.Response(
+          return respuestaUtf8(
             jsonEncode({
               'token': 't',
               'usuarioId': 1,
@@ -95,7 +94,7 @@ void main() {
       'con credenciales incorrectas (401), lanza un mensaje claro',
       () async {
         await conMockHttp(
-          (request) async => http.Response('', 401),
+          (request) async => respuestaUtf8('', 401),
           () => expectLater(
             AuthService.login(email: 'a@a.com', password: 'mala'),
             throwsA(
@@ -112,7 +111,7 @@ void main() {
 
     test('con cuenta no activa (403), lanza un mensaje claro', () async {
       await conMockHttp(
-        (request) async => http.Response('', 403),
+        (request) async => respuestaUtf8('', 403),
         () => expectLater(
           AuthService.login(email: 'a@a.com', password: 'x'),
           throwsA(
@@ -130,7 +129,7 @@ void main() {
       'ante otro error del servidor, propaga la excepcion original',
       () async {
         await conMockHttp(
-          (request) async => http.Response('', 500),
+          (request) async => respuestaUtf8('', 500),
           () => expectLater(
             AuthService.login(email: 'a@a.com', password: 'x'),
             throwsA(isA<Exception>()),
@@ -155,7 +154,7 @@ void main() {
         expect(request.url.path, contains('/app/auth/me'));
         expect(request.headers['Authorization'], 'Bearer tok');
 
-        return http.Response(
+        return respuestaUtf8(
           jsonEncode({
             'usuarioId': 9,
             'email': 'entrenador@mutxamelcf.es',
@@ -179,7 +178,7 @@ void main() {
           'idioma': 'ca',
         });
 
-        return http.Response('', 204);
+        return respuestaUtf8('', 204);
       }, () => AuthService.recuperarPassword(email: ' Ana@MutxamelCF.es '));
 
       // Es una petición sin sesión: el backend no guarda ese idioma.
@@ -196,7 +195,7 @@ void main() {
             expect(request.url.path, contains('/app/auth/restablecer'));
             expect(jsonDecode(request.body)['idioma'], 'en');
 
-            return http.Response(
+            return respuestaUtf8(
               jsonEncode({
                 'token': 't',
                 'usuarioId': 3,
@@ -228,7 +227,7 @@ void main() {
           expect(body['codigo'], '123456');
           expect(body['idioma'], 'ca');
 
-          return http.Response(
+          return respuestaUtf8(
             jsonEncode({
               'token': 't',
               'usuarioId': 3,
@@ -252,7 +251,7 @@ void main() {
       'si el codigo ya se uso (409), propaga el mensaje del backend',
       () async {
         await conMockHttp(
-          (request) async => http.Response(
+          (request) async => respuestaUtf8(
             jsonEncode({'message': 'Código ya utilizado'}),
             409,
           ),

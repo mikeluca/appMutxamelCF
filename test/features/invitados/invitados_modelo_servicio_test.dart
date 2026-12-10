@@ -12,7 +12,6 @@ import 'package:app_mutxamel_cf/features/teams/models/estadisticas_equipo_model.
 import 'package:flutter_secure_storage/test/test_flutter_secure_storage_platform.dart';
 import 'package:flutter_secure_storage_platform_interface/flutter_secure_storage_platform_interface.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:http/http.dart' as http;
 
 import '../../support/http_test_helpers.dart';
 
@@ -325,7 +324,7 @@ void main() {
           endsWith('/app/partidos/10/invitables/equipos'),
         );
         expect(request.headers['Authorization'], 'Bearer t');
-        return http.Response(
+        return respuestaUtf8(
           jsonEncode([
             {
               'equipoId': 2,
@@ -345,7 +344,7 @@ void main() {
           request.url.path,
           endsWith('/app/partidos/10/invitables/equipos/2/jugadores'),
         );
-        return http.Response(
+        return respuestaUtf8(
           jsonEncode([
             {
               'jugadorId': 1,
@@ -378,7 +377,7 @@ void main() {
 
       final pendientes = await conMockHttp((request) async {
         expect(request.url.path, endsWith('/app/invitaciones/pendientes'));
-        return http.Response(
+        return respuestaUtf8(
           jsonEncode([
             {'id': 31, 'estado': 'PENDIENTE_COORDINACION', 'jugador': 'Ana'},
           ]),
@@ -392,7 +391,7 @@ void main() {
         expect(request.method, 'POST');
         expect(request.url.path, endsWith('/app/invitaciones/31/aprobar'));
         expect(request.body, isEmpty);
-        return http.Response(
+        return respuestaUtf8(
           jsonEncode({
             'id': 31,
             'estado': 'PENDIENTE_ENTRENADOR',
@@ -407,7 +406,7 @@ void main() {
       final rechazada = await conMockHttp((request) async {
         expect(request.url.path, endsWith('/app/invitaciones/31/rechazar'));
         expect(jsonDecode(request.body), {'motivo': 'Juega ese día'});
-        return http.Response(
+        return respuestaUtf8(
           jsonEncode({
             'id': 31,
             'estado': 'RECHAZADO',
@@ -423,7 +422,7 @@ void main() {
       // El motivo es opcional: sin él no se manda cuerpo.
       await conMockHttp((request) async {
         expect(request.body, isEmpty);
-        return http.Response(
+        return respuestaUtf8(
           jsonEncode({'id': 31, 'estado': 'RECHAZADO'}),
           200,
         );
@@ -431,7 +430,7 @@ void main() {
 
       final liberada = await conMockHttp((request) async {
         expect(request.url.path, endsWith('/app/invitaciones/31/liberar'));
-        return http.Response(
+        return respuestaUtf8(
           jsonEncode({'id': 31, 'estado': 'AUTORIZADO'}),
           200,
         );
@@ -453,7 +452,7 @@ void main() {
               endsWith('/app/partidos/10/invitados/1/desestimar'),
             );
             expect(jsonDecode(request.body), {'motivo': 'Cumpleaños'});
-            return http.Response(
+            return respuestaUtf8(
               jsonEncode({
                 'partidoId': 10,
                 'jugadorId': 1,
@@ -479,7 +478,7 @@ void main() {
       await iniciarSesion();
 
       final fallo = await conMockHttp(
-        (request) async => http.Response(
+        (request) async => respuestaUtf8(
           jsonEncode({
             'codigo': 'JUGADOR_YA_INVITADO_ESE_DIA',
             'mensaje': 'x',
@@ -525,7 +524,7 @@ void main() {
               'equipacionMochilaId': null,
               'equipajeIndicado': true,
             });
-            return http.Response(jsonEncode(_convocatoriaJson()), 201);
+            return respuestaUtf8(jsonEncode(_convocatoriaJson()), 201);
           },
           () => ConvocatoriaService().crear(
             partidoId: 30,
@@ -545,7 +544,7 @@ void main() {
               jsonDecode(request.body).containsKey('invitadosIds'),
               isTrue,
             );
-            return http.Response(jsonEncode(_convocatoriaJson()), 200);
+            return respuestaUtf8(jsonEncode(_convocatoriaJson()), 200);
           },
           () => ConvocatoriaService().actualizar(
             convocatoriaId: 20,
@@ -570,7 +569,7 @@ void main() {
               jsonDecode(request.body).containsKey('invitadosIds'),
               isFalse,
             );
-            return http.Response(jsonEncode(_convocatoriaJson()), 200);
+            return respuestaUtf8(jsonEncode(_convocatoriaJson()), 200);
           },
           () => ConvocatoriaService().actualizar(
             convocatoriaId: 20,

@@ -230,7 +230,11 @@ void main() {
     test('de un campo "message"', () async {
       await conMockHttp(
         (request) async =>
-            http.Response(jsonEncode({'message': 'Datos inválidos'}), 400),
+            // Como el servidor real: bytes UTF-8 (el constructor con String codificaría en Latin-1 sin charset)
+            http.Response.bytes(
+              utf8.encode(jsonEncode({'message': 'Datos inválidos'})),
+              400,
+            ),
         () => expectLater(
           ApiClient.post('/app/algo', body: {}),
           throwsA(
