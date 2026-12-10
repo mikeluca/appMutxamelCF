@@ -1,11 +1,6 @@
 import '../../../core/network/api_client.dart';
 import '../../../core/utils/backend_date.dart';
 
-/// Máximo de jugadores de otros equipos por convocatoria (sin contar los
-/// rechazados ni los que la familia ha desestimado). Lo comprueba el servidor;
-/// la app solo lo usa para el contador.
-const int maximoInvitados = 3;
-
 /// Estado de un jugador invitado (docs/api-app-convocatoria-invitados.md, §1).
 enum EstadoInvitacion {
   pendienteCoordinacion,

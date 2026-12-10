@@ -8,7 +8,7 @@ import '../services/invitados_service.dart';
 
 /// Elige jugadores de otros equipos para invitarlos a la convocatoria de un partido:
 /// primero el equipo (los que permite el servidor para este partido) y luego sus
-/// jugadores. La selección (máximo [maximoInvitados]) se conserva al cambiar de
+/// jugadores. La selección (sin límite de invitados) se conserva al cambiar de
 /// equipo y se devuelve al pulsar "Listo" o volver atrás.
 ///
 /// Devuelve la lista de [InvitadoElegido] elegidos (sin los rechazados, que el
@@ -73,13 +73,6 @@ class _ElegirInvitadosPageState extends State<ElegirInvitadosPage> {
 
     if (elegido != null && !elegido.rechazado) {
       setState(() => _seleccion.remove(jugador.jugadorId));
-      return;
-    }
-
-    if (_cuenta >= maximoInvitados) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(_t.invMaxReached(maximoInvitados))),
-      );
       return;
     }
 
@@ -165,13 +158,11 @@ class _ElegirInvitadosPageState extends State<ElegirInvitadosPage> {
           const SizedBox(width: 10),
           Expanded(
             child: Text(
-              _t.invGuestsCounter(_cuenta, maximoInvitados),
+              _t.invGuestsCounter(_cuenta),
               style: TextStyle(
                 fontSize: 16,
                 fontWeight: FontWeight.bold,
-                color: _cuenta >= maximoInvitados
-                    ? _colors.error
-                    : _colors.onSurface,
+                color: _colors.onSurface,
               ),
             ),
           ),

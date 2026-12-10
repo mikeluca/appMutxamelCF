@@ -5545,8 +5545,8 @@ abstract class AppLocalizations {
   /// No description provided for @invGuestsCounter.
   ///
   /// In es, this message translates to:
-  /// **'Invitados: {count} de {max}'**
-  String invGuestsCounter(int count, int max);
+  /// **'{count, plural, one{{count} seleccionado} other{{count} seleccionados}}'**
+  String invGuestsCounter(num count);
 
   /// No description provided for @invGuestsHint.
   ///
@@ -5565,12 +5565,6 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'Elige primero el partido para poder invitar a jugadores de otros equipos.'**
   String get invAddNeedsMatch;
-
-  /// No description provided for @invMaxReached.
-  ///
-  /// In es, this message translates to:
-  /// **'Máximo {max} invitados por convocatoria'**
-  String invMaxReached(int max);
 
   /// No description provided for @invPickTeamPrompt.
   ///

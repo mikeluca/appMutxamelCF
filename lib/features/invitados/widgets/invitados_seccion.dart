@@ -29,7 +29,6 @@ class InvitadosSeccion extends StatelessWidget {
   Widget build(BuildContext context) {
     final t = AppLocalizations.of(context);
     final colors = Theme.of(context).colorScheme;
-    final completo = _cuenta >= maximoInvitados;
 
     return Column(
       key: const ValueKey('invitados-seccion'),
@@ -48,11 +47,11 @@ class InvitadosSeccion extends StatelessWidget {
               ),
             ),
             Text(
-              t.invGuestsCounter(_cuenta, maximoInvitados),
+              t.invGuestsCounter(_cuenta),
               key: const ValueKey('invitados-seccion-contador'),
               style: TextStyle(
                 fontSize: 12,
-                color: completo ? colors.error : colors.onSurfaceVariant,
+                color: colors.onSurfaceVariant,
               ),
             ),
           ],
@@ -66,7 +65,7 @@ class InvitadosSeccion extends StatelessWidget {
         ...invitados.map((i) => _construirInvitado(context, i)),
         OutlinedButton.icon(
           key: const ValueKey('invitados-anadir'),
-          onPressed: hayPartido && !completo ? onAnadir : null,
+          onPressed: hayPartido ? onAnadir : null,
           icon: const Icon(Icons.group_add_outlined),
           label: Text(t.invAddButton),
         ),
@@ -74,12 +73,6 @@ class InvitadosSeccion extends StatelessWidget {
           const SizedBox(height: 6),
           Text(
             t.invAddNeedsMatch,
-            style: TextStyle(fontSize: 12, color: colors.onSurfaceVariant),
-          ),
-        ] else if (completo) ...[
-          const SizedBox(height: 6),
-          Text(
-            t.invMaxReached(maximoInvitados),
             style: TextStyle(fontSize: 12, color: colors.onSurfaceVariant),
           ),
         ],

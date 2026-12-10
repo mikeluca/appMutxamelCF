@@ -28,7 +28,7 @@ class ConvocatoriaService {
   /// rival/campo/fecha/hora ya no se envían (se leen en el backend, en
   /// vivo, del partido indicado por [partidoId]).
   ///
-  /// [invitadosIds] son los jugadores de otros equipos (máximo 3); quedan
+  /// [invitadosIds] son los jugadores de otros equipos (sin límite); quedan
   /// pendientes de coordinación. Es una lista: sin invitados, la lista vacía.
   ///
   /// [equipacionId] es el equipaje con el que van vestidos al partido y

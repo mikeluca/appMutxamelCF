@@ -330,7 +330,7 @@ void main() {
       // Pulsar al justificado no lo marca...
       await tester.tap(find.byKey(const ValueKey('jugador-convocatoria-101')));
       await tester.pumpAndSettle();
-      expect(find.text('0 seleccionados'), findsOneWidget);
+      expect(find.text('0 seleccionados'), findsWidgets);
 
       // ...y al resto sí.
       await tester.tap(find.byKey(const ValueKey('jugador-convocatoria-100')));
@@ -357,7 +357,7 @@ void main() {
       await tester.tap(find.textContaining('Pego').last);
       await tester.pumpAndSettle();
 
-      expect(find.text('0 seleccionados'), findsOneWidget);
+      expect(find.text('0 seleccionados'), findsWidgets);
       expect(find.text('Ausencia justificada'), findsOneWidget);
     });
 

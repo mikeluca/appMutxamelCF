@@ -292,7 +292,14 @@ void main() {
       );
 
       expect(find.text('Jugadores de otros equipos'), findsOneWidget);
-      expect(find.text('Invitados: 0 de 3'), findsOneWidget);
+      expect(
+        tester
+            .widget<Text>(
+              find.byKey(const ValueKey('invitados-seccion-contador')),
+            )
+            .data,
+        '0 seleccionados',
+      );
       expect(
         find.text(
           'Elige primero el partido para poder invitar a jugadores de otros equipos.',
@@ -355,14 +362,14 @@ void main() {
       await tester.tap(find.byKey(const ValueKey('invitable-2')));
       await tester.pumpAndSettle();
 
-      expect(find.text('Invitados: 2 de 3'), findsOneWidget);
+      expect(find.text('2 seleccionados'), findsOneWidget);
 
       // Atrás desde los jugadores vuelve a la lista de equipos y conserva lo elegido.
       await tester.tap(find.byType(BackButton));
       await tester.pumpAndSettle();
 
       expect(find.byKey(const ValueKey('invitables-equipo-2')), findsOneWidget);
-      expect(find.text('Invitados: 2 de 3'), findsOneWidget);
+      expect(find.text('2 seleccionados'), findsOneWidget);
 
       await tester.tap(find.byKey(const ValueKey('invitables-equipo-3')));
       await tester.pumpAndSettle();
@@ -373,7 +380,7 @@ void main() {
       await tester.pumpAndSettle();
 
       // De vuelta en el formulario, cada invitado con su equipo y a falta de enviar.
-      expect(find.text('Invitados: 3 de 3'), findsWidgets);
+      expect(find.text('3 seleccionados'), findsWidgets);
       expect(find.text('Ana Pérez'), findsOneWidget);
       expect(find.text('Invitado · Cadete B'), findsNWidgets(2));
       expect(find.text('Invitado · Infantil A'), findsOneWidget);
@@ -381,15 +388,15 @@ void main() {
         find.text('Se enviará a coordinación al guardar'),
         findsNWidgets(3),
       );
+      // Sin límite: añadir sigue disponible
       expect(
         tester
             .widget<OutlinedButton>(
               find.byKey(const ValueKey('invitados-anadir')),
             )
             .onPressed,
-        isNull,
+        isNotNull,
       );
-      expect(find.text('Máximo 3 invitados por convocatoria'), findsOneWidget);
 
       await tester.tap(find.byKey(const ValueKey('jugador-convocatoria-100')));
       await tester.pumpAndSettle();
@@ -425,51 +432,56 @@ void main() {
       expect(convocatorias.guardadas.single.invitados, isNotNull);
     });
 
-    testWidgets('no deja pasar de 3 invitados y lo dice', (tester) async {
-      final invitados = _FakeInvitados();
+    testWidgets(
+      'se pueden elegir 5 invitados sin bloqueo, con el contador "5 seleccionados"',
+      (tester) async {
+        final invitados = _FakeInvitados();
 
-      await _pintar(
-        tester,
-        _formulario(
-          convocatoria: _convocatoria(
-            jugadores: [_propio(100, 'Pablo Garcia')],
+        invitados.jugadores[3] = const [
+          JugadorInvitableModel(jugadorId: 3, nombre: 'Carla Sanz', dorsal: 4),
+          JugadorInvitableModel(jugadorId: 6, nombre: 'Fede Lara', dorsal: 8),
+        ];
+
+        await _pintar(
+          tester,
+          _formulario(
+            convocatoria: _convocatoria(
+              jugadores: [_propio(100, 'Pablo Garcia')],
+            ),
+            convocatorias: _FakeConvocatoriaService(),
+            invitados: invitados,
           ),
-          convocatorias: _FakeConvocatoriaService(),
-          invitados: invitados,
-        ),
-      );
+        );
 
-      await tester.tap(find.byKey(const ValueKey('invitados-anadir')));
-      await tester.pumpAndSettle();
-      await tester.tap(find.byKey(const ValueKey('invitables-equipo-2')));
-      await tester.pumpAndSettle();
+        await tester.tap(find.byKey(const ValueKey('invitados-anadir')));
+        await tester.pumpAndSettle();
+        await tester.tap(find.byKey(const ValueKey('invitables-equipo-2')));
+        await tester.pumpAndSettle();
 
-      await tester.tap(find.byKey(const ValueKey('invitable-1')));
-      await tester.tap(find.byKey(const ValueKey('invitable-2')));
-      await tester.tap(find.byKey(const ValueKey('invitable-4')));
-      await tester.pumpAndSettle();
+        await tester.tap(find.byKey(const ValueKey('invitable-1')));
+        await tester.tap(find.byKey(const ValueKey('invitable-2')));
+        await tester.tap(find.byKey(const ValueKey('invitable-4')));
+        await tester.pumpAndSettle();
 
-      expect(find.text('Invitados: 3 de 3'), findsOneWidget);
+        expect(find.text('3 seleccionados'), findsOneWidget);
 
-      // Eva está bloqueada; aun desbloqueada no cabría un cuarto.
-      invitados.jugadores[2] = const [
-        JugadorInvitableModel(jugadorId: 3, nombre: 'Carla Sanz', dorsal: 4),
-      ];
-      await tester.tap(find.byType(BackButton));
-      await tester.pumpAndSettle();
-      await tester.tap(find.byKey(const ValueKey('invitables-equipo-3')));
-      await tester.pumpAndSettle();
-      await tester.tap(find.byKey(const ValueKey('invitable-3')));
-      await tester.pumpAndSettle();
+        await tester.tap(find.byType(BackButton));
+        await tester.pumpAndSettle();
+        await tester.tap(find.byKey(const ValueKey('invitables-equipo-3')));
+        await tester.pumpAndSettle();
+        await tester.tap(find.byKey(const ValueKey('invitable-3')));
+        await tester.tap(find.byKey(const ValueKey('invitable-6')));
+        await tester.pumpAndSettle();
 
-      expect(find.text('Máximo 3 invitados por convocatoria'), findsOneWidget);
-      expect(find.text('Invitados: 3 de 3'), findsOneWidget);
+        expect(find.text('5 seleccionados'), findsOneWidget);
+        expect(find.byType(SnackBar), findsNothing);
 
-      // Quitar uno de los marcados libera sitio.
-      await tester.tap(find.byKey(const ValueKey('invitable-3')));
-      await tester.pumpAndSettle();
-      expect(find.text('Invitados: 3 de 3'), findsOneWidget);
-    });
+        // Y se pueden quitar: baja el contador
+        await tester.tap(find.byKey(const ValueKey('invitable-6')));
+        await tester.pumpAndSettle();
+        expect(find.text('4 seleccionados'), findsOneWidget);
+      },
+    );
 
     testWidgets(
       'un jugador bloqueado por otra invitación ese día no se puede elegir',
@@ -498,7 +510,7 @@ void main() {
         await tester.tap(find.byKey(const ValueKey('invitable-5')));
         await tester.pumpAndSettle();
 
-        expect(find.text('Invitados: 0 de 3'), findsOneWidget);
+        expect(find.text('0 seleccionados'), findsOneWidget);
       },
     );
 
@@ -545,7 +557,7 @@ void main() {
 
         // El contador del equipo solo cuenta a los suyos.
         expect(find.text('2 seleccionados'), findsOneWidget);
-        expect(find.text('Invitados: 3 de 3'), findsWidgets);
+        expect(find.text('3 seleccionados'), findsWidgets);
 
         expect(find.text('Pendiente de coordinación'), findsOneWidget);
         expect(
@@ -604,7 +616,7 @@ void main() {
         await tester.pumpAndSettle();
 
         expect(find.byKey(const ValueKey('invitado-2')), findsNothing);
-        expect(find.text('Invitados: 2 de 3'), findsWidgets);
+        expect(find.text('2 seleccionados'), findsWidgets);
 
         await tester.tap(find.text('Guardar cambios'));
         await tester.pumpAndSettle();
@@ -638,7 +650,7 @@ void main() {
 
         expect(find.text('Ausencia justificada'), findsOneWidget);
         expect(find.text('Motivo: Cumpleaños'), findsOneWidget);
-        expect(find.text('Invitados: 0 de 3'), findsWidgets);
+        expect(find.text('0 seleccionados'), findsWidgets);
       },
     );
   });
@@ -727,7 +739,7 @@ void main() {
 
     testWidgets('otro error sigue siendo el aviso de siempre', (tester) async {
       final convocatorias = _FakeConvocatoriaService()
-        ..fallo = const ApiException('Más de 3', statusCode: 400);
+        ..fallo = const ApiException('Convocatoria no válida', statusCode: 400);
 
       await _pintar(
         tester,
@@ -745,7 +757,7 @@ void main() {
         find.byKey(const ValueKey('dialogo-conflicto-invitacion')),
         findsNothing,
       );
-      expect(find.textContaining('Más de 3'), findsOneWidget);
+      expect(find.textContaining('Convocatoria no válida'), findsOneWidget);
     });
   });
 

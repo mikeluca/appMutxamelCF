@@ -3182,8 +3182,14 @@ class AppLocalizationsEs extends AppLocalizations {
   String get invGuestsTitle => 'Jugadores de otros equipos';
 
   @override
-  String invGuestsCounter(int count, int max) {
-    return 'Invitados: $count de $max';
+  String invGuestsCounter(num count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count seleccionados',
+      one: '$count seleccionado',
+    );
+    return '$_temp0';
   }
 
   @override
@@ -3196,11 +3202,6 @@ class AppLocalizationsEs extends AppLocalizations {
   @override
   String get invAddNeedsMatch =>
       'Elige primero el partido para poder invitar a jugadores de otros equipos.';
-
-  @override
-  String invMaxReached(int max) {
-    return 'Máximo $max invitados por convocatoria';
-  }
 
   @override
   String get invPickTeamPrompt => 'Elige un equipo';
