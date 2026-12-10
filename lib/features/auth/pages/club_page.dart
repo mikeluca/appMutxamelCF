@@ -469,6 +469,14 @@ class _ClubPageState extends State<ClubPage> {
           descripcion: t.clubPageRosterDesc,
           onTap: () => _navegar(opcion),
         );
+      case OpcionClub.festivos:
+        return _construirOpcion(
+          context,
+          icono: Icons.event_available_outlined,
+          titulo: t.clubPageHolidays,
+          descripcion: t.clubPageHolidaysDesc,
+          onTap: () => _navegar(opcion),
+        );
       case OpcionClub.altaPrueba:
         return _construirOpcion(
           context,

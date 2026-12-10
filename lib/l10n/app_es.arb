@@ -1754,5 +1754,47 @@
   "fanZoneLoadingSong": "Cargando la canción",
   "fanZoneSongPosition": "Posición de la canción",
   "fanZoneSongError": "No se ha podido reproducir la canción"
+,
+  "weeklyScheduleCoordinationNote": "El horario semanal lo gestiona la coordinación. Puedes cancelar un entrenamiento o crear uno suelto.",
+  "looseSessionAddButton": "Crear entrenamiento suelto",
+  "looseSessionFormTitle": "Entrenamiento suelto",
+  "looseSessionDateLabel": "Fecha",
+  "looseSessionCreatedSuccess": "Entrenamiento creado.",
+  "looseSessionHolidayConfirm": "Es festivo ({name}). ¿Crear el entrenamiento igualmente?",
+  "@looseSessionHolidayConfirm": {
+    "placeholders": { "name": { "type": "String" } }
+  },
+  "looseSessionHolidayCreateAnyway": "Crear igualmente",
+  "calendarHolidayRow": "Festivo: {name} ({range})",
+  "@calendarHolidayRow": {
+    "placeholders": { "name": { "type": "String" }, "range": { "type": "String" } }
+  },
+  "clubPageHolidays": "Festivos",
+  "clubPageHolidaysDesc": "Periodos en los que el horario semanal no genera entrenamientos",
+  "holidaysTitle": "Festivos",
+  "holidaysEmpty": "No hay periodos festivos en esta temporada.",
+  "holidaysAdd": "Añadir festivo",
+  "holidayDaysCount": "{count, plural, one{{count} día} other{{count} días}}",
+  "holidayAllClub": "Todo el club",
+  "holidayFormTitleNew": "Nuevo festivo",
+  "holidayFormTitleEdit": "Editar festivo",
+  "holidayNameLabel": "Nombre",
+  "holidayStartLabel": "Inicio",
+  "holidayEndLabel": "Fin",
+  "holidayCategoriesLabel": "Categorías afectadas",
+  "holidayEditTooltip": "Editar festivo",
+  "holidayDeleteTooltip": "Borrar festivo",
+  "holidayDeleteConfirmTitle": "¿Borrar el festivo?",
+  "holidayDeleteConfirmMessage": "Se volverán a generar los entrenamientos de esas fechas.",
+  "holidayNameRequired": "Escribe el nombre del festivo.",
+  "holidayEndBeforeStart": "La fecha de fin no puede ser anterior a la de inicio.",
+  "holidayTooLong": "Un festivo no puede durar más de 90 días.",
+  "holidayNeedsCategory": "Elige al menos una categoría o activa «Todo el club».",
+  "holidaySummaryTitle": "Hecho",
+  "holidaySummaryRemoved": "{count, plural, one{Se ha quitado {count} entrenamiento} other{Se han quitado {count} entrenamientos}}",
+  "holidaySummaryCancelled": "{count, plural, one{({count} cancelado porque tenía asistencia)} other{({count} cancelados porque tenían asistencia)}}",
+  "holidaySummaryRegenerated": "{count, plural, one{Se ha vuelto a generar {count} entrenamiento.} other{Se han vuelto a generar {count} entrenamientos.}}",
+  "holidaySummaryNotified": "{count, plural, one{Se ha avisado a {count} equipo.} other{Se ha avisado a {count} equipos.}}",
+  "holidaySummaryNothing": "No ha cambiado ningún entrenamiento."
 
 }

@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:app_mutxamel_cf/features/auth/models/perfil_app.dart';
 import 'package:app_mutxamel_cf/features/calendario/model/calendario_model.dart';
+import 'package:app_mutxamel_cf/features/calendario/model/festivo_model.dart';
 import 'package:app_mutxamel_cf/features/calendario/model/justificacion_falta_model.dart';
 import 'package:app_mutxamel_cf/features/calendario/model/sesion_entrenamiento_model.dart';
 import 'package:app_mutxamel_cf/features/calendario/model/temporada_model.dart';
@@ -232,6 +233,39 @@ Future<void> _pintar(
 
 void main() {
   setUpAll(() async => initializeDateFormatting('es'));
+
+  testWidgets(
+    'las familias ven los festivos del equipo marcados, con el entrenamiento suelto normal debajo',
+    (tester) async {
+      final base = _calendario();
+      final servicio = _FakeCalendarioService(
+        CalendarioModel(
+          sesiones: base.sesiones,
+          partidos: const [],
+          festivos: [
+            FestivoModel(
+              nombre: 'Navidad',
+              fechaInicio: _enDias(-1),
+              fechaFin: _enDias(3),
+            ),
+          ],
+          puedeGestionarHorario: false,
+        ),
+      );
+
+      await _pintar(tester, servicio, ['FAMILIAR']);
+
+      final festivo = servicio.calendario.festivos.single;
+
+      // Hoy cae en el festivo: la fila de festivo y, debajo, el entrenamiento de siempre
+      expect(find.text('Festivo: Navidad (${festivo.rangoTexto})'), findsOneWidget);
+      expect(find.text('Campo Municipal'), findsOneWidget);
+      expect(
+        tester.getTopLeft(find.byKey(const ValueKey('fila-festivo'))).dy,
+        lessThan(tester.getTopLeft(find.text('Campo Municipal')).dy),
+      );
+    },
+  );
 
   testWidgets(
     'un usuario solo JUGADOR ve su entrenamiento y puede justificar la falta',

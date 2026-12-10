@@ -4,6 +4,9 @@ import 'package:flutter/material.dart' as legacy show Material, MaterialType;
 import 'package:material_ui/material_ui.dart';
 import 'package:table_calendar/table_calendar.dart';
 
+import '../../../l10n/gen/app_localizations.dart';
+import '../model/festivo_model.dart';
+
 /// Vista visual del calendario (mes o semana, con marcadores por día
 /// que tiene eventos) + agenda del día seleccionado debajo. Reutilizada
 /// tanto por la vista de jugador/familiar (calendario único combinando
@@ -26,6 +29,10 @@ class CalendarioMensual<T> extends StatefulWidget {
   /// [primerDia]-[ultimoDia]).
   final DateTime? diaInicial;
 
+  /// Los festivos del equipo: sus días se marcan (fondo suave e icono) y, al elegir uno, la agenda del día empieza por una
+  /// fila "Festivo: Navidad (22/12 – 06/01)". Un entrenamiento suelto en un festivo se ve igual, encima de la marca.
+  final List<FestivoModel> festivos;
+
   const CalendarioMensual({
     super.key,
     required this.items,
@@ -36,6 +43,7 @@ class CalendarioMensual<T> extends StatefulWidget {
     this.primerDia,
     this.ultimoDia,
     this.diaInicial,
+    this.festivos = const [],
   });
 
   @override
@@ -69,6 +77,9 @@ class _CalendarioMensualState<T> extends State<CalendarioMensual<T>> {
 
   DateTime _soloFecha(DateTime fecha) =>
       DateTime(fecha.year, fecha.month, fecha.day);
+
+  List<FestivoModel> _festivosDelDia(DateTime dia) =>
+      widget.festivos.where((f) => f.contiene(dia)).toList();
 
   List<T> _eventosDelDia(DateTime dia) {
     final clave = _soloFecha(dia);
@@ -120,6 +131,55 @@ class _CalendarioMensualState<T> extends State<CalendarioMensual<T>> {
                   },
                   startingDayOfWeek: StartingDayOfWeek.monday,
                   eventLoader: _eventosDelDia,
+                  holidayPredicate: (dia) => _festivosDelDia(dia).isNotEmpty,
+                  calendarBuilders: CalendarBuilders<T>(
+                    markerBuilder: (context, dia, eventos) {
+                      if (_festivosDelDia(dia).isEmpty) return null;
+
+                      // Un festivo: el icono en la esquina, y los puntos de los eventos (si hay) debajo
+                      return Stack(
+                        children: [
+                          Positioned(
+                            top: 2,
+                            right: 4,
+                            child: Icon(
+                              Icons.event_available,
+                              size: 12,
+                              color: colors.tertiary,
+                              semanticLabel: _festivosDelDia(dia).first.nombre,
+                            ),
+                          ),
+                          if (eventos.isNotEmpty)
+                            Positioned(
+                              bottom: 4,
+                              left: 0,
+                              right: 0,
+                              child: Row(
+                                mainAxisAlignment: MainAxisAlignment.center,
+                                children: [
+                                  for (
+                                    var i = 0;
+                                    i < eventos.length && i < 3;
+                                    i++
+                                  )
+                                    Container(
+                                      width: 6,
+                                      height: 6,
+                                      margin: const EdgeInsets.symmetric(
+                                        horizontal: 1,
+                                      ),
+                                      decoration: BoxDecoration(
+                                        color: colors.secondary,
+                                        shape: BoxShape.circle,
+                                      ),
+                                    ),
+                                ],
+                              ),
+                            ),
+                        ],
+                      );
+                    },
+                  ),
                   onFormatChanged: (formato) {
                     setState(() => _formato = formato);
                   },
@@ -177,6 +237,11 @@ class _CalendarioMensualState<T> extends State<CalendarioMensual<T>> {
                       shape: BoxShape.circle,
                     ),
                     markersMaxCount: 3,
+                    holidayDecoration: BoxDecoration(
+                      color: colors.tertiaryContainer.withValues(alpha: 0.6),
+                      shape: BoxShape.circle,
+                    ),
+                    holidayTextStyle: TextStyle(color: colors.onSurface),
                   ),
                 ),
               ),
@@ -184,6 +249,41 @@ class _CalendarioMensualState<T> extends State<CalendarioMensual<T>> {
           ),
         ),
         const SizedBox(height: 14),
+        // El día es festivo: una fila por cada festivo que lo cubre, encima de lo que haya
+        for (final festivo in _festivosDelDia(_selectedDay)) ...[
+          Card(
+            key: const ValueKey('fila-festivo'),
+            margin: EdgeInsets.zero,
+            color: colors.tertiaryContainer.withValues(alpha: 0.6),
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(14),
+            ),
+            child: Padding(
+              padding: const EdgeInsets.all(14),
+              child: Row(
+                children: [
+                  Icon(
+                    Icons.event_available,
+                    color: colors.onTertiaryContainer,
+                  ),
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: Text(
+                      AppLocalizations.of(
+                        context,
+                      ).calendarHolidayRow(festivo.nombre, festivo.rangoTexto),
+                      style: TextStyle(
+                        fontWeight: FontWeight.w600,
+                        color: colors.onTertiaryContainer,
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+          const SizedBox(height: 10),
+        ],
         if (eventosDelDiaSeleccionado.isEmpty)
           Card(
             margin: EdgeInsets.zero,

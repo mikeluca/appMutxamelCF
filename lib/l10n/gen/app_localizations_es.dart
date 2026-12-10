@@ -4894,4 +4894,158 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get fanZoneSongError => 'No se ha podido reproducir la canción';
+
+  @override
+  String get weeklyScheduleCoordinationNote =>
+      'El horario semanal lo gestiona la coordinación. Puedes cancelar un entrenamiento o crear uno suelto.';
+
+  @override
+  String get looseSessionAddButton => 'Crear entrenamiento suelto';
+
+  @override
+  String get looseSessionFormTitle => 'Entrenamiento suelto';
+
+  @override
+  String get looseSessionDateLabel => 'Fecha';
+
+  @override
+  String get looseSessionCreatedSuccess => 'Entrenamiento creado.';
+
+  @override
+  String looseSessionHolidayConfirm(String name) {
+    return 'Es festivo ($name). ¿Crear el entrenamiento igualmente?';
+  }
+
+  @override
+  String get looseSessionHolidayCreateAnyway => 'Crear igualmente';
+
+  @override
+  String calendarHolidayRow(String name, String range) {
+    return 'Festivo: $name ($range)';
+  }
+
+  @override
+  String get clubPageHolidays => 'Festivos';
+
+  @override
+  String get clubPageHolidaysDesc =>
+      'Periodos en los que el horario semanal no genera entrenamientos';
+
+  @override
+  String get holidaysTitle => 'Festivos';
+
+  @override
+  String get holidaysEmpty => 'No hay periodos festivos en esta temporada.';
+
+  @override
+  String get holidaysAdd => 'Añadir festivo';
+
+  @override
+  String holidayDaysCount(num count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count días',
+      one: '$count día',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get holidayAllClub => 'Todo el club';
+
+  @override
+  String get holidayFormTitleNew => 'Nuevo festivo';
+
+  @override
+  String get holidayFormTitleEdit => 'Editar festivo';
+
+  @override
+  String get holidayNameLabel => 'Nombre';
+
+  @override
+  String get holidayStartLabel => 'Inicio';
+
+  @override
+  String get holidayEndLabel => 'Fin';
+
+  @override
+  String get holidayCategoriesLabel => 'Categorías afectadas';
+
+  @override
+  String get holidayEditTooltip => 'Editar festivo';
+
+  @override
+  String get holidayDeleteTooltip => 'Borrar festivo';
+
+  @override
+  String get holidayDeleteConfirmTitle => '¿Borrar el festivo?';
+
+  @override
+  String get holidayDeleteConfirmMessage =>
+      'Se volverán a generar los entrenamientos de esas fechas.';
+
+  @override
+  String get holidayNameRequired => 'Escribe el nombre del festivo.';
+
+  @override
+  String get holidayEndBeforeStart =>
+      'La fecha de fin no puede ser anterior a la de inicio.';
+
+  @override
+  String get holidayTooLong => 'Un festivo no puede durar más de 90 días.';
+
+  @override
+  String get holidayNeedsCategory =>
+      'Elige al menos una categoría o activa «Todo el club».';
+
+  @override
+  String get holidaySummaryTitle => 'Hecho';
+
+  @override
+  String holidaySummaryRemoved(num count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Se han quitado $count entrenamientos',
+      one: 'Se ha quitado $count entrenamiento',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String holidaySummaryCancelled(num count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '($count cancelados porque tenían asistencia)',
+      one: '($count cancelado porque tenía asistencia)',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String holidaySummaryRegenerated(num count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Se han vuelto a generar $count entrenamientos.',
+      one: 'Se ha vuelto a generar $count entrenamiento.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String holidaySummaryNotified(num count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Se ha avisado a $count equipos.',
+      one: 'Se ha avisado a $count equipo.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get holidaySummaryNothing => 'No ha cambiado ningún entrenamiento.';
 }

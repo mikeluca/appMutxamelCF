@@ -4885,4 +4885,158 @@ class AppLocalizationsCa extends AppLocalizations {
 
   @override
   String get fanZoneSongError => 'No s\'ha pogut reproduir la cançó';
+
+  @override
+  String get weeklyScheduleCoordinationNote =>
+      'L\'horari setmanal el gestiona la coordinació. Pots cancel·lar un entrenament o crear-ne un de solt.';
+
+  @override
+  String get looseSessionAddButton => 'Crear entrenament solt';
+
+  @override
+  String get looseSessionFormTitle => 'Entrenament solt';
+
+  @override
+  String get looseSessionDateLabel => 'Data';
+
+  @override
+  String get looseSessionCreatedSuccess => 'Entrenament creat.';
+
+  @override
+  String looseSessionHolidayConfirm(String name) {
+    return 'És festiu ($name). Vols crear l\'entrenament igualment?';
+  }
+
+  @override
+  String get looseSessionHolidayCreateAnyway => 'Crear igualment';
+
+  @override
+  String calendarHolidayRow(String name, String range) {
+    return 'Festiu: $name ($range)';
+  }
+
+  @override
+  String get clubPageHolidays => 'Festius';
+
+  @override
+  String get clubPageHolidaysDesc =>
+      'Períodes en què l\'horari setmanal no genera entrenaments';
+
+  @override
+  String get holidaysTitle => 'Festius';
+
+  @override
+  String get holidaysEmpty => 'No hi ha períodes festius en aquesta temporada.';
+
+  @override
+  String get holidaysAdd => 'Afegir festiu';
+
+  @override
+  String holidayDaysCount(num count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count dies',
+      one: '$count dia',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get holidayAllClub => 'Tot el club';
+
+  @override
+  String get holidayFormTitleNew => 'Nou festiu';
+
+  @override
+  String get holidayFormTitleEdit => 'Editar festiu';
+
+  @override
+  String get holidayNameLabel => 'Nom';
+
+  @override
+  String get holidayStartLabel => 'Inici';
+
+  @override
+  String get holidayEndLabel => 'Fi';
+
+  @override
+  String get holidayCategoriesLabel => 'Categories afectades';
+
+  @override
+  String get holidayEditTooltip => 'Editar festiu';
+
+  @override
+  String get holidayDeleteTooltip => 'Esborrar festiu';
+
+  @override
+  String get holidayDeleteConfirmTitle => 'Vols esborrar el festiu?';
+
+  @override
+  String get holidayDeleteConfirmMessage =>
+      'Es tornaran a generar els entrenaments d\'aquestes dates.';
+
+  @override
+  String get holidayNameRequired => 'Escriu el nom del festiu.';
+
+  @override
+  String get holidayEndBeforeStart =>
+      'La data de fi no pot ser anterior a la d\'inici.';
+
+  @override
+  String get holidayTooLong => 'Un festiu no pot durar més de 90 dies.';
+
+  @override
+  String get holidayNeedsCategory =>
+      'Tria almenys una categoria o activa «Tot el club».';
+
+  @override
+  String get holidaySummaryTitle => 'Fet';
+
+  @override
+  String holidaySummaryRemoved(num count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'S\'han tret $count entrenaments',
+      one: 'S\'ha tret $count entrenament',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String holidaySummaryCancelled(num count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '($count cancel·lats perquè tenien assistència)',
+      one: '($count cancel·lat perquè tenia assistència)',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String holidaySummaryRegenerated(num count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'S\'han tornat a generar $count entrenaments.',
+      one: 'S\'ha tornat a generar $count entrenament.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String holidaySummaryNotified(num count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'S\'ha avisat $count equips.',
+      one: 'S\'ha avisat $count equip.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get holidaySummaryNothing => 'No ha canviat cap entrenament.';
 }

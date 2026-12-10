@@ -1740,5 +1740,47 @@
   "fanZoneLoadingSong": "Loading the song",
   "fanZoneSongPosition": "Song position",
   "fanZoneSongError": "The song could not be played"
+,
+  "weeklyScheduleCoordinationNote": "The weekly schedule is managed by the coordinators. You can cancel a training session or create a one-off one.",
+  "looseSessionAddButton": "Create one-off training",
+  "looseSessionFormTitle": "One-off training",
+  "looseSessionDateLabel": "Date",
+  "looseSessionCreatedSuccess": "Training created.",
+  "looseSessionHolidayConfirm": "It is a holiday ({name}). Create the training anyway?",
+  "@looseSessionHolidayConfirm": {
+    "placeholders": { "name": { "type": "String" } }
+  },
+  "looseSessionHolidayCreateAnyway": "Create anyway",
+  "calendarHolidayRow": "Holiday: {name} ({range})",
+  "@calendarHolidayRow": {
+    "placeholders": { "name": { "type": "String" }, "range": { "type": "String" } }
+  },
+  "clubPageHolidays": "Holidays",
+  "clubPageHolidaysDesc": "Periods when the weekly schedule creates no training sessions",
+  "holidaysTitle": "Holidays",
+  "holidaysEmpty": "There are no holiday periods this season.",
+  "holidaysAdd": "Add holiday",
+  "holidayDaysCount": "{count, plural, one{{count} day} other{{count} days}}",
+  "holidayAllClub": "Whole club",
+  "holidayFormTitleNew": "New holiday",
+  "holidayFormTitleEdit": "Edit holiday",
+  "holidayNameLabel": "Name",
+  "holidayStartLabel": "Start",
+  "holidayEndLabel": "End",
+  "holidayCategoriesLabel": "Categories affected",
+  "holidayEditTooltip": "Edit holiday",
+  "holidayDeleteTooltip": "Delete holiday",
+  "holidayDeleteConfirmTitle": "Delete the holiday?",
+  "holidayDeleteConfirmMessage": "The training sessions for those dates will be generated again.",
+  "holidayNameRequired": "Enter the name of the holiday.",
+  "holidayEndBeforeStart": "The end date cannot be before the start date.",
+  "holidayTooLong": "A holiday cannot last more than 90 days.",
+  "holidayNeedsCategory": "Choose at least one category or turn on \"Whole club\".",
+  "holidaySummaryTitle": "Done",
+  "holidaySummaryRemoved": "{count, plural, one{{count} training session has been removed} other{{count} training sessions have been removed}}",
+  "holidaySummaryCancelled": "{count, plural, one{({count} cancelled because it had attendance)} other{({count} cancelled because they had attendance)}}",
+  "holidaySummaryRegenerated": "{count, plural, one{{count} training session has been generated again.} other{{count} training sessions have been generated again.}}",
+  "holidaySummaryNotified": "{count, plural, one{{count} team has been notified.} other{{count} teams have been notified.}}",
+  "holidaySummaryNothing": "No training session has changed."
 
 }

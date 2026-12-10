@@ -28,6 +28,7 @@ enum OpcionClub {
   finDeSemana,
   seguimientoJugadores,
   repartoEquipos,
+  festivos,
   altaPrueba,
   invitaciones,
   moderacion,
@@ -74,6 +75,8 @@ String? rutaDeOpcionClub(OpcionClub opcion) {
       return AppRoutes.playerTracking;
     case OpcionClub.repartoEquipos:
       return AppRoutes.rosterAllocation;
+    case OpcionClub.festivos:
+      return AppRoutes.holidays;
     case OpcionClub.altaPrueba:
       return AppRoutes.trialPlayer;
     case OpcionClub.invitaciones:
@@ -189,6 +192,7 @@ List<SeccionClub> construirSeccionesClub(
       if (esGestionGlobal) OpcionClub.finDeSemana,
       if (esGestionGlobal) OpcionClub.seguimientoJugadores,
       if (esGestionGlobal) OpcionClub.repartoEquipos,
+      if (esGestionGlobal) OpcionClub.festivos,
       if (esGestionGlobal) OpcionClub.altaPrueba,
       if (esGestionGlobal) OpcionClub.invitaciones,
       if (esGestionGlobal) OpcionClub.solicitudesFamilia,

@@ -1740,5 +1740,47 @@
   "fanZoneLoadingSong": "Carregant la cançó",
   "fanZoneSongPosition": "Posició de la cançó",
   "fanZoneSongError": "No s'ha pogut reproduir la cançó"
+,
+  "weeklyScheduleCoordinationNote": "L'horari setmanal el gestiona la coordinació. Pots cancel·lar un entrenament o crear-ne un de solt.",
+  "looseSessionAddButton": "Crear entrenament solt",
+  "looseSessionFormTitle": "Entrenament solt",
+  "looseSessionDateLabel": "Data",
+  "looseSessionCreatedSuccess": "Entrenament creat.",
+  "looseSessionHolidayConfirm": "És festiu ({name}). Vols crear l'entrenament igualment?",
+  "@looseSessionHolidayConfirm": {
+    "placeholders": { "name": { "type": "String" } }
+  },
+  "looseSessionHolidayCreateAnyway": "Crear igualment",
+  "calendarHolidayRow": "Festiu: {name} ({range})",
+  "@calendarHolidayRow": {
+    "placeholders": { "name": { "type": "String" }, "range": { "type": "String" } }
+  },
+  "clubPageHolidays": "Festius",
+  "clubPageHolidaysDesc": "Períodes en què l'horari setmanal no genera entrenaments",
+  "holidaysTitle": "Festius",
+  "holidaysEmpty": "No hi ha períodes festius en aquesta temporada.",
+  "holidaysAdd": "Afegir festiu",
+  "holidayDaysCount": "{count, plural, one{{count} dia} other{{count} dies}}",
+  "holidayAllClub": "Tot el club",
+  "holidayFormTitleNew": "Nou festiu",
+  "holidayFormTitleEdit": "Editar festiu",
+  "holidayNameLabel": "Nom",
+  "holidayStartLabel": "Inici",
+  "holidayEndLabel": "Fi",
+  "holidayCategoriesLabel": "Categories afectades",
+  "holidayEditTooltip": "Editar festiu",
+  "holidayDeleteTooltip": "Esborrar festiu",
+  "holidayDeleteConfirmTitle": "Vols esborrar el festiu?",
+  "holidayDeleteConfirmMessage": "Es tornaran a generar els entrenaments d'aquestes dates.",
+  "holidayNameRequired": "Escriu el nom del festiu.",
+  "holidayEndBeforeStart": "La data de fi no pot ser anterior a la d'inici.",
+  "holidayTooLong": "Un festiu no pot durar més de 90 dies.",
+  "holidayNeedsCategory": "Tria almenys una categoria o activa «Tot el club».",
+  "holidaySummaryTitle": "Fet",
+  "holidaySummaryRemoved": "{count, plural, one{S'ha tret {count} entrenament} other{S'han tret {count} entrenaments}}",
+  "holidaySummaryCancelled": "{count, plural, one{({count} cancel·lat perquè tenia assistència)} other{({count} cancel·lats perquè tenien assistència)}}",
+  "holidaySummaryRegenerated": "{count, plural, one{S'ha tornat a generar {count} entrenament.} other{S'han tornat a generar {count} entrenaments.}}",
+  "holidaySummaryNotified": "{count, plural, one{S'ha avisat {count} equip.} other{S'ha avisat {count} equips.}}",
+  "holidaySummaryNothing": "No ha canviat cap entrenament."
 
 }

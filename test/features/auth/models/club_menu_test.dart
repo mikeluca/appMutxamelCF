@@ -126,6 +126,7 @@ void main() {
         OpcionClub.finDeSemana,
         OpcionClub.seguimientoJugadores,
         OpcionClub.repartoEquipos,
+        OpcionClub.festivos,
         OpcionClub.altaPrueba,
         OpcionClub.invitaciones,
         OpcionClub.solicitudesFamilia,
@@ -432,6 +433,7 @@ void main() {
       '/coordination/player-tracking',
     );
     expect(rutaDeOpcionClub(OpcionClub.repartoEquipos), '/coordination/roster');
+    expect(rutaDeOpcionClub(OpcionClub.festivos), '/coordination/holidays');
     expect(
       rutaDeOpcionClub(OpcionClub.altaPrueba),
       '/coordination/trial-player',

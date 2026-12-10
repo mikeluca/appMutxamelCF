@@ -36,6 +36,7 @@ import 'features/admin/pages/estado_app_page.dart';
 import 'features/admin/pages/moderacion_page.dart';
 import 'features/coordinacion/pages/fin_de_semana_page.dart';
 import 'features/coordinacion/pages/seguimiento_jugadores_page.dart';
+import 'features/coordinacion/pages/festivos_page.dart';
 import 'features/coordinacion/pages/reparto_page.dart';
 import 'features/coordinacion/pages/alta_prueba_page.dart';
 import 'features/invitados/pages/invitaciones_page.dart';
@@ -258,6 +259,7 @@ class _MutxamelCfAppState extends State<MutxamelCfApp>
         AppRoutes.weekend: (context) => const FinDeSemanaPage(),
         AppRoutes.playerTracking: (context) => const SeguimientoJugadoresPage(),
         AppRoutes.rosterAllocation: (context) => const RepartoPage(),
+        AppRoutes.holidays: (context) => const FestivosPage(),
         AppRoutes.trialPlayer: (context) => const AltaPruebaPage(),
         AppRoutes.invitations: (context) => const InvitacionesPage(),
         AppRoutes.continuity: (context) => const ContinuidadPage(),

@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../../../core/utils/fecha_visualizacion.dart';
+import '../../../core/utils/mensaje_error.dart';
 import '../../../core/widget/escudo_rival.dart';
 import '../../../core/widget/club_app_bar_title.dart';
 import '../../../l10n/gen/app_localizations.dart';
@@ -9,6 +10,7 @@ import '../../matches/models/match_model.dart';
 import '../../matches/pages/resultado_partido_form_page.dart';
 import '../model/calendario_model.dart';
 import '../model/horario_entrenamiento_model.dart';
+import '../model/festivo_model.dart';
 import '../model/justificacion_falta_model.dart';
 import '../model/sesion_entrenamiento_model.dart';
 import '../services/calendario_service.dart';
@@ -20,7 +22,14 @@ import '../widgets/calendario_mensual.dart';
 class CalendarioGestionPage extends StatefulWidget {
   final PerfilEquipo equipo;
 
-  const CalendarioGestionPage({super.key, required this.equipo});
+  /// Solo para los tests; sin él, el servicio de siempre.
+  final CalendarioService? calendarioService;
+
+  const CalendarioGestionPage({
+    super.key,
+    required this.equipo,
+    this.calendarioService,
+  });
 
   @override
   State<CalendarioGestionPage> createState() => _CalendarioGestionPageState();
@@ -34,7 +43,8 @@ class _DatosCalendarioGestion {
 }
 
 class _CalendarioGestionPageState extends State<CalendarioGestionPage> {
-  final CalendarioService _service = CalendarioService();
+  late final CalendarioService _service =
+      widget.calendarioService ?? CalendarioService();
 
   late Future<_DatosCalendarioGestion> _futureDatos;
 
@@ -193,6 +203,25 @@ class _CalendarioGestionPageState extends State<CalendarioGestionPage> {
     }
   }
 
+  /// Crea un entrenamiento suelto (sin horario). Si la fecha cae en un festivo ya cargado, el diálogo pide confirmar antes
+  /// de enviar.
+  Future<void> _abrirFormularioSesionSuelta(List<FestivoModel> festivos) async {
+    final creado = await showDialog<bool>(
+      context: context,
+      builder: (_) => _SesionSueltaDialog(
+        calendarioService: _service,
+        equipoId: widget.equipo.id,
+        festivos: festivos,
+        ultimaFecha: _hasta,
+      ),
+    );
+
+    if (creado == true && mounted) {
+      _mostrarMensaje(_t.looseSessionCreatedSuccess);
+      await _recargar();
+    }
+  }
+
   Future<void> _confirmarCancelarSesion(SesionEntrenamientoModel sesion) async {
     final motivo = await showDialog<String>(
       context: context,
@@ -332,17 +361,44 @@ class _CalendarioGestionPageState extends State<CalendarioGestionPage> {
                   _construirVacio(_t.weeklyScheduleEmpty)
                 else
                   for (final horario in datos.horarios) ...[
-                    _construirTarjetaHorario(horario),
+                    _construirTarjetaHorario(
+                      horario,
+                      editable: datos.calendario.puedeGestionarHorario,
+                    ),
                     const SizedBox(height: 10),
                   ],
 
                 const SizedBox(height: 6),
+                if (datos.calendario.puedeGestionarHorario)
+                  SizedBox(
+                    width: double.infinity,
+                    child: OutlinedButton.icon(
+                      key: const ValueKey('boton-anadir-horario'),
+                      onPressed: () => _abrirFormularioHorario(),
+                      icon: const Icon(Icons.add),
+                      label: Text(_t.weeklyScheduleAddButton),
+                    ),
+                  )
+                else
+                  // Los entrenadores ven el horario en solo lectura: lo gestiona la coordinación
+                  Text(
+                    _t.weeklyScheduleCoordinationNote,
+                    key: const ValueKey('nota-horario-coordinacion'),
+                    style: TextStyle(
+                      fontSize: 13,
+                      color: _colors.onSurfaceVariant,
+                    ),
+                  ),
+
+                const SizedBox(height: 16),
                 SizedBox(
                   width: double.infinity,
                   child: OutlinedButton.icon(
-                    onPressed: () => _abrirFormularioHorario(),
+                    key: const ValueKey('boton-sesion-suelta'),
+                    onPressed: () =>
+                        _abrirFormularioSesionSuelta(datos.calendario.festivos),
                     icon: const Icon(Icons.add),
-                    label: Text(_t.weeklyScheduleAddButton),
+                    label: Text(_t.looseSessionAddButton),
                   ),
                 ),
 
@@ -365,6 +421,7 @@ class _CalendarioGestionPageState extends State<CalendarioGestionPage> {
                   locale: Localizations.localeOf(context).languageCode,
                   primerDia: _desde,
                   ultimoDia: _hasta,
+                  festivos: datos.calendario.festivos,
                   itemBuilder: (context, item) => _construirTarjetaItem(item),
                 ),
               ],
@@ -387,7 +444,10 @@ class _CalendarioGestionPageState extends State<CalendarioGestionPage> {
     );
   }
 
-  Widget _construirTarjetaHorario(HorarioEntrenamientoModel horario) {
+  Widget _construirTarjetaHorario(
+    HorarioEntrenamientoModel horario, {
+    required bool editable,
+  }) {
     return Card(
       margin: EdgeInsets.zero,
       elevation: 1,
@@ -460,12 +520,13 @@ class _CalendarioGestionPageState extends State<CalendarioGestionPage> {
                 ],
               ),
             ),
-            IconButton(
-              icon: const Icon(Icons.edit_outlined),
-              tooltip: _t.weeklyScheduleEditTooltip,
-              onPressed: () => _abrirFormularioHorario(existente: horario),
-            ),
-            if (horario.activo)
+            if (editable)
+              IconButton(
+                icon: const Icon(Icons.edit_outlined),
+                tooltip: _t.weeklyScheduleEditTooltip,
+                onPressed: () => _abrirFormularioHorario(existente: horario),
+              ),
+            if (editable && horario.activo)
               IconButton(
                 icon: const Icon(Icons.block, color: Colors.redAccent),
                 tooltip: _t.weeklyScheduleDeactivateTooltip,
@@ -1081,6 +1142,230 @@ class _SesionEditDialogState extends State<_SesionEditDialog> {
           child: Text(_t.cancel),
         ),
         FilledButton(
+          onPressed: _guardando ? null : _guardar,
+          child: _guardando
+              ? const SizedBox(
+                  width: 18,
+                  height: 18,
+                  child: CircularProgressIndicator(strokeWidth: 2),
+                )
+              : Text(_t.save),
+        ),
+      ],
+    );
+  }
+}
+
+// ============================================================
+// ENTRENAMIENTO SUELTO (sin horario)
+// ============================================================
+
+/// Alta de un entrenamiento suelto: fecha, hora y lugar. Si la fecha cae en un festivo del equipo (de los ya cargados),
+/// pide confirmación ANTES de enviar: "Es festivo (Navidad). ¿Crear el entrenamiento igualmente?". El servidor no lo
+/// bloquea.
+class _SesionSueltaDialog extends StatefulWidget {
+  final CalendarioService calendarioService;
+  final int equipoId;
+  final List<FestivoModel> festivos;
+  final DateTime ultimaFecha;
+
+  const _SesionSueltaDialog({
+    required this.calendarioService,
+    required this.equipoId,
+    required this.festivos,
+    required this.ultimaFecha,
+  });
+
+  @override
+  State<_SesionSueltaDialog> createState() => _SesionSueltaDialogState();
+}
+
+class _SesionSueltaDialogState extends State<_SesionSueltaDialog> {
+  final TextEditingController _lugarController = TextEditingController();
+  late DateTime _fecha;
+  TimeOfDay _hora = const TimeOfDay(hour: 18, minute: 0);
+
+  bool _guardando = false;
+  String? _error;
+
+  AppLocalizations get _t => AppLocalizations.of(context);
+
+  @override
+  void initState() {
+    super.initState();
+
+    final hoy = DateTime.now();
+
+    _fecha = DateTime(hoy.year, hoy.month, hoy.day);
+  }
+
+  @override
+  void dispose() {
+    _lugarController.dispose();
+    super.dispose();
+  }
+
+  Future<void> _seleccionarFecha() async {
+    final hoy = DateTime.now();
+    final primera = DateTime(hoy.year, hoy.month, hoy.day);
+    final ultima = widget.ultimaFecha.isBefore(primera)
+        ? primera
+        : widget.ultimaFecha;
+
+    final fecha = await showDatePicker(
+      context: context,
+      initialDate: _fecha,
+      firstDate: primera,
+      lastDate: ultima,
+    );
+
+    if (fecha == null) return;
+
+    setState(() => _fecha = fecha);
+  }
+
+  Future<void> _seleccionarHora() async {
+    final hora = await showTimePicker(context: context, initialTime: _hora);
+
+    if (hora == null) return;
+
+    setState(() => _hora = hora);
+  }
+
+  FestivoModel? get _festivoDeLaFecha {
+    for (final f in widget.festivos) {
+      if (f.contiene(_fecha)) return f;
+    }
+
+    return null;
+  }
+
+  Future<void> _guardar() async {
+    final festivo = _festivoDeLaFecha;
+
+    if (festivo != null) {
+      final seguir = await showDialog<bool>(
+        context: context,
+        builder: (context) => AlertDialog(
+          content: Text(_t.looseSessionHolidayConfirm(festivo.nombre)),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.pop(context, false),
+              child: Text(_t.cancel),
+            ),
+            FilledButton(
+              key: const ValueKey('crear-igualmente'),
+              onPressed: () => Navigator.pop(context, true),
+              child: Text(_t.looseSessionHolidayCreateAnyway),
+            ),
+          ],
+        ),
+      );
+
+      if (seguir != true || !mounted) return;
+    }
+
+    setState(() {
+      _guardando = true;
+      _error = null;
+    });
+
+    try {
+      final hora =
+          '${_hora.hour.toString().padLeft(2, '0')}:'
+          '${_hora.minute.toString().padLeft(2, '0')}';
+      final lugar = _lugarController.text.trim();
+
+      await widget.calendarioService.crearSesion(
+        equipoId: widget.equipoId,
+        fecha: _fecha,
+        hora: hora,
+        lugar: lugar.isEmpty ? null : lugar,
+      );
+
+      if (!mounted) return;
+
+      Navigator.pop(context, true);
+    } catch (e) {
+      if (!mounted) return;
+
+      setState(() {
+        _error = mensajeDeAdmin(_t, e);
+        _guardando = false;
+      });
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final festivo = _festivoDeLaFecha;
+
+    return AlertDialog(
+      title: Text(_t.looseSessionFormTitle),
+      content: SingleChildScrollView(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            InkWell(
+              key: const ValueKey('campo-fecha-suelta'),
+              borderRadius: BorderRadius.circular(4),
+              onTap: _guardando ? null : _seleccionarFecha,
+              child: InputDecorator(
+                decoration: InputDecoration(
+                  labelText: _t.looseSessionDateLabel,
+                  border: const OutlineInputBorder(),
+                  suffixIcon: const Icon(Icons.calendar_today),
+                ),
+                child: Text(formatearFechaConDiaSemana(_fecha, _t)),
+              ),
+            ),
+            if (festivo != null) ...[
+              const SizedBox(height: 8),
+              Text(
+                _t.calendarHolidayRow(festivo.nombre, festivo.rangoTexto),
+                key: const ValueKey('aviso-festivo-suelta'),
+                style: TextStyle(
+                  fontSize: 13,
+                  color: Theme.of(context).colorScheme.tertiary,
+                ),
+              ),
+            ],
+            const SizedBox(height: 14),
+            InkWell(
+              borderRadius: BorderRadius.circular(4),
+              onTap: _guardando ? null : _seleccionarHora,
+              child: InputDecorator(
+                decoration: InputDecoration(
+                  labelText: _t.weeklyScheduleTimeLabel,
+                  border: const OutlineInputBorder(),
+                  suffixIcon: const Icon(Icons.access_time),
+                ),
+                child: Text(_hora.format(context)),
+              ),
+            ),
+            const SizedBox(height: 14),
+            TextField(
+              controller: _lugarController,
+              enabled: !_guardando,
+              decoration: InputDecoration(
+                labelText: _t.weeklySchedulePlaceLabel,
+                border: const OutlineInputBorder(),
+              ),
+            ),
+            if (_error != null) ...[
+              const SizedBox(height: 12),
+              Text(_error!, style: const TextStyle(color: Colors.redAccent)),
+            ],
+          ],
+        ),
+      ),
+      actions: [
+        TextButton(
+          onPressed: _guardando ? null : () => Navigator.pop(context),
+          child: Text(_t.cancel),
+        ),
+        FilledButton(
+          key: const ValueKey('guardar-sesion-suelta'),
           onPressed: _guardando ? null : _guardar,
           child: _guardando
               ? const SizedBox(

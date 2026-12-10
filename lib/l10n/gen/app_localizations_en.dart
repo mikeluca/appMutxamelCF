@@ -4851,4 +4851,158 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get fanZoneSongError => 'The song could not be played';
+
+  @override
+  String get weeklyScheduleCoordinationNote =>
+      'The weekly schedule is managed by the coordinators. You can cancel a training session or create a one-off one.';
+
+  @override
+  String get looseSessionAddButton => 'Create one-off training';
+
+  @override
+  String get looseSessionFormTitle => 'One-off training';
+
+  @override
+  String get looseSessionDateLabel => 'Date';
+
+  @override
+  String get looseSessionCreatedSuccess => 'Training created.';
+
+  @override
+  String looseSessionHolidayConfirm(String name) {
+    return 'It is a holiday ($name). Create the training anyway?';
+  }
+
+  @override
+  String get looseSessionHolidayCreateAnyway => 'Create anyway';
+
+  @override
+  String calendarHolidayRow(String name, String range) {
+    return 'Holiday: $name ($range)';
+  }
+
+  @override
+  String get clubPageHolidays => 'Holidays';
+
+  @override
+  String get clubPageHolidaysDesc =>
+      'Periods when the weekly schedule creates no training sessions';
+
+  @override
+  String get holidaysTitle => 'Holidays';
+
+  @override
+  String get holidaysEmpty => 'There are no holiday periods this season.';
+
+  @override
+  String get holidaysAdd => 'Add holiday';
+
+  @override
+  String holidayDaysCount(num count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count days',
+      one: '$count day',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get holidayAllClub => 'Whole club';
+
+  @override
+  String get holidayFormTitleNew => 'New holiday';
+
+  @override
+  String get holidayFormTitleEdit => 'Edit holiday';
+
+  @override
+  String get holidayNameLabel => 'Name';
+
+  @override
+  String get holidayStartLabel => 'Start';
+
+  @override
+  String get holidayEndLabel => 'End';
+
+  @override
+  String get holidayCategoriesLabel => 'Categories affected';
+
+  @override
+  String get holidayEditTooltip => 'Edit holiday';
+
+  @override
+  String get holidayDeleteTooltip => 'Delete holiday';
+
+  @override
+  String get holidayDeleteConfirmTitle => 'Delete the holiday?';
+
+  @override
+  String get holidayDeleteConfirmMessage =>
+      'The training sessions for those dates will be generated again.';
+
+  @override
+  String get holidayNameRequired => 'Enter the name of the holiday.';
+
+  @override
+  String get holidayEndBeforeStart =>
+      'The end date cannot be before the start date.';
+
+  @override
+  String get holidayTooLong => 'A holiday cannot last more than 90 days.';
+
+  @override
+  String get holidayNeedsCategory =>
+      'Choose at least one category or turn on \"Whole club\".';
+
+  @override
+  String get holidaySummaryTitle => 'Done';
+
+  @override
+  String holidaySummaryRemoved(num count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count training sessions have been removed',
+      one: '$count training session has been removed',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String holidaySummaryCancelled(num count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '($count cancelled because they had attendance)',
+      one: '($count cancelled because it had attendance)',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String holidaySummaryRegenerated(num count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count training sessions have been generated again.',
+      one: '$count training session has been generated again.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String holidaySummaryNotified(num count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count teams have been notified.',
+      one: '$count team has been notified.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get holidaySummaryNothing => 'No training session has changed.';
 }

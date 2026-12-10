@@ -1,4 +1,5 @@
 import '../../matches/models/match_model.dart';
+import 'festivo_model.dart';
 import 'sesion_entrenamiento_model.dart';
 
 enum TipoItemCalendario { entrenamiento, partido }
@@ -60,7 +61,19 @@ class CalendarioModel {
   final List<SesionEntrenamientoModel> sesiones;
   final List<MatchModel> partidos;
 
-  const CalendarioModel({required this.sesiones, required this.partidos});
+  /// Los festivos del equipo que tocan el rango (para pintarlos).
+  final List<FestivoModel> festivos;
+
+  /// Si quien pregunta puede crear, editar y borrar el horario semanal (coordinador y ADMIN_APP). Un servidor que aún
+  /// no lo manda se trata como que sí, que era lo de antes.
+  final bool puedeGestionarHorario;
+
+  const CalendarioModel({
+    required this.sesiones,
+    required this.partidos,
+    this.festivos = const [],
+    this.puedeGestionarHorario = true,
+  });
 
   factory CalendarioModel.fromJson(Map<String, dynamic> json) {
     final sesionesJson = json['sesiones'] as List<dynamic>? ?? [];
@@ -76,6 +89,11 @@ class CalendarioModel {
       partidos: partidosJson
           .map((item) => MatchModel.fromJson(item as Map<String, dynamic>))
           .toList(),
+      festivos: [
+        for (final f in json['festivos'] as List<dynamic>? ?? [])
+          FestivoModel.fromJson(f as Map<String, dynamic>),
+      ],
+      puedeGestionarHorario: json['puedeGestionarHorario'] as bool? ?? true,
     );
   }
 

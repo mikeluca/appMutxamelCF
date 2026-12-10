@@ -38,6 +38,9 @@ class SesionEntrenamientoModel {
   /// puede retirar la justificación (hasta la hora de inicio de la sesión).
   final bool puedeRetirarJustificacion;
 
+  /// Solo al crear una sesión suelta: el nombre del festivo si cae en un día festivo del equipo (se crea igualmente).
+  final String? enFestivo;
+
   const SesionEntrenamientoModel({
     required this.id,
     required this.equipoId,
@@ -52,6 +55,7 @@ class SesionEntrenamientoModel {
     this.motivoCancelacion,
     this.asistencia,
     this.puedeRetirarJustificacion = false,
+    this.enFestivo,
   });
 
   factory SesionEntrenamientoModel.fromJson(Map<String, dynamic> json) {
@@ -70,6 +74,7 @@ class SesionEntrenamientoModel {
       asistencia: json['asistencia'] as String?,
       puedeRetirarJustificacion:
           json['puedeRetirarJustificacion'] as bool? ?? false,
+      enFestivo: json['enFestivo'] as String?,
     );
   }
 

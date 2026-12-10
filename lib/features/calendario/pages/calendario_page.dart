@@ -18,6 +18,7 @@ import '../../matches/widgets/justificar_ausencia_partido_dialog.dart';
 import '../../teams/models/team_model.dart';
 import '../../teams/services/team_services.dart';
 import '../model/calendario_model.dart';
+import '../model/festivo_model.dart';
 import '../services/calendario_service.dart';
 import '../widgets/calendario_mensual.dart';
 
@@ -98,6 +99,7 @@ class _CalendarioPageState extends State<CalendarioPage> {
   PerfilApp? _perfil;
   List<_EquipoCalendarioEntrada> _equipos = [];
   List<_EventoUsuario> _eventos = [];
+  List<FestivoModel> _festivos = [];
 
   // Ventana de fechas consultada: fija para toda la vida de la página
   // (calculada una vez, la primera vez que se cargan datos) para que
@@ -227,14 +229,15 @@ class _CalendarioPageState extends State<CalendarioPage> {
 
       // En una recarga en segundo plano, que falle un equipo hace fallar la
       // recarga entera (se queda lo que había) en vez de dejar su hueco.
-      final eventos = await _cargarEventos(equipos, estricto: enSegundoPlano);
+      final carga = await _cargarEventos(equipos, estricto: enSegundoPlano);
 
       if (!mounted || generacion != _generacion) return;
 
       setState(() {
         _perfil = perfil;
         _equipos = equipos;
-        _eventos = eventos;
+        _eventos = carga.eventos;
+        _festivos = carga.festivos;
         _cargando = false;
         _error = null;
       });
@@ -263,7 +266,8 @@ class _CalendarioPageState extends State<CalendarioPage> {
   /// deben ver su ficha (con su nombre) y justificar por separado. Solo los
   /// partidos del calendario de un equipo (entrenador/coordinador, sin
   /// jugador) se deduplican por id, también frente a los de un jugador.
-  Future<List<_EventoUsuario>> _cargarEventos(
+  Future<({List<_EventoUsuario> eventos, List<FestivoModel> festivos})>
+  _cargarEventos(
     List<_EquipoCalendarioEntrada> equipos, {
     bool estricto = false,
   }) async {
@@ -293,6 +297,8 @@ class _CalendarioPageState extends State<CalendarioPage> {
 
     final eventos = <_EventoUsuario>[];
     final partidosVistos = <int>{};
+    // Los festivos de todos los equipos, sin repetir los que comparten varios (un festivo de todo el club sale en cada uno)
+    final festivos = <FestivoModel>{};
 
     for (var i = 0; i < equipos.length; i++) {
       final calendario = calendarios[i];
@@ -300,6 +306,8 @@ class _CalendarioPageState extends State<CalendarioPage> {
       if (calendario == null) continue;
 
       final entrada = equipos[i];
+
+      festivos.addAll(calendario.festivos);
 
       for (final sesion in calendario.sesiones) {
         eventos.add(
@@ -336,7 +344,10 @@ class _CalendarioPageState extends State<CalendarioPage> {
       return (a.item.hora ?? '').compareTo(b.item.hora ?? '');
     });
 
-    return eventos;
+    final ordenados = festivos.toList()
+      ..sort((a, b) => a.fechaInicio.compareTo(b.fechaInicio));
+
+    return (eventos: eventos, festivos: ordenados);
   }
 
   int? _buscarEquipoId(List<TeamModel> equipos, String nombre) {
@@ -529,6 +540,7 @@ class _CalendarioPageState extends State<CalendarioPage> {
             primerDia: _desde,
             ultimoDia: _hasta,
             diaInicial: widget.diaInicial,
+            festivos: _festivos,
             itemBuilder: (context, evento) =>
                 _construirTarjetaItem(evento, (widget.ahora ?? DateTime.now)()),
           ),

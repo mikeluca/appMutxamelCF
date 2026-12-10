@@ -8474,6 +8474,216 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'No se ha podido reproducir la canción'**
   String get fanZoneSongError;
+
+  /// No description provided for @weeklyScheduleCoordinationNote.
+  ///
+  /// In es, this message translates to:
+  /// **'El horario semanal lo gestiona la coordinación. Puedes cancelar un entrenamiento o crear uno suelto.'**
+  String get weeklyScheduleCoordinationNote;
+
+  /// No description provided for @looseSessionAddButton.
+  ///
+  /// In es, this message translates to:
+  /// **'Crear entrenamiento suelto'**
+  String get looseSessionAddButton;
+
+  /// No description provided for @looseSessionFormTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Entrenamiento suelto'**
+  String get looseSessionFormTitle;
+
+  /// No description provided for @looseSessionDateLabel.
+  ///
+  /// In es, this message translates to:
+  /// **'Fecha'**
+  String get looseSessionDateLabel;
+
+  /// No description provided for @looseSessionCreatedSuccess.
+  ///
+  /// In es, this message translates to:
+  /// **'Entrenamiento creado.'**
+  String get looseSessionCreatedSuccess;
+
+  /// No description provided for @looseSessionHolidayConfirm.
+  ///
+  /// In es, this message translates to:
+  /// **'Es festivo ({name}). ¿Crear el entrenamiento igualmente?'**
+  String looseSessionHolidayConfirm(String name);
+
+  /// No description provided for @looseSessionHolidayCreateAnyway.
+  ///
+  /// In es, this message translates to:
+  /// **'Crear igualmente'**
+  String get looseSessionHolidayCreateAnyway;
+
+  /// No description provided for @calendarHolidayRow.
+  ///
+  /// In es, this message translates to:
+  /// **'Festivo: {name} ({range})'**
+  String calendarHolidayRow(String name, String range);
+
+  /// No description provided for @clubPageHolidays.
+  ///
+  /// In es, this message translates to:
+  /// **'Festivos'**
+  String get clubPageHolidays;
+
+  /// No description provided for @clubPageHolidaysDesc.
+  ///
+  /// In es, this message translates to:
+  /// **'Periodos en los que el horario semanal no genera entrenamientos'**
+  String get clubPageHolidaysDesc;
+
+  /// No description provided for @holidaysTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Festivos'**
+  String get holidaysTitle;
+
+  /// No description provided for @holidaysEmpty.
+  ///
+  /// In es, this message translates to:
+  /// **'No hay periodos festivos en esta temporada.'**
+  String get holidaysEmpty;
+
+  /// No description provided for @holidaysAdd.
+  ///
+  /// In es, this message translates to:
+  /// **'Añadir festivo'**
+  String get holidaysAdd;
+
+  /// No description provided for @holidayDaysCount.
+  ///
+  /// In es, this message translates to:
+  /// **'{count, plural, one{{count} día} other{{count} días}}'**
+  String holidayDaysCount(num count);
+
+  /// No description provided for @holidayAllClub.
+  ///
+  /// In es, this message translates to:
+  /// **'Todo el club'**
+  String get holidayAllClub;
+
+  /// No description provided for @holidayFormTitleNew.
+  ///
+  /// In es, this message translates to:
+  /// **'Nuevo festivo'**
+  String get holidayFormTitleNew;
+
+  /// No description provided for @holidayFormTitleEdit.
+  ///
+  /// In es, this message translates to:
+  /// **'Editar festivo'**
+  String get holidayFormTitleEdit;
+
+  /// No description provided for @holidayNameLabel.
+  ///
+  /// In es, this message translates to:
+  /// **'Nombre'**
+  String get holidayNameLabel;
+
+  /// No description provided for @holidayStartLabel.
+  ///
+  /// In es, this message translates to:
+  /// **'Inicio'**
+  String get holidayStartLabel;
+
+  /// No description provided for @holidayEndLabel.
+  ///
+  /// In es, this message translates to:
+  /// **'Fin'**
+  String get holidayEndLabel;
+
+  /// No description provided for @holidayCategoriesLabel.
+  ///
+  /// In es, this message translates to:
+  /// **'Categorías afectadas'**
+  String get holidayCategoriesLabel;
+
+  /// No description provided for @holidayEditTooltip.
+  ///
+  /// In es, this message translates to:
+  /// **'Editar festivo'**
+  String get holidayEditTooltip;
+
+  /// No description provided for @holidayDeleteTooltip.
+  ///
+  /// In es, this message translates to:
+  /// **'Borrar festivo'**
+  String get holidayDeleteTooltip;
+
+  /// No description provided for @holidayDeleteConfirmTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'¿Borrar el festivo?'**
+  String get holidayDeleteConfirmTitle;
+
+  /// No description provided for @holidayDeleteConfirmMessage.
+  ///
+  /// In es, this message translates to:
+  /// **'Se volverán a generar los entrenamientos de esas fechas.'**
+  String get holidayDeleteConfirmMessage;
+
+  /// No description provided for @holidayNameRequired.
+  ///
+  /// In es, this message translates to:
+  /// **'Escribe el nombre del festivo.'**
+  String get holidayNameRequired;
+
+  /// No description provided for @holidayEndBeforeStart.
+  ///
+  /// In es, this message translates to:
+  /// **'La fecha de fin no puede ser anterior a la de inicio.'**
+  String get holidayEndBeforeStart;
+
+  /// No description provided for @holidayTooLong.
+  ///
+  /// In es, this message translates to:
+  /// **'Un festivo no puede durar más de 90 días.'**
+  String get holidayTooLong;
+
+  /// No description provided for @holidayNeedsCategory.
+  ///
+  /// In es, this message translates to:
+  /// **'Elige al menos una categoría o activa «Todo el club».'**
+  String get holidayNeedsCategory;
+
+  /// No description provided for @holidaySummaryTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Hecho'**
+  String get holidaySummaryTitle;
+
+  /// No description provided for @holidaySummaryRemoved.
+  ///
+  /// In es, this message translates to:
+  /// **'{count, plural, one{Se ha quitado {count} entrenamiento} other{Se han quitado {count} entrenamientos}}'**
+  String holidaySummaryRemoved(num count);
+
+  /// No description provided for @holidaySummaryCancelled.
+  ///
+  /// In es, this message translates to:
+  /// **'{count, plural, one{({count} cancelado porque tenía asistencia)} other{({count} cancelados porque tenían asistencia)}}'**
+  String holidaySummaryCancelled(num count);
+
+  /// No description provided for @holidaySummaryRegenerated.
+  ///
+  /// In es, this message translates to:
+  /// **'{count, plural, one{Se ha vuelto a generar {count} entrenamiento.} other{Se han vuelto a generar {count} entrenamientos.}}'**
+  String holidaySummaryRegenerated(num count);
+
+  /// No description provided for @holidaySummaryNotified.
+  ///
+  /// In es, this message translates to:
+  /// **'{count, plural, one{Se ha avisado a {count} equipo.} other{Se ha avisado a {count} equipos.}}'**
+  String holidaySummaryNotified(num count);
+
+  /// No description provided for @holidaySummaryNothing.
+  ///
+  /// In es, this message translates to:
+  /// **'No ha cambiado ningún entrenamiento.'**
+  String get holidaySummaryNothing;
 }
 
 class _AppLocalizationsDelegate
