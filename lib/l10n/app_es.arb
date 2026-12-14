@@ -1836,7 +1836,6 @@
   "statsEmpty": "Todavía no hay partidos con estadísticas",
   "statsLoadError": "No se han podido cargar las estadísticas",
   "statsPlayerUnavailable": "Estadísticas no disponibles",
-  "statsGuest": "Invitado",
   "statsMatchesPlayed": "Partidos jugados",
   "statsStarts": "Titular",
   "statsSubs": "Suplente",

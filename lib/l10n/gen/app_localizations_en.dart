@@ -5117,9 +5117,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get statsPlayerUnavailable => 'Statistics not available';
 
   @override
-  String get statsGuest => 'Guest';
-
-  @override
   String get statsMatchesPlayed => 'Matches played';
 
   @override

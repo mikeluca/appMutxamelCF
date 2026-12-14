@@ -167,6 +167,7 @@ class _Falso extends EstadisticasService {
     EquipoEstadisticas(equipoId: 21, nombre: 'Primer Equipo'),
   ];
   int cargasEquipo = 0;
+  EstadisticasJugador? fichaInvitada;
 
   _Falso([EstadisticasEquipo? datos]) : equipoDatos = datos ?? _equipo();
 
@@ -192,7 +193,7 @@ class _Falso extends EstadisticasService {
   Future<EstadisticasJugador> estadisticasJugador(int jugadorId) async {
     if (falloJugador != null) throw falloJugador!;
 
-    return _fichaJugador;
+    return fichaInvitada ?? _fichaJugador;
   }
 }
 
@@ -321,6 +322,55 @@ void main() {
       await tester.pumpAndSettle();
       expect(find.byType(JugadorEstadisticasPage), findsOneWidget);
     });
+
+    testWidgets(
+      'un jugador invitado sale sin ninguna etiqueta junto al nombre',
+      (tester) async {
+        pantallaAlta(tester);
+
+        await tester.pumpWidget(
+          _app(
+            EstadisticasTemporadaPage(
+              equipoId: 21,
+              nombreEquipo: 'Primer Equipo',
+              service: _Falso(),
+            ),
+          ),
+        );
+        await tester.pumpAndSettle();
+
+        // _menor tiene invitado = true: su nombre sale limpio.
+        expect(find.text('Juvenil Menor'), findsWidgets);
+        for (final etiqueta in ['nvitado', 'Guest', 'Convidat']) {
+          expect(find.textContaining(etiqueta), findsNothing);
+        }
+
+        final invitada = EstadisticasJugador(
+          jugador: const CabeceraJugador(
+            jugadorId: 9,
+            nombre: 'Prestado Filial',
+            dorsal: 21,
+            posicion: 'Medio',
+            equipoId: 21,
+            equipo: 'Primer Equipo',
+            invitado: true,
+          ),
+          totales: _fichaJugador.totales,
+          porPartido: _fichaJugador.porPartido,
+        );
+        final falso = _Falso()..fichaInvitada = invitada;
+
+        await tester.pumpWidget(
+          _app(JugadorEstadisticasPage(jugadorId: 9, service: falso)),
+        );
+        await tester.pumpAndSettle();
+
+        expect(find.text('Prestado Filial'), findsOneWidget);
+        for (final etiqueta in ['nvitado', 'Guest', 'Convidat', 'filial)']) {
+          expect(find.textContaining(etiqueta), findsNothing);
+        }
+      },
+    );
 
     testWidgets('cambia el orden de la plantilla', (tester) async {
       pantallaAlta(tester);

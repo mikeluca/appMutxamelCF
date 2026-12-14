@@ -157,11 +157,6 @@ class _JugadorEstadisticasPageState extends State<JugadorEstadisticasPage> {
                       key: const ValueKey('jugador-subtitulo'),
                       style: TextStyle(color: colors.onSurfaceVariant),
                     ),
-                  if (j.invitado)
-                    Text(
-                      t.statsGuest,
-                      style: TextStyle(color: colors.onSurfaceVariant),
-                    ),
                 ],
               ),
             ),

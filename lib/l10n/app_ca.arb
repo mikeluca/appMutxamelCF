@@ -1822,7 +1822,6 @@
   "statsEmpty": "Encara no hi ha partits amb estadístiques",
   "statsLoadError": "No s'han pogut carregar les estadístiques",
   "statsPlayerUnavailable": "Estadístiques no disponibles",
-  "statsGuest": "Convidat",
   "statsMatchesPlayed": "Partits jugats",
   "statsStarts": "Titular",
   "statsSubs": "Suplent",

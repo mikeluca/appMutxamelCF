@@ -8868,12 +8868,6 @@ abstract class AppLocalizations {
   /// **'Estadísticas no disponibles'**
   String get statsPlayerUnavailable;
 
-  /// No description provided for @statsGuest.
-  ///
-  /// In es, this message translates to:
-  /// **'Invitado'**
-  String get statsGuest;
-
   /// No description provided for @statsMatchesPlayed.
   ///
   /// In es, this message translates to:

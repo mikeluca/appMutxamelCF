@@ -483,7 +483,7 @@ class _FilaPlantilla extends StatelessWidget {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
-                    j.invitado ? '${j.nombre} · ${t.statsGuest}' : j.nombre,
+                    j.nombre,
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style: TextStyle(

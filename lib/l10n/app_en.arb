@@ -1822,7 +1822,6 @@
   "statsEmpty": "There are no matches with statistics yet",
   "statsLoadError": "Could not load the statistics",
   "statsPlayerUnavailable": "Statistics not available",
-  "statsGuest": "Guest",
   "statsMatchesPlayed": "Matches played",
   "statsStarts": "Starts",
   "statsSubs": "Substitute",
