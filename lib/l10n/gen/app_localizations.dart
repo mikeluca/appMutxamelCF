@@ -3940,8 +3940,8 @@ abstract class AppLocalizations {
   /// No description provided for @statsGoalsCount.
   ///
   /// In es, this message translates to:
-  /// **'{count, plural, one{{count} gol} other{{count} goles}}'**
-  String statsGoalsCount(int count);
+  /// **'{n, plural, one{{n} gol} other{{n} goles}}'**
+  String statsGoalsCount(int n);
 
   /// No description provided for @statsAssistsCount.
   ///
@@ -8747,6 +8747,228 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'Rival retirado'**
   String get matchRivalWithdrawn;
+
+  /// No description provided for @statsButton.
+  ///
+  /// In es, this message translates to:
+  /// **'Estadísticas'**
+  String get statsButton;
+
+  /// No description provided for @statsPageTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Estadísticas de la temporada'**
+  String get statsPageTitle;
+
+  /// No description provided for @statsPosition.
+  ///
+  /// In es, this message translates to:
+  /// **'Posición'**
+  String get statsPosition;
+
+  /// No description provided for @statsPoints.
+  ///
+  /// In es, this message translates to:
+  /// **'Puntos'**
+  String get statsPoints;
+
+  /// No description provided for @statsForm.
+  ///
+  /// In es, this message translates to:
+  /// **'Racha'**
+  String get statsForm;
+
+  /// No description provided for @statsLeaders.
+  ///
+  /// In es, this message translates to:
+  /// **'Líderes'**
+  String get statsLeaders;
+
+  /// No description provided for @statsGoals.
+  ///
+  /// In es, this message translates to:
+  /// **'Goles'**
+  String get statsGoals;
+
+  /// No description provided for @statsMinutes.
+  ///
+  /// In es, this message translates to:
+  /// **'Minutos'**
+  String get statsMinutes;
+
+  /// No description provided for @statsCards.
+  ///
+  /// In es, this message translates to:
+  /// **'Tarjetas'**
+  String get statsCards;
+
+  /// No description provided for @statsSquad.
+  ///
+  /// In es, this message translates to:
+  /// **'Plantilla'**
+  String get statsSquad;
+
+  /// No description provided for @statsSortBy.
+  ///
+  /// In es, this message translates to:
+  /// **'Ordenar por'**
+  String get statsSortBy;
+
+  /// No description provided for @statsSortMatches.
+  ///
+  /// In es, this message translates to:
+  /// **'Partidos'**
+  String get statsSortMatches;
+
+  /// No description provided for @statsSortNumber.
+  ///
+  /// In es, this message translates to:
+  /// **'Dorsal'**
+  String get statsSortNumber;
+
+  /// No description provided for @statsMinShort.
+  ///
+  /// In es, this message translates to:
+  /// **'Min.'**
+  String get statsMinShort;
+
+  /// No description provided for @statsYellowShort.
+  ///
+  /// In es, this message translates to:
+  /// **'TA'**
+  String get statsYellowShort;
+
+  /// No description provided for @statsRedShort.
+  ///
+  /// In es, this message translates to:
+  /// **'TR'**
+  String get statsRedShort;
+
+  /// No description provided for @statsMinutesNote.
+  ///
+  /// In es, this message translates to:
+  /// **'Los minutos no se muestran porque en algunos partidos no se registraron todos los cambios y expulsiones.'**
+  String get statsMinutesNote;
+
+  /// No description provided for @statsEmpty.
+  ///
+  /// In es, this message translates to:
+  /// **'Todavía no hay partidos con estadísticas'**
+  String get statsEmpty;
+
+  /// No description provided for @statsLoadError.
+  ///
+  /// In es, this message translates to:
+  /// **'No se han podido cargar las estadísticas'**
+  String get statsLoadError;
+
+  /// No description provided for @statsPlayerUnavailable.
+  ///
+  /// In es, this message translates to:
+  /// **'Estadísticas no disponibles'**
+  String get statsPlayerUnavailable;
+
+  /// No description provided for @statsGuest.
+  ///
+  /// In es, this message translates to:
+  /// **'Invitado'**
+  String get statsGuest;
+
+  /// No description provided for @statsMatchesPlayed.
+  ///
+  /// In es, this message translates to:
+  /// **'Partidos jugados'**
+  String get statsMatchesPlayed;
+
+  /// No description provided for @statsStarts.
+  ///
+  /// In es, this message translates to:
+  /// **'Titular'**
+  String get statsStarts;
+
+  /// No description provided for @statsSubs.
+  ///
+  /// In es, this message translates to:
+  /// **'Suplente'**
+  String get statsSubs;
+
+  /// No description provided for @statsCalledUp.
+  ///
+  /// In es, this message translates to:
+  /// **'Convocatorias'**
+  String get statsCalledUp;
+
+  /// No description provided for @statsYellows.
+  ///
+  /// In es, this message translates to:
+  /// **'Amarillas'**
+  String get statsYellows;
+
+  /// No description provided for @statsReds.
+  ///
+  /// In es, this message translates to:
+  /// **'Rojas'**
+  String get statsReds;
+
+  /// No description provided for @statsRoundByRound.
+  ///
+  /// In es, this message translates to:
+  /// **'Jornada a jornada'**
+  String get statsRoundByRound;
+
+  /// No description provided for @statsLegendStarter.
+  ///
+  /// In es, this message translates to:
+  /// **'Titular'**
+  String get statsLegendStarter;
+
+  /// No description provided for @statsLegendSubIn.
+  ///
+  /// In es, this message translates to:
+  /// **'Entra de suplente'**
+  String get statsLegendSubIn;
+
+  /// No description provided for @statsLegendBench.
+  ///
+  /// In es, this message translates to:
+  /// **'Convocado sin jugar'**
+  String get statsLegendBench;
+
+  /// No description provided for @statsLegendNotCalled.
+  ///
+  /// In es, this message translates to:
+  /// **'No convocado'**
+  String get statsLegendNotCalled;
+
+  /// No description provided for @statsLegendNoData.
+  ///
+  /// In es, this message translates to:
+  /// **'Sin minutos'**
+  String get statsLegendNoData;
+
+  /// No description provided for @statsRound.
+  ///
+  /// In es, this message translates to:
+  /// **'J{n}'**
+  String statsRound(int n);
+
+  /// No description provided for @statsHomeCardTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Líderes del Primer Equipo'**
+  String get statsHomeCardTitle;
+
+  /// No description provided for @statsTopScorer.
+  ///
+  /// In es, this message translates to:
+  /// **'Máximo goleador'**
+  String get statsTopScorer;
+
+  /// No description provided for @statsLastFive.
+  ///
+  /// In es, this message translates to:
+  /// **'Últimos 5 partidos'**
+  String get statsLastFive;
 }
 
 class _AppLocalizationsDelegate

@@ -12,6 +12,8 @@ import '../widgets/fila_dos_botones.dart';
 import '../widgets/boton_anadir_calendario.dart';
 import '../../../core/utils/evento_partido.dart';
 import '../../teams/pages/team_standings_page.dart';
+import '../../estadisticas/pages/estadisticas_temporada_page.dart';
+import '../../estadisticas/services/estadisticas_service.dart';
 import '../services/match_service.dart';
 import '../../auth/models/perfil_app.dart';
 import '../../auth/services/auth_manager.dart';
@@ -22,7 +24,15 @@ class MatchesPage extends StatefulWidget {
   final MatchService? matchService;
   final Future<PerfilApp> Function()? cargarPerfil;
 
-  const MatchesPage({super.key, this.matchService, this.cargarPerfil});
+  /// Solo para tests: el servicio de estadísticas públicas (qué equipos las tienen).
+  final EstadisticasService? estadisticasService;
+
+  const MatchesPage({
+    super.key,
+    this.matchService,
+    this.cargarPerfil,
+    this.estadisticasService,
+  });
 
   @override
   State<MatchesPage> createState() => _MatchesPageState();
@@ -32,6 +42,12 @@ class _MatchesPageState extends State<MatchesPage> {
   late final MatchService _matchService = widget.matchService ?? MatchService();
 
   late Future<List<MatchModel>> _matchesFuture;
+
+  late final EstadisticasService _estadisticasService =
+      widget.estadisticasService ?? EstadisticasService.compartido;
+
+  /// Los equipos con estadísticas públicas (una llamada por sesión, solo en memoria). Si falla, ninguno.
+  Set<int> _equiposConEstadisticas = const {};
 
   /// El filtro de la fila de chips: null = "Todos". Dura mientras la app está abierta y no se guarda.
   String? _categoriaElegida;
@@ -52,6 +68,21 @@ class _MatchesPageState extends State<MatchesPage> {
 
     AuthManager.cambios.addListener(_cargarMisEquipos);
     _cargarMisEquipos();
+    _cargarEquiposConEstadisticas();
+  }
+
+  Future<void> _cargarEquiposConEstadisticas() async {
+    try {
+      final equipos = await _estadisticasService.equipos();
+
+      if (!mounted) return;
+
+      setState(
+        () => _equiposConEstadisticas = {for (final e in equipos) e.equipoId},
+      );
+    } catch (_) {
+      // Sin la lista, las tarjetas quedan sin el botón.
+    }
   }
 
   @override
@@ -299,7 +330,13 @@ class _MatchesPageState extends State<MatchesPage> {
         categoriaAnterior = partido.categoria;
       }
 
-      widgets.add(PartidoListaCard(partido: partido));
+      widgets.add(
+        PartidoListaCard(
+          partido: partido,
+          conEstadisticas: _equiposConEstadisticas.contains(partido.equipoId),
+          estadisticasService: widget.estadisticasService,
+        ),
+      );
     }
 
     return widgets;
@@ -355,7 +392,18 @@ class _MatchesPageState extends State<MatchesPage> {
 class PartidoListaCard extends StatelessWidget {
   final MatchModel partido;
 
-  const PartidoListaCard({super.key, required this.partido});
+  /// El equipo del partido tiene estadísticas públicas: la tarjeta lleva el botón "Estadísticas".
+  final bool conEstadisticas;
+
+  /// Solo para tests: el servicio de estadísticas que usa la pantalla que abre el botón.
+  final EstadisticasService? estadisticasService;
+
+  const PartidoListaCard({
+    super.key,
+    required this.partido,
+    this.conEstadisticas = false,
+    this.estadisticasService,
+  });
 
   ColorScheme _colors(BuildContext context) => Theme.of(context).colorScheme;
 
@@ -535,27 +583,82 @@ class PartidoListaCard extends StatelessWidget {
       context,
       igualAlCalendario: true,
     );
+    final estadisticas = _botonEstadisticasWidget(
+      context,
+      igualAlCalendario: true,
+    );
 
     if (calendario == null) return _botonClasificacion(context);
-    if (clasificacion == null) return [calendario];
 
     return [
-      FilaDosBotones(
-        key: const ValueKey('fila-calendario-clasificacion'),
-        izquierda: calendario,
-        derecha: clasificacion,
-      ),
+      if (clasificacion == null)
+        calendario
+      else
+        FilaDosBotones(
+          key: const ValueKey('fila-calendario-clasificacion'),
+          izquierda: calendario,
+          derecha: clasificacion,
+        ),
+      // "Estadísticas" en una fila aparte, a la derecha: con tres botones no caben en 360 px.
+      if (estadisticas != null)
+        Align(
+          key: const ValueKey('fila-estadisticas'),
+          alignment: Alignment.centerRight,
+          child: estadisticas,
+        ),
     ];
   }
 
   /// "Ver clasificación" al pie de la tarjeta, alineado a la derecha. Solo
   /// si el partido trae el equipo. No afecta a lo que haga la propia tarjeta.
   List<Widget> _botonClasificacion(BuildContext context) {
-    final boton = _botonClasificacionWidget(context);
+    final clasificacion = _botonClasificacionWidget(context);
+    final estadisticas = _botonEstadisticasWidget(context);
 
-    if (boton == null) return const [];
+    if (clasificacion == null && estadisticas == null) return const [];
 
-    return [Align(alignment: Alignment.centerRight, child: boton)];
+    return [
+      Align(
+        alignment: Alignment.centerRight,
+        child: Wrap(
+          alignment: WrapAlignment.end,
+          children: [?clasificacion, ?estadisticas],
+        ),
+      ),
+    ];
+  }
+
+  /// "Estadísticas" (icono insights), con el mismo estilo que "Ver clasificación". Solo si el equipo tiene estadísticas
+  /// públicas.
+  Widget? _botonEstadisticasWidget(
+    BuildContext context, {
+    bool igualAlCalendario = false,
+  }) {
+    final equipoId = partido.equipoId;
+
+    if (!conEstadisticas || equipoId == null) return null;
+
+    return TextButton.icon(
+      key: const ValueKey('boton-estadisticas'),
+      onPressed: () => Navigator.of(context).push(
+        MaterialPageRoute<void>(
+          builder: (_) => EstadisticasTemporadaPage(
+            equipoId: equipoId,
+            nombreEquipo: partido.equipo,
+            service: estadisticasService,
+          ),
+        ),
+      ),
+      icon: Icon(Icons.insights, size: igualAlCalendario ? 18 : null),
+      style: igualAlCalendario
+          ? TextButton.styleFrom(
+              visualDensity: VisualDensity.compact,
+              padding: _rellenoBotonFila,
+              tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+            )
+          : null,
+      label: Text(AppLocalizations.of(context).statsButton),
+    );
   }
 
   Widget? _botonClasificacionWidget(

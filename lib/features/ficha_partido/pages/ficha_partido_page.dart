@@ -17,6 +17,8 @@ import '../../directo/services/seguir_partido_service.dart';
 import '../../directo/widgets/boton_seguir_partido.dart';
 import '../../directo/widgets/celebra_goles.dart';
 import '../../directo/pages/compartir_vista_previa_page.dart';
+import '../../estadisticas/pages/jugador_estadisticas_page.dart';
+import '../../estadisticas/services/estadisticas_service.dart';
 
 /// Ficha pública de un partido del Primer Equipo (sin sesión): cabecera fija y las pestañas Detalle, Alineación y
 /// Últ. partidos (forma del equipo). Mientras el partido está en juego o en el descanso y la pantalla está a la vista, se recarga
@@ -34,6 +36,9 @@ class FichaPartidoPage extends StatefulWidget {
   /// Solo para tests: el servicio de "Seguir este partido" (por defecto, el real).
   final SeguirPartidoService? seguirService;
 
+  /// Solo para tests: el servicio de estadísticas públicas (qué equipos las tienen y la búsqueda de jugadores).
+  final EstadisticasService? estadisticasService;
+
   const FichaPartidoPage({
     super.key,
     required this.partidoId,
@@ -41,6 +46,7 @@ class FichaPartidoPage extends StatefulWidget {
     this.avisosDeResultados,
     this.intervalo = intervaloEnDirecto,
     this.seguirService,
+    this.estadisticasService,
   });
 
   /// Las fichas que están abiertas ahora mismo (la más reciente, al final).
@@ -98,6 +104,12 @@ class _FichaPartidoPageState extends State<FichaPartidoPage>
   late final FichaPartidoService _service =
       widget.service ?? FichaPartidoService();
   late final TabController _pestanas = TabController(length: 3, vsync: this);
+  late final EstadisticasService _estadisticas =
+      widget.estadisticasService ?? EstadisticasService.compartido;
+
+  /// El equipo del partido tiene estadísticas públicas: los jugadores del Mutxamel se pueden tocar. Si la lista no se
+  /// puede cargar, no se toca nada.
+  bool _conEstadisticas = false;
   late final SeguirPartidoService _seguir =
       widget.seguirService ?? PushNotificationService.seguirPartidos;
 
@@ -120,6 +132,8 @@ class _FichaPartidoPageState extends State<FichaPartidoPage>
     FichaPartidoPage._abiertas.add(this);
 
     WidgetsBinding.instance.addObserver(this);
+
+    _cargarEquiposConEstadisticas();
 
     _avisos =
         (widget.avisosDeResultados ??
@@ -166,6 +180,43 @@ class _FichaPartidoPageState extends State<FichaPartidoPage>
 
   /// Pide la ficha. Con [silencioso] (y algo ya a la vista) no pasa por la pantalla de carga y, si falla, se queda
   /// lo que se veía.
+  Future<void> _cargarEquiposConEstadisticas() async {
+    try {
+      final equipos = await _estadisticas.equipos();
+
+      if (mounted && equipos.isNotEmpty) {
+        setState(() => _conEstadisticas = true);
+      }
+    } catch (_) {}
+  }
+
+  /// Abre la ficha de estadísticas de un jugador del Mutxamel. La ficha del partido no trae ids: se busca en la plantilla
+  /// pública por nombre y dorsal; si no está (o es menor de edad), se avisa.
+  Future<void> _abrirJugador(String nombre, int? dorsal) async {
+    final jugador = await _estadisticas.buscarJugador(nombre, dorsal);
+
+    if (!mounted) return;
+
+    if (jugador == null || jugador.menor) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(AppLocalizations.of(context).statsPlayerUnavailable),
+        ),
+      );
+
+      return;
+    }
+
+    await Navigator.of(context).push(
+      MaterialPageRoute<void>(
+        builder: (_) => JugadorEstadisticasPage(
+          jugadorId: jugador.jugadorId,
+          service: widget.estadisticasService,
+        ),
+      ),
+    );
+  }
+
   Future<void> _recargar({bool silencioso = false}) async {
     if (_recargando || !mounted) return;
 
@@ -331,8 +382,18 @@ class _FichaPartidoPageState extends State<FichaPartidoPage>
           child: TabBarView(
             controller: _pestanas,
             children: [
-              _conRefresco(FichaDetalle(ficha: ficha)),
-              _conRefresco(FichaAlineacion(alineacion: ficha.alineacion)),
+              _conRefresco(
+                FichaDetalle(
+                  ficha: ficha,
+                  alTocarJugador: _conEstadisticas ? _abrirJugador : null,
+                ),
+              ),
+              _conRefresco(
+                FichaAlineacion(
+                  alineacion: ficha.alineacion,
+                  alTocarJugador: _conEstadisticas ? _abrirJugador : null,
+                ),
+              ),
               _conRefresco(
                 FichaForma(forma: ficha.forma, alTocar: _abrirOtraFicha),
               ),

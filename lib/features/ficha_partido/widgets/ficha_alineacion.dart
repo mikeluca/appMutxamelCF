@@ -11,7 +11,15 @@ import 'ficha_comunes.dart';
 class FichaAlineacion extends StatelessWidget {
   final AlineacionFicha alineacion;
 
-  const FichaAlineacion({super.key, required this.alineacion});
+  /// Si el equipo tiene estadísticas públicas, tocar a un jugador abre su ficha de estadísticas (la ficha del partido no
+  /// trae ids: se busca por nombre en directo y dorsal). Sin él, las filas no se tocan.
+  final void Function(String nombre, int? dorsal)? alTocarJugador;
+
+  const FichaAlineacion({
+    super.key,
+    required this.alineacion,
+    this.alTocarJugador,
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -48,7 +56,12 @@ class FichaAlineacion extends StatelessWidget {
                 PosicionEnCampo(
                   fila: titular.fila!,
                   columna: titular.columna!,
-                  child: _TitularEnCampo(titular: titular),
+                  child: _TitularEnCampo(
+                    titular: titular,
+                    alTocar: alTocarJugador == null
+                        ? null
+                        : () => alTocarJugador!(titular.nombre, titular.dorsal),
+                  ),
                 ),
             ],
           )
@@ -59,6 +72,9 @@ class FichaAlineacion extends StatelessWidget {
               nombre: titular.nombre,
               foto: titular.fotoBase64,
               tarjetas: titular.tarjetas,
+              alTocar: alTocarJugador == null
+                  ? null
+                  : () => alTocarJugador!(titular.nombre, titular.dorsal),
               extra: titular.sustituido
                   ? _MarcaCambio(
                       entra: false,
@@ -84,6 +100,9 @@ class FichaAlineacion extends StatelessWidget {
               nombre: suplente.nombre,
               foto: suplente.fotoBase64,
               tarjetas: suplente.tarjetas,
+              alTocar: alTocarJugador == null
+                  ? null
+                  : () => alTocarJugador!(suplente.nombre, suplente.dorsal),
               extra: suplente.entro
                   ? _MarcaCambio(entra: true, minuto: suplente.minutoEntrada)
                   : null,
@@ -137,6 +156,7 @@ class _FilaJugador extends StatelessWidget {
   final String? foto;
   final List<TarjetaFicha> tarjetas;
   final Widget? extra;
+  final VoidCallback? alTocar;
 
   const _FilaJugador({
     required this.dorsal,
@@ -144,49 +164,53 @@ class _FilaJugador extends StatelessWidget {
     required this.foto,
     required this.tarjetas,
     this.extra,
+    this.alTocar,
   });
 
   @override
   Widget build(BuildContext context) {
     final colors = Theme.of(context).colorScheme;
 
-    return Padding(
+    return InkWell(
       key: ValueKey('jugador-$nombre'),
-      padding: const EdgeInsets.symmetric(vertical: 5),
-      child: Row(
-        children: [
-          FotoJugador(fotoBase64: foto, radio: 18),
-          const SizedBox(width: 12),
-          SizedBox(
-            width: 28,
-            child: Text(
-              dorsal?.toString() ?? '-',
-              style: TextStyle(
-                color: colors.onSurfaceVariant,
-                fontWeight: FontWeight.bold,
+      onTap: alTocar,
+      child: Padding(
+        padding: const EdgeInsets.symmetric(vertical: 5),
+        child: Row(
+          children: [
+            FotoJugador(fotoBase64: foto, radio: 18),
+            const SizedBox(width: 12),
+            SizedBox(
+              width: 28,
+              child: Text(
+                dorsal?.toString() ?? '-',
+                style: TextStyle(
+                  color: colors.onSurfaceVariant,
+                  fontWeight: FontWeight.bold,
+                ),
               ),
             ),
-          ),
-          Expanded(
-            child: Text(
-              nombre,
-              overflow: TextOverflow.ellipsis,
-              style: TextStyle(color: colors.onSurface, fontSize: 15),
+            Expanded(
+              child: Text(
+                nombre,
+                overflow: TextOverflow.ellipsis,
+                style: TextStyle(color: colors.onSurface, fontSize: 15),
+              ),
             ),
-          ),
-          // Con doble amarilla, la primera amarilla ya va dentro del grupo (2 amarillas + roja).
-          for (final tarjeta in tarjetas.where(
-            (t) => t.dobleAmarilla || !tarjetas.any((o) => o.dobleAmarilla),
-          ))
-            Padding(
-              padding: const EdgeInsets.only(left: 6),
-              child: tarjeta.dobleAmarilla
-                  ? const TarjetasDobleAmarilla(alto: 14)
-                  : TarjetaIcono(roja: tarjeta.esRoja, alto: 14),
-            ),
-          if (extra != null)
-            Padding(padding: const EdgeInsets.only(left: 8), child: extra),
-        ],
+            // Con doble amarilla, la primera amarilla ya va dentro del grupo (2 amarillas + roja).
+            for (final tarjeta in tarjetas.where(
+              (t) => t.dobleAmarilla || !tarjetas.any((o) => o.dobleAmarilla),
+            ))
+              Padding(
+                padding: const EdgeInsets.only(left: 6),
+                child: tarjeta.dobleAmarilla
+                    ? const TarjetasDobleAmarilla(alto: 14)
+                    : TarjetaIcono(roja: tarjeta.esRoja, alto: 14),
+              ),
+            if (extra != null)
+              Padding(padding: const EdgeInsets.only(left: 8), child: extra),
+          ],
+        ),
       ),
     );
   }
@@ -195,8 +219,9 @@ class _FilaJugador extends StatelessWidget {
 /// Un titular dentro del campo.
 class _TitularEnCampo extends StatelessWidget {
   final TitularFicha titular;
+  final VoidCallback? alTocar;
 
-  const _TitularEnCampo({required this.titular});
+  const _TitularEnCampo({required this.titular, this.alTocar});
 
   @override
   Widget build(BuildContext context) {
@@ -208,68 +233,71 @@ class _TitularEnCampo extends StatelessWidget {
             orElse: () => titular.tarjetas.last,
           );
 
-    return Column(
+    return InkWell(
       key: ValueKey('titular-${titular.nombre}'),
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        SizedBox(
-          width: 52,
-          height: 48,
-          child: Stack(
-            clipBehavior: Clip.none,
-            alignment: Alignment.center,
-            children: [
-              FotoJugador(fotoBase64: titular.fotoBase64, radio: 20),
-              Positioned(
-                bottom: 0,
-                right: 2,
-                child: Container(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 4,
-                    vertical: 1,
-                  ),
-                  decoration: BoxDecoration(
-                    color: const Color(0xFF0B3D5C),
-                    borderRadius: BorderRadius.circular(8),
-                    border: Border.all(color: Colors.white, width: 1),
-                  ),
-                  child: Text(
-                    titular.dorsal?.toString() ?? '-',
-                    style: const TextStyle(
-                      color: Colors.white,
-                      fontSize: 10,
-                      fontWeight: FontWeight.bold,
+      onTap: alTocar,
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          SizedBox(
+            width: 52,
+            height: 48,
+            child: Stack(
+              clipBehavior: Clip.none,
+              alignment: Alignment.center,
+              children: [
+                FotoJugador(fotoBase64: titular.fotoBase64, radio: 20),
+                Positioned(
+                  bottom: 0,
+                  right: 2,
+                  child: Container(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 4,
+                      vertical: 1,
+                    ),
+                    decoration: BoxDecoration(
+                      color: const Color(0xFF0B3D5C),
+                      borderRadius: BorderRadius.circular(8),
+                      border: Border.all(color: Colors.white, width: 1),
+                    ),
+                    child: Text(
+                      titular.dorsal?.toString() ?? '-',
+                      style: const TextStyle(
+                        color: Colors.white,
+                        fontSize: 10,
+                        fontWeight: FontWeight.bold,
+                      ),
                     ),
                   ),
                 ),
-              ),
-              if (titular.sustituido)
-                const Positioned(top: -2, left: 0, child: _InsigniaCambio()),
-              if (tarjeta != null)
-                Positioned(
-                  top: -2,
-                  right: 2,
-                  child: tarjeta.dobleAmarilla
-                      ? const TarjetasDobleAmarilla(alto: 14)
-                      : TarjetaIcono(roja: tarjeta.esRoja, alto: 14),
-                ),
-            ],
+                if (titular.sustituido)
+                  const Positioned(top: -2, left: 0, child: _InsigniaCambio()),
+                if (tarjeta != null)
+                  Positioned(
+                    top: -2,
+                    right: 2,
+                    child: tarjeta.dobleAmarilla
+                        ? const TarjetasDobleAmarilla(alto: 14)
+                        : TarjetaIcono(roja: tarjeta.esRoja, alto: 14),
+                  ),
+              ],
+            ),
           ),
-        ),
-        const SizedBox(height: 2),
-        Text(
-          titular.nombre,
-          maxLines: 1,
-          overflow: TextOverflow.ellipsis,
-          textAlign: TextAlign.center,
-          style: const TextStyle(
-            color: Colors.white,
-            fontSize: 11,
-            fontWeight: FontWeight.w600,
-            shadows: [Shadow(blurRadius: 3, color: Colors.black87)],
+          const SizedBox(height: 2),
+          Text(
+            titular.nombre,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            textAlign: TextAlign.center,
+            style: const TextStyle(
+              color: Colors.white,
+              fontSize: 11,
+              fontWeight: FontWeight.w600,
+              shadows: [Shadow(blurRadius: 3, color: Colors.black87)],
+            ),
           ),
-        ),
-      ],
+        ],
+      ),
     );
   }
 }

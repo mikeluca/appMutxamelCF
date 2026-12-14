@@ -11,7 +11,11 @@ import '../../directo/widgets/barra_momentos.dart';
 class FichaDetalle extends StatelessWidget {
   final FichaPartido ficha;
 
-  const FichaDetalle({super.key, required this.ficha});
+  /// Si el equipo tiene estadísticas públicas, tocar a un jugador del Mutxamel abre su ficha de estadísticas. La ficha
+  /// no trae ids: el nombre es el de directo.
+  final void Function(String nombre, int? dorsal)? alTocarJugador;
+
+  const FichaDetalle({super.key, required this.ficha, this.alTocarJugador});
 
   @override
   Widget build(BuildContext context) {
@@ -56,6 +60,7 @@ class FichaDetalle extends StatelessWidget {
                 clave: 'evento-$indice',
                 evento: evento,
                 mutxamelEsLocal: local,
+                alTocarJugador: alTocarJugador,
               );
       },
     );
@@ -120,12 +125,25 @@ class _FilaEvento extends StatelessWidget {
   final String clave;
   final EventoFicha evento;
   final bool mutxamelEsLocal;
+  final void Function(String nombre, int? dorsal)? alTocarJugador;
 
   const _FilaEvento({
     required this.clave,
     required this.evento,
     required this.mutxamelEsLocal,
+    this.alTocarJugador,
   });
+
+  /// El nombre de un jugador nuestro, pulsable si hay estadísticas públicas (nunca el rival).
+  Widget _tocable(String? nombre, Widget hijo) {
+    final alTocar = alTocarJugador;
+
+    if (alTocar == null || evento.rival || nombre == null || nombre.isEmpty) {
+      return hijo;
+    }
+
+    return InkWell(onTap: () => alTocar(nombre, null), child: hijo);
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -173,10 +191,13 @@ class _FilaEvento extends StatelessWidget {
           mainAxisSize: MainAxisSize.min,
           children: [
             Flexible(
-              child: Text(
-                nombre,
-                overflow: TextOverflow.ellipsis,
-                style: texto.copyWith(fontWeight: FontWeight.bold),
+              child: _tocable(
+                evento.tipo == EventoFicha.golFavor ? evento.jugador : null,
+                Text(
+                  nombre,
+                  overflow: TextOverflow.ellipsis,
+                  style: texto.copyWith(fontWeight: FontWeight.bold),
+                ),
               ),
             ),
             const SizedBox(width: 8),
@@ -206,18 +227,24 @@ class _FilaEvento extends StatelessWidget {
           children: [
             Semantics(
               label: t.fichaSubIn,
-              child: Text(
-                evento.jugadorEntra ?? '',
-                key: const ValueKey('cambio-entra'),
-                style: texto.copyWith(fontWeight: FontWeight.bold),
+              child: _tocable(
+                evento.jugadorEntra,
+                Text(
+                  evento.jugadorEntra ?? '',
+                  key: const ValueKey('cambio-entra'),
+                  style: texto.copyWith(fontWeight: FontWeight.bold),
+                ),
               ),
             ),
             Semantics(
               label: t.fichaSubOut,
-              child: Text(
-                evento.jugador ?? '',
-                key: const ValueKey('cambio-sale'),
-                style: texto.copyWith(color: colors.outline),
+              child: _tocable(
+                evento.jugador,
+                Text(
+                  evento.jugador ?? '',
+                  key: const ValueKey('cambio-sale'),
+                  style: texto.copyWith(color: colors.outline),
+                ),
               ),
             ),
           ],
@@ -231,14 +258,17 @@ class _FilaEvento extends StatelessWidget {
           children: [
             // La tarjeta del rival lleva su dorsal ("Dorsal 9") o nada; el campo `jugador` que el backend rellena
             // para las versiones antiguas no se usa.
-            Text(
-              evento.rival
-                  ? (evento.dorsalRival == null
-                        ? ''
-                        : t.fichaDorsal(evento.dorsalRival.toString()))
-                  : evento.jugador ?? '',
-              key: evento.rival ? const ValueKey('tarjeta-rival') : null,
-              style: texto,
+            _tocable(
+              evento.jugador,
+              Text(
+                evento.rival
+                    ? (evento.dorsalRival == null
+                          ? ''
+                          : t.fichaDorsal(evento.dorsalRival.toString()))
+                    : evento.jugador ?? '',
+                key: evento.rival ? const ValueKey('tarjeta-rival') : null,
+                style: texto,
+              ),
             ),
             if (evento.dobleAmarilla)
               Text(

@@ -2155,12 +2155,12 @@ class AppLocalizationsEn extends AppLocalizations {
   String get statsNoData => 'No data yet';
 
   @override
-  String statsGoalsCount(int count) {
+  String statsGoalsCount(int n) {
     String _temp0 = intl.Intl.pluralLogic(
-      count,
+      n,
       locale: localeName,
-      other: '$count goals',
-      one: '$count goal',
+      other: '$n goals',
+      one: '$n goal',
     );
     return '$_temp0';
   }
@@ -5054,4 +5054,118 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get matchRivalWithdrawn => 'Opponent withdrawn';
+
+  @override
+  String get statsButton => 'Stats';
+
+  @override
+  String get statsPageTitle => 'Season statistics';
+
+  @override
+  String get statsPosition => 'Position';
+
+  @override
+  String get statsPoints => 'Points';
+
+  @override
+  String get statsForm => 'Form';
+
+  @override
+  String get statsLeaders => 'Leaders';
+
+  @override
+  String get statsGoals => 'Goals';
+
+  @override
+  String get statsMinutes => 'Minutes';
+
+  @override
+  String get statsCards => 'Cards';
+
+  @override
+  String get statsSquad => 'Squad';
+
+  @override
+  String get statsSortBy => 'Sort by';
+
+  @override
+  String get statsSortMatches => 'Matches';
+
+  @override
+  String get statsSortNumber => 'Number';
+
+  @override
+  String get statsMinShort => 'Min.';
+
+  @override
+  String get statsYellowShort => 'YC';
+
+  @override
+  String get statsRedShort => 'RC';
+
+  @override
+  String get statsMinutesNote =>
+      'Minutes are not shown because substitutions and sendings-off were not fully recorded in some matches.';
+
+  @override
+  String get statsEmpty => 'There are no matches with statistics yet';
+
+  @override
+  String get statsLoadError => 'Could not load the statistics';
+
+  @override
+  String get statsPlayerUnavailable => 'Statistics not available';
+
+  @override
+  String get statsGuest => 'Guest';
+
+  @override
+  String get statsMatchesPlayed => 'Matches played';
+
+  @override
+  String get statsStarts => 'Starts';
+
+  @override
+  String get statsSubs => 'Substitute';
+
+  @override
+  String get statsCalledUp => 'Squad calls';
+
+  @override
+  String get statsYellows => 'Yellows';
+
+  @override
+  String get statsReds => 'Reds';
+
+  @override
+  String get statsRoundByRound => 'Round by round';
+
+  @override
+  String get statsLegendStarter => 'Starter';
+
+  @override
+  String get statsLegendSubIn => 'Comes on as sub';
+
+  @override
+  String get statsLegendBench => 'Unused substitute';
+
+  @override
+  String get statsLegendNotCalled => 'Not in the squad';
+
+  @override
+  String get statsLegendNoData => 'No minutes data';
+
+  @override
+  String statsRound(int n) {
+    return 'R$n';
+  }
+
+  @override
+  String get statsHomeCardTitle => 'First Team leaders';
+
+  @override
+  String get statsTopScorer => 'Top scorer';
+
+  @override
+  String get statsLastFive => 'Last 5 matches';
 }

@@ -22,6 +22,8 @@ import '../auth/services/notificacion_service.dart';
 import '../../core/notifications/services/push_notification_service.dart';
 import '../auth/pages/notificaciones_page.dart';
 import '../../core/navigation/app_navigator.dart';
+import '../estadisticas/services/estadisticas_service.dart';
+import '../estadisticas/widgets/tarjeta_lideres_inicio.dart';
 import 'models/patrocinador.dart';
 import 'models/proximo_partido.dart';
 import 'services/patrocinador_service.dart';
@@ -38,6 +40,7 @@ class HomePage extends StatefulWidget {
   final NewsService? newsService;
   final PatrocinadorService? patrocinadorService;
   final ProximosPartidosService? proximosPartidosService;
+  final EstadisticasService? estadisticasService;
 
   /// Solo para tests: qué se hace al tocar una tarjeta de "Tu próximo partido" (por defecto, abrir su pantalla).
   final void Function(ProximoPartido entrada)? alTocarProximoPartido;
@@ -54,6 +57,7 @@ class HomePage extends StatefulWidget {
     this.newsService,
     this.patrocinadorService,
     this.proximosPartidosService,
+    this.estadisticasService,
     this.alTocarProximoPartido,
     this.avisosDeResultados,
     this.intervalo = intervaloEnDirecto,
@@ -310,9 +314,13 @@ class HomePageState extends State<HomePage> with WidgetsBindingObserver {
     await _cargarContadorNotificaciones();
   }
 
+  /// Sube con cada pull to refresh para que la tarjeta de líderes vuelva a pedir sus datos.
+  int _recargasEstadisticas = 0;
+
   Future<void> _recargar() async {
     setState(() {
       _futureNews = _newsService.obtenerNoticias();
+      _recargasEstadisticas++;
     });
 
     await Future.wait([
@@ -417,6 +425,12 @@ class HomePageState extends State<HomePage> with WidgetsBindingObserver {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               _buildTarjetaPrimerEquipo(),
+
+              // "Líderes del Primer Equipo": solo si hay estadísticas públicas; si falla, no se ve nada.
+              TarjetaLideresInicio(
+                recarga: _recargasEstadisticas,
+                service: widget.estadisticasService,
+              ),
 
               // "Tu próximo partido": solo con sesión y con alguna entrada.
               ProximoPartidoSeccion(
