@@ -8963,6 +8963,18 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'Últimos 5 partidos'**
   String get statsLastFive;
+
+  /// No description provided for @statsCup.
+  ///
+  /// In es, this message translates to:
+  /// **'Copa'**
+  String get statsCup;
+
+  /// No description provided for @statsPlayerColumn.
+  ///
+  /// In es, this message translates to:
+  /// **'Jugador'**
+  String get statsPlayerColumn;
 }
 
 class _AppLocalizationsDelegate

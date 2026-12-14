@@ -92,9 +92,8 @@ class _TarjetaLideresInicioState extends State<TarjetaLideresInicio> {
     final goleador = datos.lideresGoles.isEmpty
         ? null
         : datos.lideresGoles.first;
-    final ultimos = datos.racha.length > 5
-        ? datos.racha.sublist(datos.racha.length - 5)
-        : datos.racha;
+    // La API da la racha del más antiguo al más reciente: los 5 últimos, con el más reciente a la izquierda.
+    final ultimos = datos.racha.reversed.take(5).toList();
 
     if (goleador == null && ultimos.isEmpty) return const SizedBox.shrink();
 

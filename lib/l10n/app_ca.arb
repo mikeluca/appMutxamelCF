@@ -1839,6 +1839,8 @@
   "statsHomeCardTitle": "Líders del Primer Equip",
   "statsTopScorer": "Màxim golejador",
   "statsLastFive": "Últims 5 partits",
+  "statsCup": "Copa",
+  "statsPlayerColumn": "Jugador",
   "statsGoalsCount": "{n, plural, one{{n} gol} other{{n} gols}}",
   "@statsGoalsCount": { "placeholders": { "n": { "type": "int" } } }
 }

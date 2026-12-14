@@ -5165,4 +5165,10 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get statsLastFive => 'Last 5 matches';
+
+  @override
+  String get statsCup => 'Cup';
+
+  @override
+  String get statsPlayerColumn => 'Player';
 }

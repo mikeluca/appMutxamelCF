@@ -5199,4 +5199,10 @@ class AppLocalizationsCa extends AppLocalizations {
 
   @override
   String get statsLastFive => 'Últims 5 partits';
+
+  @override
+  String get statsCup => 'Copa';
+
+  @override
+  String get statsPlayerColumn => 'Jugador';
 }

@@ -187,6 +187,9 @@ class EstadisticasEquipo {
 class CabeceraJugador {
   final int jugadorId;
   final String nombre;
+
+  /// Nombre y apellidos (el de retransmisión solo va en `nombre`); null con un backend antiguo.
+  final String? nombreCompleto;
   final int? dorsal;
   final String? posicion;
   final int? equipoId;
@@ -197,6 +200,7 @@ class CabeceraJugador {
   const CabeceraJugador({
     required this.jugadorId,
     required this.nombre,
+    this.nombreCompleto,
     this.dorsal,
     this.posicion,
     this.equipoId,
@@ -209,6 +213,7 @@ class CabeceraJugador {
       CabeceraJugador(
         jugadorId: _entero(json['jugadorId']),
         nombre: json['nombre'] as String? ?? '',
+        nombreCompleto: json['nombreCompleto'] as String?,
         dorsal: (json['dorsal'] as num?)?.toInt(),
         posicion: json['posicion'] as String?,
         equipoId: (json['equipoId'] as num?)?.toInt(),
@@ -216,6 +221,13 @@ class CabeceraJugador {
         fotoBase64: json['fotoBase64'] as String?,
         invitado: json['invitado'] as bool? ?? false,
       );
+
+  /// Lo que lleva la cabecera de la ficha: el nombre completo y, si no viene, el nombre.
+  String get nombreParaCabecera {
+    final completo = nombreCompleto?.trim() ?? '';
+
+    return completo.isEmpty ? nombre : completo;
+  }
 }
 
 class TotalesJugador {

@@ -3,6 +3,8 @@ import 'package:app_mutxamel_cf/features/estadisticas/models/estadisticas_model.
 import 'package:app_mutxamel_cf/features/estadisticas/pages/estadisticas_temporada_page.dart';
 import 'package:app_mutxamel_cf/features/estadisticas/pages/jugador_estadisticas_page.dart';
 import 'package:app_mutxamel_cf/features/estadisticas/services/estadisticas_service.dart';
+import 'package:app_mutxamel_cf/features/estadisticas/widgets/estadisticas_widgets.dart'
+    show OrdenPlantilla;
 import 'package:app_mutxamel_cf/features/estadisticas/widgets/tarjeta_lideres_inicio.dart';
 import 'package:app_mutxamel_cf/features/ficha_partido/models/ficha_partido_model.dart';
 import 'package:app_mutxamel_cf/features/ficha_partido/pages/ficha_partido_page.dart';
@@ -225,6 +227,18 @@ MaterialApp _app(Widget home, {ThemeData? tema}) => MaterialApp(
   home: home,
 );
 
+/// Abre el desplegable "Ordenar por" y elige la opcion con esa clave (la del menu, la ultima en el arbol).
+Future<void> _elegirOrden(WidgetTester tester, String clave) async {
+  final desplegable = find.byType(DropdownButtonFormField<OrdenPlantilla>);
+
+  await tester.ensureVisible(desplegable);
+  await tester.pumpAndSettle();
+  await tester.tap(desplegable);
+  await tester.pumpAndSettle();
+  await tester.tap(find.byKey(ValueKey(clave), skipOffstage: false).last);
+  await tester.pumpAndSettle();
+}
+
 void main() {
   setUpAll(() async {
     await initializeDateFormatting('es');
@@ -264,7 +278,10 @@ void main() {
       expect(find.byKey(const ValueKey('lideres-Minutos')), findsOneWidget);
       expect(find.byKey(const ValueKey('lideres-Tarjetas')), findsOneWidget);
       expect(find.byKey(const ValueKey('plantilla-1')), findsOneWidget);
-      expect(find.byKey(const ValueKey('orden-minutos')), findsOneWidget);
+      expect(
+        find.byKey(const ValueKey('orden-minutos'), skipOffstage: false),
+        findsOneWidget,
+      );
       expect(find.byKey(const ValueKey('nota-minutos')), findsNothing);
     });
 
@@ -284,13 +301,17 @@ void main() {
         await tester.pumpAndSettle();
 
         expect(find.byKey(const ValueKey('lideres-Minutos')), findsNothing);
-        expect(find.byKey(const ValueKey('orden-minutos')), findsNothing);
+        expect(
+          find.byKey(const ValueKey('orden-minutos'), skipOffstage: false),
+          findsNothing,
+        );
         expect(find.byKey(const ValueKey('nota-minutos')), findsOneWidget);
         expect(
-          tester
-              .widget<Text>(find.byKey(const ValueKey('plantilla-detalle-1')))
-              .data,
-          contains('Min. —'),
+          find.descendant(
+            of: find.byKey(const ValueKey('plantilla-min-1')),
+            matching: find.text('—'),
+          ),
+          findsOneWidget,
         );
       },
     );
@@ -388,14 +409,248 @@ void main() {
       double y(int id) =>
           tester.getTopLeft(find.byKey(ValueKey('plantilla-$id'))).dy;
 
-      await tester.ensureVisible(find.byKey(const ValueKey('orden-dorsal')));
       // Por goles: Carbonell (9) antes que Aguiar (5).
       expect(y(2) < y(1), isTrue);
 
-      await tester.tap(find.byKey(const ValueKey('orden-dorsal')));
-      await tester.pumpAndSettle();
+      await _elegirOrden(tester, 'orden-dorsal');
       // Por dorsal: el 9 antes que el 10.
       expect(y(1) < y(2), isTrue);
+    });
+
+    testWidgets('el desplegable: cambiar a Minutos reordena', (tester) async {
+      pantallaAlta(tester);
+      const muchosGoles = JugadorFila(
+        jugadorId: 11,
+        nombre: 'Goleador',
+        dorsal: 7,
+        jugados: 5,
+        minutos: 100,
+        goles: 9,
+      );
+      const muchosMinutos = JugadorFila(
+        jugadorId: 12,
+        nombre: 'Incansable',
+        dorsal: 4,
+        jugados: 10,
+        minutos: 900,
+        goles: 1,
+      );
+      await tester.pumpWidget(
+        _app(
+          EstadisticasTemporadaPage(
+            equipoId: 21,
+            nombreEquipo: 'Primer Equipo',
+            service: _Falso(
+              const EstadisticasEquipo(
+                resumen: ResumenEquipo(jugados: 10),
+                jugadores: [muchosMinutos, muchosGoles],
+              ),
+            ),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      double y(int id) =>
+          tester.getTopLeft(find.byKey(ValueKey('plantilla-$id'))).dy;
+
+      expect(find.text('Ordenar por'), findsOneWidget);
+      expect(y(11) < y(12), isTrue); // por goles
+
+      await _elegirOrden(tester, 'orden-minutos');
+
+      expect(y(12) < y(11), isTrue);
+    });
+
+    testWidgets('sin minutosCompletos el desplegable no ofrece Minutos', (
+      tester,
+    ) async {
+      pantallaAlta(tester);
+      await tester.pumpWidget(
+        _app(
+          EstadisticasTemporadaPage(
+            equipoId: 21,
+            nombreEquipo: 'Primer Equipo',
+            service: _Falso(_equipo(minutosCompletos: false)),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      await tester.ensureVisible(
+        find.byType(DropdownButtonFormField<OrdenPlantilla>),
+      );
+      await tester.tap(find.byType(DropdownButtonFormField<OrdenPlantilla>));
+      await tester.pumpAndSettle();
+
+      expect(
+        find.byKey(const ValueKey('orden-partidos'), skipOffstage: false),
+        findsWidgets,
+      );
+      expect(
+        find.byKey(const ValueKey('orden-minutos'), skipOffstage: false),
+        findsNothing,
+      );
+    });
+
+    testWidgets('la racha va del ultimo partido al primero, con la jornada', (
+      tester,
+    ) async {
+      pantallaAlta(tester);
+      final semantica = tester.ensureSemantics();
+      await tester.pumpWidget(
+        _app(
+          EstadisticasTemporadaPage(
+            equipoId: 21,
+            nombreEquipo: 'Primer Equipo',
+            service: _Falso(
+              const EstadisticasEquipo(
+                resumen: ResumenEquipo(jugados: 3),
+                racha: [
+                  RachaPartido(
+                    partidoId: 1,
+                    jornada: 12,
+                    rival: 'Pego',
+                    resultado: '3-1',
+                    letra: 'G',
+                  ),
+                  RachaPartido(
+                    partidoId: 2,
+                    jornada: 13,
+                    rival: 'Alcoy',
+                    resultado: '2-2',
+                    letra: 'E',
+                  ),
+                  RachaPartido(
+                    partidoId: 3,
+                    rival: 'Elx',
+                    resultado: '0-1',
+                    letra: 'P',
+                    tipo: 'COPA',
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      double x(int id) =>
+          tester.getTopLeft(find.byKey(ValueKey('racha-$id'))).dx;
+      // El ultimo de la lista (3, copa) a la izquierda; el primero (1), a la derecha.
+      expect(x(3) < x(2) && x(2) < x(1), isTrue);
+
+      String jornada(int id) =>
+          tester.widget<Text>(find.byKey(ValueKey('racha-jornada-$id'))).data!;
+      expect(jornada(1), 'J12');
+      expect(jornada(2), 'J13');
+      expect(jornada(3), 'Copa');
+
+      // El numero va debajo del cuadrado.
+      expect(
+        tester.getTopLeft(find.byKey(const ValueKey('racha-jornada-2'))).dy >
+            tester.getTopLeft(find.byKey(const ValueKey('racha-2'))).dy + 30,
+        isTrue,
+      );
+      // La lectura de accesibilidad incluye la jornada.
+      expect(find.bySemanticsLabel(RegExp('J13.*Alcoy')), findsOneWidget);
+      expect(find.bySemanticsLabel(RegExp('Copa.*Elx')), findsOneWidget);
+      semantica.dispose();
+    });
+
+    testWidgets('las filas de la plantilla alinean las columnas', (
+      tester,
+    ) async {
+      const pocos = JugadorFila(
+        jugadorId: 21,
+        nombre: 'Ana',
+        dorsal: 1,
+        jugados: 1,
+        minutos: 5,
+      );
+      const muchos = JugadorFila(
+        jugadorId: 22,
+        nombre: 'Un nombre larguisimo que no cabe en la fila de la plantilla',
+        dorsal: 23,
+        jugados: 38,
+        minutos: 3420,
+        goles: 27,
+        amarillas: 12,
+        rojas: 3,
+      );
+      final datos = _Falso(
+        const EstadisticasEquipo(
+          resumen: ResumenEquipo(jugados: 38),
+          jugadores: [pocos, muchos],
+        ),
+      );
+
+      for (final (ancho, escala) in [
+        (360.0, 1.0),
+        (360.0, 2.0),
+        (800.0, 1.0),
+      ]) {
+        tester.view.physicalSize = Size(ancho, 1600);
+        tester.view.devicePixelRatio = 1;
+        tester.platformDispatcher.textScaleFactorTestValue = escala;
+        addTearDown(tester.view.reset);
+        addTearDown(tester.platformDispatcher.clearAllTestValues);
+
+        await tester.pumpWidget(
+          _app(
+            EstadisticasTemporadaPage(
+              equipoId: 21,
+              nombreEquipo: 'Primer Equipo',
+              service: datos,
+            ),
+          ),
+        );
+        await tester.pumpAndSettle();
+
+        expect(tester.takeException(), isNull, reason: '$ancho px x$escala');
+
+        Rect celda(String col, int id) =>
+            tester.getRect(find.byKey(ValueKey('plantilla-$col-$id')));
+
+        final unidas = find.byKey(const ValueKey('plantilla-tarjetas-21'));
+        final columnas = [
+          'pj',
+          'min',
+          'goles',
+          if (unidas.evaluate().isEmpty) ...['ta', 'tr'] else 'tarjetas',
+        ];
+
+        for (final col in columnas) {
+          final a = celda(col, 21);
+          final b = celda(col, 22);
+
+          expect(a.left, b.left, reason: '$col izquierda ($ancho x$escala)');
+          expect(a.width, b.width, reason: '$col ancho ($ancho x$escala)');
+          // Y nada se sale de la pantalla.
+          expect(a.right <= ancho, isTrue);
+        }
+
+        // Todas las filas miden lo mismo y el nombre largo no las estira.
+        final f1 = tester.getSize(find.byKey(const ValueKey('plantilla-21')));
+        final f2 = tester.getSize(find.byKey(const ValueKey('plantilla-22')));
+        expect(f1.height, f2.height, reason: 'alto $ancho x$escala');
+        expect(f1.width, f2.width);
+        // Dorsal y avatar, a la izquierda, tambien alineados.
+        expect(
+          tester
+              .getTopLeft(find.byKey(const ValueKey('plantilla-dorsal-21')))
+              .dx,
+          tester
+              .getTopLeft(find.byKey(const ValueKey('plantilla-dorsal-22')))
+              .dx,
+        );
+        // Cabecera fija.
+        expect(
+          find.byKey(const ValueKey('plantilla-cabecera')),
+          findsOneWidget,
+        );
+      }
     });
 
     testWidgets('tocar un cuadrado de la racha abre la ficha del partido', (
@@ -525,7 +780,7 @@ void main() {
         // Barra rayada y "—" en la lista del partido sin minutos.
         expect(find.byKey(const ValueKey('barra-rayada-5')), findsOneWidget);
         await tester.scrollUntilVisible(
-          find.byKey(const ValueKey('partido-5')),
+          find.byKey(const ValueKey('partido-1')),
           200,
           scrollable: find.byType(Scrollable).first,
         );
@@ -543,6 +798,90 @@ void main() {
         );
       },
     );
+
+    testWidgets('el ultimo partido va primero, en el grafico y en la lista', (
+      tester,
+    ) async {
+      tester.view.physicalSize = const Size(400, 3000);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+
+      await tester.pumpWidget(
+        _app(JugadorEstadisticasPage(jugadorId: 2, service: _Falso())),
+      );
+      await tester.pumpAndSettle();
+
+      // Grafico: el 5 (el ultimo) a la izquierda, sin desplazar; el 1 a la derecha.
+      double x(int id) =>
+          tester.getTopLeft(find.byKey(ValueKey('barra-$id'))).dx;
+      expect(x(5) < x(4) && x(4) < x(3) && x(3) < x(2) && x(2) < x(1), isTrue);
+      expect(x(5) >= 0 && x(5) < 100, isTrue);
+
+      // Lista: el 5 arriba, el 1 abajo, con su jornada.
+      double y(int id) =>
+          tester.getTopLeft(find.byKey(ValueKey('partido-$id'))).dy;
+      expect(y(5) < y(4) && y(4) < y(3) && y(3) < y(2) && y(2) < y(1), isTrue);
+      expect(find.text('J5'), findsWidgets);
+    });
+
+    testWidgets('la cabecera lleva el nombre completo y, si no, el nombre', (
+      tester,
+    ) async {
+      final completo = EstadisticasJugador(
+        jugador: const CabeceraJugador(
+          jugadorId: 2,
+          nombre: 'Carbonell',
+          nombreCompleto: 'Juan Carlos Carbonell de la Fuente Martinez',
+          dorsal: 10,
+        ),
+        totales: _fichaJugador.totales,
+        porPartido: _fichaJugador.porPartido,
+      );
+
+      tester.view.physicalSize = const Size(360, 1200);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+
+      await tester.pumpWidget(
+        _app(
+          JugadorEstadisticasPage(
+            jugadorId: 2,
+            service: _Falso()..fichaInvitada = completo,
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      final nombre = tester.widget<Text>(
+        find.byKey(const ValueKey('jugador-nombre')),
+      );
+      expect(nombre.data, 'Juan Carlos Carbonell de la Fuente Martinez');
+      expect(nombre.maxLines, 2);
+      expect(find.text('Carbonell'), findsNothing);
+      expect(tester.takeException(), isNull);
+
+      // Sin nombreCompleto (o vacio) se queda con el nombre.
+      for (final vacio in [null, '  ']) {
+        await tester.pumpWidget(
+          _app(
+            JugadorEstadisticasPage(
+              key: UniqueKey(),
+              jugadorId: 2,
+              service: _Falso()
+                ..fichaInvitada = EstadisticasJugador(
+                  jugador: CabeceraJugador(
+                    jugadorId: 2,
+                    nombre: 'Carbonell',
+                    nombreCompleto: vacio,
+                  ),
+                ),
+            ),
+          ),
+        );
+        await tester.pumpAndSettle();
+        expect(find.text('Carbonell'), findsOneWidget);
+      }
+    });
 
     testWidgets(
       'un 404 muestra Estadisticas no disponibles y se puede volver',
@@ -617,6 +956,10 @@ void main() {
       for (final id in [2, 3, 4, 5, 6]) {
         expect(find.byKey(ValueKey('inicio-racha-$id')), findsOneWidget);
       }
+      // El mas reciente (el ultimo de la lista) a la izquierda.
+      double x(int id) =>
+          tester.getTopLeft(find.byKey(ValueKey('inicio-racha-$id'))).dx;
+      expect(x(6) < x(5) && x(5) < x(4) && x(4) < x(3) && x(3) < x(2), isTrue);
 
       await tester.tap(find.byKey(const ValueKey('tarjeta-lideres-inicio')));
       await tester.pumpAndSettle();

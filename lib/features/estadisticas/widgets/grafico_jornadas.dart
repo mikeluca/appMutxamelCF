@@ -7,7 +7,7 @@ import 'estadisticas_widgets.dart';
 
 /// Gráfico de barras "jornada a jornada": una barra por partido que cuenta, de altura los minutos jugados sobre la
 /// duración (90 como mínimo). El color dice cómo estuvo (titular, entra de suplente, convocado sin jugar, no
-/// convocado); un balón encima marca los goles (con el número si son varios); sin minutos fiables, barra rayada.
+/// convocado). Va en orden inverso: el partido más reciente, a la izquierda, y el gráfico arranca ahí, sin desplazar. Un balón encima marca los goles (con el número si son varios); sin minutos fiables, barra rayada.
 class GraficoJornadas extends StatelessWidget {
   static const double altoBarras = 120;
   static const double anchoBarra = 26;
@@ -50,7 +50,10 @@ class GraficoJornadas extends StatelessWidget {
               for (var i = 0; i < partidos.length; i++)
                 _Barra(
                   partido: partidos[i],
-                  etiqueta: t.statsRound(partidos[i].jornada ?? i + 1),
+                  // Sin jornada, el número de orden del partido (la lista llega con el último primero).
+                  etiqueta: t.statsRound(
+                    partidos[i].jornada ?? partidos.length - i,
+                  ),
                   duracion: duracion,
                   color: colorDe(context, partidos[i].estado),
                   alTocar: alTocar,

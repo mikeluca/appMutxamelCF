@@ -1853,6 +1853,8 @@
   "statsHomeCardTitle": "Líderes del Primer Equipo",
   "statsTopScorer": "Máximo goleador",
   "statsLastFive": "Últimos 5 partidos",
+  "statsCup": "Copa",
+  "statsPlayerColumn": "Jugador",
   "statsGoalsCount": "{n, plural, one{{n} gol} other{{n} goles}}",
   "@statsGoalsCount": { "placeholders": { "n": { "type": "int" } } }
 }

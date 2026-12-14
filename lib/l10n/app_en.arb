@@ -1839,6 +1839,8 @@
   "statsHomeCardTitle": "First Team leaders",
   "statsTopScorer": "Top scorer",
   "statsLastFive": "Last 5 matches",
+  "statsCup": "Cup",
+  "statsPlayerColumn": "Player",
   "statsGoalsCount": "{n, plural, one{{n} goal} other{{n} goals}}",
   "@statsGoalsCount": { "placeholders": { "n": { "type": "int" } } }
 }

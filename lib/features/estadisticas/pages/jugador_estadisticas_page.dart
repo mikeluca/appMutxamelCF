@@ -120,6 +120,7 @@ class _JugadorEstadisticasPageState extends State<JugadorEstadisticasPage> {
     final colors = Theme.of(context).colorScheme;
     final j = datos.jugador;
     final tot = datos.totales;
+    final partidos = datos.porPartido.reversed.toList();
     final subtitulo = [
       if (j.dorsal != null) '#${j.dorsal}',
       if (j.posicion != null && j.posicion!.isNotEmpty) j.posicion!,
@@ -134,7 +135,7 @@ class _JugadorEstadisticasPageState extends State<JugadorEstadisticasPage> {
           children: [
             AvatarEstadistica(
               fotoBase64: j.fotoBase64,
-              iniciales: CabeceraIniciales.de(j.nombre),
+              iniciales: CabeceraIniciales.de(j.nombreParaCabecera),
               radio: 36,
             ),
             const SizedBox(width: 16),
@@ -143,8 +144,10 @@ class _JugadorEstadisticasPageState extends State<JugadorEstadisticasPage> {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
-                    j.nombre,
+                    j.nombreParaCabecera,
                     key: const ValueKey('jugador-nombre'),
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
                     style: TextStyle(
                       fontSize: 22,
                       fontWeight: FontWeight.bold,
@@ -215,16 +218,19 @@ class _JugadorEstadisticasPageState extends State<JugadorEstadisticasPage> {
 
         if (datos.porPartido.isNotEmpty) ...[
           TituloSeccion(t.statsRoundByRound),
+          // La API los da del más antiguo al más reciente; aquí, el último partido primero.
           GraficoJornadas(
-            partidos: datos.porPartido,
+            partidos: partidos,
             alTocar: (p) => _abrirPartido(p.partidoId),
           ),
           const SizedBox(height: 14),
-          for (var i = 0; i < datos.porPartido.length; i++)
+          for (var i = 0; i < partidos.length; i++)
             _FilaPartido(
-              partido: datos.porPartido[i],
-              etiqueta: t.statsRound(datos.porPartido[i].jornada ?? i + 1),
-              alTocar: () => _abrirPartido(datos.porPartido[i].partidoId),
+              partido: partidos[i],
+              etiqueta: t.statsRound(
+                partidos[i].jornada ?? partidos.length - i,
+              ),
+              alTocar: () => _abrirPartido(partidos[i].partidoId),
             ),
         ],
       ],
