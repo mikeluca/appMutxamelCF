@@ -24,10 +24,20 @@ class InvitacionesPage extends StatefulWidget {
   State<InvitacionesPage> createState() => _InvitacionesPageState();
 }
 
-class _InvitacionesPageState extends State<InvitacionesPage> {
+class _InvitacionesPageState extends State<InvitacionesPage>
+    with SingleTickerProviderStateMixin {
   late final InvitadosService _service = widget.service ?? InvitadosService();
 
+  late final TabController _tabs = TabController(length: 2, vsync: this);
+
   late Future<List<InvitacionPendienteModel>> _futuro;
+
+  /// Las resueltas solo se piden al abrir su pestaÃ±a por primera vez (null = aÃºn no).
+  Future<List<InvitacionResueltaModel>>? _futuroResueltas;
+
+  /// Se aprobÃ³, rechazÃ³ o liberÃ³ algo en Pendientes: las resueltas se recargan al
+  /// volver a verlas.
+  bool _resueltasObsoletas = false;
 
   /// Las invitaciones con una acción en curso (sus botones se desactivan).
   final Set<int> _ocupadas = {};
@@ -40,6 +50,37 @@ class _InvitacionesPageState extends State<InvitacionesPage> {
     super.initState();
 
     _futuro = _service.obtenerPendientes();
+    _tabs.addListener(_alCambiarDePestana);
+  }
+
+  @override
+  void dispose() {
+    _tabs.removeListener(_alCambiarDePestana);
+    _tabs.dispose();
+    super.dispose();
+  }
+
+  void _alCambiarDePestana() {
+    if (_tabs.index == 1 && (_futuroResueltas == null || _resueltasObsoletas)) {
+      setState(() {
+        _resueltasObsoletas = false;
+        // El error lo pinta el FutureBuilder; así no sale como no capturado antes.
+        _futuroResueltas = _service.resueltas()..ignore();
+      });
+    }
+  }
+
+  Future<void> _recargarResueltas() async {
+    setState(() {
+      _resueltasObsoletas = false;
+      _futuroResueltas = _service.resueltas();
+    });
+
+    try {
+      await _futuroResueltas;
+    } catch (_) {
+      // El error se pinta en la propia pantalla.
+    }
   }
 
   Future<void> _recargar() async {
@@ -63,6 +104,9 @@ class _InvitacionesPageState extends State<InvitacionesPage> {
 
     try {
       final mensaje = await accion();
+
+      // Lo resuelto cambia la lista de Resueltas.
+      _resueltasObsoletas = true;
 
       if (!mounted) return;
 
@@ -156,58 +200,270 @@ class _InvitacionesPageState extends State<InvitacionesPage> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: ClubAppBarTitle(titulo: _t.clubPageInvitations)),
-      body: RefreshIndicator(
-        onRefresh: _recargar,
-        child: FutureBuilder<List<InvitacionPendienteModel>>(
-          future: _futuro,
-          builder: (context, snapshot) {
-            if (snapshot.connectionState == ConnectionState.waiting) {
-              return const Center(child: CircularProgressIndicator());
-            }
+      appBar: AppBar(
+        title: ClubAppBarTitle(titulo: _t.clubPageInvitations),
+        bottom: TabBar(
+          controller: _tabs,
+          tabs: [
+            Tab(
+              key: const ValueKey('pestana-pendientes'),
+              text: _t.invTabPending,
+            ),
+            Tab(
+              key: const ValueKey('pestana-resueltas'),
+              text: _t.invTabResolved,
+            ),
+          ],
+        ),
+      ),
+      body: TabBarView(
+        controller: _tabs,
+        children: [_construirPendientes(), _construirResueltas()],
+      ),
+    );
+  }
 
-            if (snapshot.hasError) {
-              return _construirError(snapshot.error);
-            }
+  Widget _construirPendientes() {
+    return RefreshIndicator(
+      onRefresh: _recargar,
+      child: FutureBuilder<List<InvitacionPendienteModel>>(
+        future: _futuro,
+        builder: (context, snapshot) {
+          if (snapshot.connectionState == ConnectionState.waiting) {
+            return const Center(child: CircularProgressIndicator());
+          }
 
-            final invitaciones = snapshot.data ?? [];
+          if (snapshot.hasError) {
+            return _construirError(snapshot.error, _recargar);
+          }
 
-            if (invitaciones.isEmpty) {
-              return ListView(
-                physics: const AlwaysScrollableScrollPhysics(),
-                padding: const EdgeInsets.all(24),
-                children: [
-                  const SizedBox(height: 80),
-                  Icon(
-                    Icons.group_add_outlined,
-                    size: 64,
-                    color: _colors.primary,
-                  ),
-                  const SizedBox(height: 20),
-                  Center(
-                    child: Text(
-                      _t.invPageEmpty,
-                      key: const ValueKey('invitaciones-vacio'),
-                      style: TextStyle(
-                        fontSize: 17,
-                        fontWeight: FontWeight.w600,
-                        color: _colors.onSurface,
-                      ),
+          final invitaciones = snapshot.data ?? [];
+
+          if (invitaciones.isEmpty) {
+            return ListView(
+              physics: const AlwaysScrollableScrollPhysics(),
+              padding: const EdgeInsets.all(24),
+              children: [
+                const SizedBox(height: 80),
+                Icon(
+                  Icons.group_add_outlined,
+                  size: 64,
+                  color: _colors.primary,
+                ),
+                const SizedBox(height: 20),
+                Center(
+                  child: Text(
+                    _t.invPageEmpty,
+                    key: const ValueKey('invitaciones-vacio'),
+                    style: TextStyle(
+                      fontSize: 17,
+                      fontWeight: FontWeight.w600,
+                      color: _colors.onSurface,
                     ),
                   ),
-                ],
-              );
-            }
-
-            return ListView.separated(
-              physics: const AlwaysScrollableScrollPhysics(),
-              padding: const EdgeInsets.fromLTRB(16, 16, 16, 32),
-              itemCount: invitaciones.length,
-              separatorBuilder: (_, _) => const SizedBox(height: 12),
-              itemBuilder: (context, index) =>
-                  _construirInvitacion(invitaciones[index]),
+                ),
+              ],
             );
-          },
+          }
+
+          return ListView.separated(
+            physics: const AlwaysScrollableScrollPhysics(),
+            padding: const EdgeInsets.fromLTRB(16, 16, 16, 32),
+            itemCount: invitaciones.length,
+            separatorBuilder: (_, _) => const SizedBox(height: 12),
+            itemBuilder: (context, index) =>
+                _construirInvitacion(invitaciones[index]),
+          );
+        },
+      ),
+    );
+  }
+
+  Widget _construirResueltas() {
+    // Aún no se ha abierto la pestaña (TabBarView puede construirla antes).
+    final futuro = _futuroResueltas;
+
+    if (futuro == null) {
+      return const SizedBox.shrink();
+    }
+
+    return RefreshIndicator(
+      onRefresh: _recargarResueltas,
+      child: FutureBuilder<List<InvitacionResueltaModel>>(
+        future: futuro,
+        builder: (context, snapshot) {
+          if (snapshot.connectionState == ConnectionState.waiting) {
+            return const Center(child: CircularProgressIndicator());
+          }
+
+          if (snapshot.hasError) {
+            // Un 4xx trae del servidor su mensaje (mensajeDeAccion).
+            return _construirError(
+              snapshot.error,
+              _recargarResueltas,
+              conMensajeDelServidor: true,
+            );
+          }
+
+          final resueltas = snapshot.data ?? [];
+
+          if (resueltas.isEmpty) {
+            return ListView(
+              physics: const AlwaysScrollableScrollPhysics(),
+              padding: const EdgeInsets.all(24),
+              children: [
+                const SizedBox(height: 80),
+                Icon(Icons.task_alt_outlined, size: 64, color: _colors.primary),
+                const SizedBox(height: 20),
+                Center(
+                  child: Text(
+                    _t.invResolvedEmpty,
+                    key: const ValueKey('resueltas-vacio'),
+                    textAlign: TextAlign.center,
+                    style: TextStyle(
+                      fontSize: 17,
+                      fontWeight: FontWeight.w600,
+                      color: _colors.onSurface,
+                    ),
+                  ),
+                ),
+              ],
+            );
+          }
+
+          return ListView.separated(
+            physics: const AlwaysScrollableScrollPhysics(),
+            padding: const EdgeInsets.fromLTRB(16, 16, 16, 32),
+            itemCount: resueltas.length,
+            separatorBuilder: (_, _) => const SizedBox(height: 12),
+            itemBuilder: (context, index) =>
+                _construirResuelta(resueltas[index]),
+          );
+        },
+      ),
+    );
+  }
+
+  /// "Sábado 14/11/2026 · 10:30" de la fecha y hora de una resolución.
+  String _cuando(DateTime? fecha) {
+    if (fecha == null) return '';
+
+    final hh = fecha.hour.toString().padLeft(2, '0');
+    final mm = fecha.minute.toString().padLeft(2, '0');
+
+    return formatearFechaHoraEnUnaLinea(fecha, '$hh:$mm', _t);
+  }
+
+  Widget _construirResuelta(InvitacionResueltaModel invitacion) {
+    final rechazada = invitacion.estado == EstadoInvitacion.rechazado;
+
+    final fecha = invitacion.fechaPartido == null
+        ? ''
+        : formatearFechaConDiaSemana(invitacion.fechaPartido!, _t);
+
+    return Card(
+      key: ValueKey('resuelta-${invitacion.id}'),
+      margin: EdgeInsets.zero,
+      elevation: 1,
+      color: _colors.surface,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(14),
+        side: BorderSide(color: _colors.outlineVariant),
+      ),
+      child: Padding(
+        padding: const EdgeInsets.all(14),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(
+              invitacion.jugador,
+              style: TextStyle(
+                fontSize: 18,
+                fontWeight: FontWeight.bold,
+                color: _colors.onSurface,
+              ),
+            ),
+            const SizedBox(height: 2),
+            Text(
+              _t.invFromTo(invitacion.equipoOrigen, invitacion.equipoDestino),
+              style: TextStyle(
+                fontWeight: FontWeight.w600,
+                color: _colors.primary,
+              ),
+            ),
+            const SizedBox(height: 6),
+            Text(
+              _t.invMatchLine(
+                fecha,
+                invitacion.horaPartido,
+                nombreRivalVisible(invitacion.rival),
+              ),
+              style: TextStyle(color: _colors.onSurface),
+            ),
+            if (invitacion.convoca.isNotEmpty)
+              Text(
+                _t.invConvokedBy(invitacion.convoca),
+                style: TextStyle(color: _colors.onSurfaceVariant),
+              ),
+            const SizedBox(height: 8),
+            _etiqueta(
+              rechazada ? _t.invResolvedTagRejected : _t.invResolvedTagApproved,
+              rechazada ? Colors.redAccent : Colors.green.shade700,
+            ),
+            const SizedBox(height: 8),
+            if (rechazada) ...[
+              _linea(
+                Icons.cancel_outlined,
+                _t.invRejectedByAt(
+                  invitacion.resueltaPor,
+                  _cuando(invitacion.fechaCoordinacion),
+                ),
+                clave: ValueKey('resuelta-estado-${invitacion.id}'),
+              ),
+              if (invitacion.motivoRechazo.isNotEmpty)
+                _linea(
+                  Icons.notes_outlined,
+                  _t.invRejectedReason(invitacion.motivoRechazo),
+                  clave: ValueKey('resuelta-motivo-${invitacion.id}'),
+                ),
+            ] else if (invitacion.automatica)
+              _linea(
+                Icons.bolt_outlined,
+                _t.invApprovedAutomatically(
+                  invitacion.convoca.isNotEmpty
+                      ? invitacion.convoca
+                      : invitacion.resueltaPor,
+                ),
+                clave: ValueKey('resuelta-estado-${invitacion.id}'),
+              )
+            else
+              _linea(
+                Icons.check_circle_outline,
+                _t.invApprovedByAt(
+                  invitacion.resueltaPor,
+                  _cuando(invitacion.fechaCoordinacion),
+                ),
+                clave: ValueKey('resuelta-estado-${invitacion.id}'),
+              ),
+            if (!rechazada && invitacion.liberadoPorEntrenador)
+              _linea(
+                Icons.sports_outlined,
+                _t.invReleasedByCoach(
+                  _cuando(
+                    invitacion.fechaAutorizacion ??
+                        invitacion.fechaCoordinacion,
+                  ),
+                ),
+                clave: ValueKey('resuelta-liberado-${invitacion.id}'),
+              ),
+            if (invitacion.desestimadoPorFamilia)
+              _linea(
+                Icons.family_restroom_outlined,
+                _t.invDismissedByFamily,
+                color: Colors.amber.shade800,
+                clave: ValueKey('resuelta-desestimada-${invitacion.id}'),
+              ),
+          ],
         ),
       ),
     );
@@ -378,7 +634,11 @@ class _InvitacionesPageState extends State<InvitacionesPage> {
     );
   }
 
-  Widget _construirError(Object? error) {
+  Widget _construirError(
+    Object? error,
+    Future<void> Function() recargar, {
+    bool conMensajeDelServidor = false,
+  }) {
     return ListView(
       physics: const AlwaysScrollableScrollPhysics(),
       padding: const EdgeInsets.all(24),
@@ -387,14 +647,16 @@ class _InvitacionesPageState extends State<InvitacionesPage> {
         const Icon(Icons.error_outline, size: 56, color: Colors.redAccent),
         const SizedBox(height: 16),
         Text(
-          mensajeDeError(_t, error),
+          conMensajeDelServidor
+              ? mensajeDeAccion(_t, error)
+              : mensajeDeError(_t, error),
           textAlign: TextAlign.center,
           style: TextStyle(fontSize: 16, color: _colors.onSurface),
         ),
         const SizedBox(height: 16),
         Center(
           child: ElevatedButton.icon(
-            onPressed: _recargar,
+            onPressed: recargar,
             icon: const Icon(Icons.refresh),
             label: Text(_t.retry),
           ),

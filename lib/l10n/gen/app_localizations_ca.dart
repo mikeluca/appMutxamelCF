@@ -3287,6 +3287,50 @@ class AppLocalizationsCa extends AppLocalizations {
   String get invPageEmpty => 'No hi ha invitacions pendents';
 
   @override
+  String get invTabPending => 'Pendents';
+
+  @override
+  String get invTabResolved => 'Resoltes';
+
+  @override
+  String get invResolvedEmpty =>
+      'No hi ha invitacions resoltes per als pròxims partits';
+
+  @override
+  String get invResolvedTagApproved => 'Autoritzat';
+
+  @override
+  String get invResolvedTagRejected => 'Rebutjat';
+
+  @override
+  String invApprovedByAt(String who, String when) {
+    return 'Aprovat per $who · $when';
+  }
+
+  @override
+  String invRejectedByAt(String who, String when) {
+    return 'Rebutjat per $who · $when';
+  }
+
+  @override
+  String invRejectedReason(String reason) {
+    return 'Motiu: $reason';
+  }
+
+  @override
+  String invApprovedAutomatically(String who) {
+    return 'Aprovat automàticament (el va convocar $who)';
+  }
+
+  @override
+  String invReleasedByCoach(String when) {
+    return 'Alliberat pel seu entrenador · $when';
+  }
+
+  @override
+  String get invDismissedByFamily => 'La família l\'ha desestimat';
+
+  @override
   String invFromTo(String origin, String destination) {
     return '$origin → $destination';
   }

@@ -3260,6 +3260,50 @@ class AppLocalizationsEn extends AppLocalizations {
   String get invPageEmpty => 'No pending invitations';
 
   @override
+  String get invTabPending => 'Pending';
+
+  @override
+  String get invTabResolved => 'Resolved';
+
+  @override
+  String get invResolvedEmpty =>
+      'No resolved invitations for the upcoming matches';
+
+  @override
+  String get invResolvedTagApproved => 'Authorized';
+
+  @override
+  String get invResolvedTagRejected => 'Rejected';
+
+  @override
+  String invApprovedByAt(String who, String when) {
+    return 'Approved by $who · $when';
+  }
+
+  @override
+  String invRejectedByAt(String who, String when) {
+    return 'Rejected by $who · $when';
+  }
+
+  @override
+  String invRejectedReason(String reason) {
+    return 'Reason: $reason';
+  }
+
+  @override
+  String invApprovedAutomatically(String who) {
+    return 'Approved automatically (called up by $who)';
+  }
+
+  @override
+  String invReleasedByCoach(String when) {
+    return 'Released by their coach · $when';
+  }
+
+  @override
+  String get invDismissedByFamily => 'The family has dismissed it';
+
+  @override
   String invFromTo(String origin, String destination) {
     return '$origin → $destination';
   }

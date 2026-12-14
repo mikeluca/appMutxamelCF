@@ -5710,6 +5710,72 @@ abstract class AppLocalizations {
   /// **'No hay invitaciones pendientes'**
   String get invPageEmpty;
 
+  /// No description provided for @invTabPending.
+  ///
+  /// In es, this message translates to:
+  /// **'Pendientes'**
+  String get invTabPending;
+
+  /// No description provided for @invTabResolved.
+  ///
+  /// In es, this message translates to:
+  /// **'Resueltas'**
+  String get invTabResolved;
+
+  /// No description provided for @invResolvedEmpty.
+  ///
+  /// In es, this message translates to:
+  /// **'No hay invitaciones resueltas para los próximos partidos'**
+  String get invResolvedEmpty;
+
+  /// No description provided for @invResolvedTagApproved.
+  ///
+  /// In es, this message translates to:
+  /// **'Autorizado'**
+  String get invResolvedTagApproved;
+
+  /// No description provided for @invResolvedTagRejected.
+  ///
+  /// In es, this message translates to:
+  /// **'Rechazado'**
+  String get invResolvedTagRejected;
+
+  /// No description provided for @invApprovedByAt.
+  ///
+  /// In es, this message translates to:
+  /// **'Aprobado por {who} · {when}'**
+  String invApprovedByAt(String who, String when);
+
+  /// No description provided for @invRejectedByAt.
+  ///
+  /// In es, this message translates to:
+  /// **'Rechazado por {who} · {when}'**
+  String invRejectedByAt(String who, String when);
+
+  /// No description provided for @invRejectedReason.
+  ///
+  /// In es, this message translates to:
+  /// **'Motivo: {reason}'**
+  String invRejectedReason(String reason);
+
+  /// No description provided for @invApprovedAutomatically.
+  ///
+  /// In es, this message translates to:
+  /// **'Aprobado automáticamente (lo convocó {who})'**
+  String invApprovedAutomatically(String who);
+
+  /// No description provided for @invReleasedByCoach.
+  ///
+  /// In es, this message translates to:
+  /// **'Liberado por su entrenador · {when}'**
+  String invReleasedByCoach(String when);
+
+  /// No description provided for @invDismissedByFamily.
+  ///
+  /// In es, this message translates to:
+  /// **'La familia lo ha desestimado'**
+  String get invDismissedByFamily;
+
   /// No description provided for @invFromTo.
   ///
   /// In es, this message translates to:

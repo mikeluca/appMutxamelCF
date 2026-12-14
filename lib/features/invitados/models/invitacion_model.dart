@@ -326,3 +326,86 @@ class LiberarInvitacion {
 
   const LiberarInvitacion({required this.invitacionId, this.jugadorId});
 }
+
+/// Una invitación ya resuelta por coordinación (GET /app/invitaciones/resueltas):
+/// autorizada o rechazada, con quién la resolvió. Los campos que no vengan quedan
+/// vacíos, null o false.
+class InvitacionResueltaModel {
+  final int id;
+  final int partidoId;
+  final int jugadorId;
+  final String jugador;
+  final String equipoOrigen;
+  final String equipoDestino;
+  final DateTime? fechaPartido;
+  final String horaPartido;
+  final String rival;
+  final EstadoInvitacion estado;
+  final String convoca;
+  final DateTime? fechaSolicitud;
+
+  /// El nombre de quien la resolvió.
+  final String resueltaPor;
+  final DateTime? fechaCoordinacion;
+  final DateTime? fechaAutorizacion;
+
+  /// Solo en las rechazadas.
+  final String motivoRechazo;
+
+  /// Se aprobó sola porque la convocó un coordinador o un administrador.
+  final bool automatica;
+
+  /// Esperó a que su entrenador la liberara antes de autorizarse.
+  final bool liberadoPorEntrenador;
+
+  /// La familia la desestimó (el motivo no llega: solo lo ve el entrenador).
+  final bool desestimadoPorFamilia;
+
+  const InvitacionResueltaModel({
+    required this.id,
+    this.partidoId = 0,
+    this.jugadorId = 0,
+    required this.jugador,
+    this.equipoOrigen = '',
+    this.equipoDestino = '',
+    this.fechaPartido,
+    this.horaPartido = '',
+    this.rival = '',
+    required this.estado,
+    this.convoca = '',
+    this.fechaSolicitud,
+    this.resueltaPor = '',
+    this.fechaCoordinacion,
+    this.fechaAutorizacion,
+    this.motivoRechazo = '',
+    this.automatica = false,
+    this.liberadoPorEntrenador = false,
+    this.desestimadoPorFamilia = false,
+  });
+
+  factory InvitacionResueltaModel.fromJson(Map<String, dynamic> json) {
+    return InvitacionResueltaModel(
+      id: (json['id'] as num).toInt(),
+      partidoId: (json['partidoId'] as num?)?.toInt() ?? 0,
+      jugadorId: (json['jugadorId'] as num?)?.toInt() ?? 0,
+      jugador: json['jugador']?.toString() ?? '',
+      equipoOrigen: json['equipoOrigen']?.toString() ?? '',
+      equipoDestino: json['equipoDestino']?.toString() ?? '',
+      fechaPartido: parseFechaBackend(json['fechaPartido']),
+      horaPartido: json['horaPartido']?.toString() ?? '',
+      rival: json['rival']?.toString() ?? '',
+      estado:
+          EstadoInvitacion.desde(json['estado']?.toString()) ??
+          EstadoInvitacion.autorizado,
+      convoca: json['convoca']?.toString() ?? '',
+      fechaSolicitud: parseFechaBackend(json['fechaSolicitud']),
+      resueltaPor: json['resueltaPor']?.toString() ?? '',
+      fechaCoordinacion: parseFechaBackend(json['fechaCoordinacion']),
+      fechaAutorizacion: parseFechaBackend(json['fechaAutorizacion']),
+      motivoRechazo: json['motivoRechazo']?.toString() ?? '',
+      automatica: json['automatica'] as bool? ?? false,
+      liberadoPorEntrenador: json['liberadoPorEntrenador'] as bool? ?? false,
+      desestimadoPorFamilia: json['desestimadoPorFamilia'] as bool? ?? false,
+    );
+  }
+}

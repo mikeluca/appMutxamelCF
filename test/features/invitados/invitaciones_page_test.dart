@@ -17,7 +17,20 @@ class _FakeInvitados extends InvitadosService {
   EstadoInvitacion estadoAlAprobar = EstadoInvitacion.autorizado;
   int cargas = 0;
 
+  List<InvitacionResueltaModel> resueltasLista = [];
+  int cargasResueltas = 0;
+  Object? falloResueltas;
+
   _FakeInvitados(this.pendientes);
+
+  @override
+  Future<List<InvitacionResueltaModel>> resueltas() async {
+    cargasResueltas++;
+
+    if (falloResueltas != null) throw falloResueltas!;
+
+    return List.of(resueltasLista);
+  }
 
   @override
   Future<List<InvitacionPendienteModel>> obtenerPendientes() async {
@@ -98,6 +111,36 @@ InvitacionPendienteModel _pendiente(
   jugadorConvocadoEnOrigen: convocadoEnOrigen,
   otraInvitacion: otra,
   plazoVencido: plazoVencido,
+);
+
+InvitacionResueltaModel _resuelta(
+  int id, {
+  String jugador = 'Ana Pérez',
+  EstadoInvitacion estado = EstadoInvitacion.autorizado,
+  String resueltaPor = 'Coral Dinadora',
+  String motivo = '',
+  bool automatica = false,
+  bool liberado = false,
+  bool desestimada = false,
+}) => InvitacionResueltaModel(
+  id: id,
+  jugador: jugador,
+  equipoOrigen: 'Cadete B',
+  equipoDestino: 'Cadete A',
+  fechaPartido: DateTime(2026, 11, 14),
+  horaPartido: '11:00',
+  rival: 'Pego',
+  estado: estado,
+  convoca: 'Teo Entrenador',
+  resueltaPor: resueltaPor,
+  fechaCoordinacion: DateTime(2026, 11, 12, 10, 30),
+  fechaAutorizacion: estado == EstadoInvitacion.autorizado
+      ? DateTime(2026, 11, 12, 18, 5)
+      : null,
+  motivoRechazo: motivo,
+  automatica: automatica,
+  liberadoPorEntrenador: liberado,
+  desestimadoPorFamilia: desestimada,
 );
 
 Future<void> _pintar(WidgetTester tester, InvitadosService servicio) async {
@@ -430,6 +473,199 @@ void main() {
 
     expect(find.text('La invitación ya no está pendiente'), findsOneWidget);
   });
+
+  testWidgets('hay dos pestañas y las resueltas no se piden hasta abrirlas', (
+    tester,
+  ) async {
+    final servicio = _FakeInvitados([_pendiente(31)])
+      ..resueltasLista = [_resuelta(50)];
+
+    await _pintar(tester, servicio);
+
+    expect(find.byKey(const ValueKey('pestana-pendientes')), findsOneWidget);
+    expect(find.byKey(const ValueKey('pestana-resueltas')), findsOneWidget);
+    expect(find.text('Pendientes'), findsOneWidget);
+    expect(find.text('Resueltas'), findsOneWidget);
+    expect(find.byKey(const ValueKey('invitacion-31')), findsOneWidget);
+    expect(servicio.cargasResueltas, 0);
+
+    await tester.tap(find.byKey(const ValueKey('pestana-resueltas')));
+    await tester.pumpAndSettle();
+
+    expect(servicio.cargasResueltas, 1);
+    expect(find.byKey(const ValueKey('resuelta-50')), findsOneWidget);
+
+    // Volver a Pendientes y a Resueltas sin haber hecho nada no recarga.
+    await tester.tap(find.byKey(const ValueKey('pestana-pendientes')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const ValueKey('pestana-resueltas')));
+    await tester.pumpAndSettle();
+
+    expect(servicio.cargasResueltas, 1);
+  });
+
+  testWidgets('una autorizada muestra su estado, quién la aprobó y cuándo', (
+    tester,
+  ) async {
+    final servicio = _FakeInvitados([])..resueltasLista = [_resuelta(50)];
+
+    await _pintar(tester, servicio);
+    await tester.tap(find.byKey(const ValueKey('pestana-resueltas')));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Ana Pérez'), findsOneWidget);
+    expect(find.text('Cadete B → Cadete A'), findsOneWidget);
+    expect(find.textContaining('11:00 · contra Pego'), findsOneWidget);
+    expect(find.text('Convoca: Teo Entrenador'), findsOneWidget);
+    expect(find.text('Autorizado'), findsOneWidget);
+    expect(
+      find.textContaining('Aprobado por Coral Dinadora · '),
+      findsOneWidget,
+    );
+    expect(find.textContaining('10:30'), findsOneWidget);
+    expect(find.byKey(const ValueKey('resuelta-liberado-50')), findsNothing);
+    expect(find.byKey(const ValueKey('resuelta-desestimada-50')), findsNothing);
+  });
+
+  testWidgets('una rechazada muestra quién la rechazó y el motivo', (
+    tester,
+  ) async {
+    final servicio = _FakeInvitados([])
+      ..resueltasLista = [
+        _resuelta(
+          51,
+          estado: EstadoInvitacion.rechazado,
+          motivo: 'Ese día juega con su equipo',
+        ),
+        _resuelta(52, estado: EstadoInvitacion.rechazado, jugador: 'Biel Sin'),
+      ];
+
+    await _pintar(tester, servicio);
+    await tester.tap(find.byKey(const ValueKey('pestana-resueltas')));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Rechazado'), findsNWidgets(2));
+    expect(
+      find.textContaining('Rechazado por Coral Dinadora · '),
+      findsNWidgets(2),
+    );
+    expect(find.text('Motivo: Ese día juega con su equipo'), findsOneWidget);
+    // Sin motivo, no hay línea de motivo.
+    expect(find.byKey(const ValueKey('resuelta-motivo-52')), findsNothing);
+    expect(find.textContaining('Aprobado'), findsNothing);
+  });
+
+  testWidgets('una automática lo dice con quién la convocó', (tester) async {
+    final servicio = _FakeInvitados([])
+      ..resueltasLista = [_resuelta(53, automatica: true)];
+
+    await _pintar(tester, servicio);
+    await tester.tap(find.byKey(const ValueKey('pestana-resueltas')));
+    await tester.pumpAndSettle();
+
+    expect(
+      find.text('Aprobado automáticamente (lo convocó Teo Entrenador)'),
+      findsOneWidget,
+    );
+    expect(find.textContaining('Aprobado por'), findsNothing);
+  });
+
+  testWidgets(
+    'una liberada por su entrenador y una desestimada por la familia',
+    (tester) async {
+      final servicio = _FakeInvitados([])
+        ..resueltasLista = [
+          _resuelta(54, liberado: true),
+          _resuelta(55, desestimada: true, jugador: 'Carla Sin'),
+        ];
+
+      await _pintar(tester, servicio);
+      await tester.tap(find.byKey(const ValueKey('pestana-resueltas')));
+      await tester.pumpAndSettle();
+
+      expect(
+        find.textContaining('Liberado por su entrenador · '),
+        findsOneWidget,
+      );
+      expect(find.textContaining('18:05'), findsOneWidget);
+      expect(find.text('La familia lo ha desestimado'), findsOneWidget);
+      expect(
+        find.byKey(const ValueKey('resuelta-desestimada-55')),
+        findsOneWidget,
+      );
+    },
+  );
+
+  testWidgets('sin resueltas lo dice', (tester) async {
+    await _pintar(tester, _FakeInvitados([]));
+
+    await tester.tap(find.byKey(const ValueKey('pestana-resueltas')));
+    await tester.pumpAndSettle();
+
+    expect(find.byKey(const ValueKey('resueltas-vacio')), findsOneWidget);
+    expect(
+      find.text('No hay invitaciones resueltas para los próximos partidos'),
+      findsOneWidget,
+    );
+  });
+
+  testWidgets(
+    'un error al cargar las resueltas muestra el mensaje del servidor',
+    (tester) async {
+      final servicio = _FakeInvitados([])
+        ..falloResueltas = const ApiException(
+          'No se pudieron leer las invitaciones',
+          statusCode: 400,
+        );
+
+      await _pintar(tester, servicio);
+      await tester.tap(find.byKey(const ValueKey('pestana-resueltas')));
+      await tester.pumpAndSettle();
+
+      expect(find.text('No se pudieron leer las invitaciones'), findsOneWidget);
+      expect(find.text('Reintentar'), findsWidgets);
+
+      // Reintentar vuelve a pedirlas.
+      servicio
+        ..falloResueltas = null
+        ..resueltasLista = [_resuelta(60)];
+      await tester.tap(find.text('Reintentar').last);
+      await tester.pumpAndSettle();
+
+      expect(find.byKey(const ValueKey('resuelta-60')), findsOneWidget);
+    },
+  );
+
+  testWidgets(
+    'al aprobar en Pendientes las resueltas se recargan al abrirlas',
+    (tester) async {
+      final servicio = _FakeInvitados([_pendiente(31)])
+        ..resueltasLista = [_resuelta(50)];
+
+      await _pintar(tester, servicio);
+
+      await tester.tap(find.byKey(const ValueKey('pestana-resueltas')));
+      await tester.pumpAndSettle();
+      expect(servicio.cargasResueltas, 1);
+
+      await tester.tap(find.byKey(const ValueKey('pestana-pendientes')));
+      await tester.pumpAndSettle();
+
+      servicio.resueltasLista = [_resuelta(31), _resuelta(50)];
+
+      await tester.tap(find.byKey(const ValueKey('invitacion-aprobar-31')));
+      await tester.pumpAndSettle();
+
+      // Aprobar no recarga las resueltas hasta que se vean.
+      expect(servicio.cargasResueltas, 1);
+
+      await tester.tap(find.byKey(const ValueKey('pestana-resueltas')));
+      await tester.pumpAndSettle();
+
+      expect(servicio.cargasResueltas, 2);
+      expect(find.byKey(const ValueKey('resuelta-31')), findsOneWidget);
+    },
+  );
 
   testWidgets('un 403 al cargar es "No tienes permiso" y se puede reintentar', (
     tester,

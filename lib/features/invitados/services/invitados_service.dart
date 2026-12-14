@@ -51,6 +51,18 @@ class InvitadosService {
         .toList();
   }
 
+  /// Las ya resueltas (autorizadas o rechazadas) de partidos de hoy en adelante, con
+  /// quién las resolvió (COORDINADOR y ADMIN_APP).
+  Future<List<InvitacionResueltaModel>> resueltas() async {
+    final data =
+        await ApiClient.get('/app/invitaciones/resueltas', autenticado: true)
+            as List<dynamic>;
+
+    return data
+        .map((e) => InvitacionResueltaModel.fromJson(e as Map<String, dynamic>))
+        .toList();
+  }
+
   Future<InvitacionResultadoModel> aprobar(int invitacionId) async {
     final data = await ApiClient.post(
       '/app/invitaciones/$invitacionId/aprobar',
