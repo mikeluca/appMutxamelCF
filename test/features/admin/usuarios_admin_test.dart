@@ -301,6 +301,16 @@ Future<void> _elegirEnDesplegable(
 
 void main() {
   group('la lista de usuarios', () {
+    testWidgets(
+      'el último uso se llama "Última vez en la app", no "Último acceso"',
+      (tester) async {
+        await _pintarLista(tester, _FakeUsuarios());
+
+        expect(find.textContaining('Última vez en la app: '), findsWidgets);
+        expect(find.textContaining('Último acceso'), findsNothing);
+      },
+    );
+
     testWidgets('trae todas las cuentas, el contador y los datos de cada una', (
       tester,
     ) async {
@@ -318,9 +328,12 @@ void main() {
       expect(find.byKey(const ValueKey('estado-DESACTIVADA')), findsOneWidget);
       expect(find.text('Pendiente de activar'), findsWidgets);
       expect(find.text('Invitación caducada'), findsWidgets);
-      // Último acceso, y "todavía no ha entrado" si no lo hay.
-      expect(find.text('Último acceso: 20/11/2026 09:15'), findsOneWidget);
-      expect(find.text('Todavía no ha entrado'), findsWidgets);
+      // Última vez en la app, y "Nunca" si no lo hay.
+      expect(
+        find.text('Última vez en la app: 20/11/2026 09:15'),
+        findsOneWidget,
+      );
+      expect(find.text('Nunca'), findsWidgets);
     });
 
     testWidgets(

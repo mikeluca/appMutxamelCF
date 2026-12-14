@@ -429,7 +429,8 @@ class AppLocalizationsEs extends AppLocalizations {
   String get clubPageCalendar => 'Calendario';
 
   @override
-  String get clubPageCalendarDesc => 'Entrenamientos y partidos de tus equipos';
+  String get clubPageCalendarDesc =>
+      'Tu agenda: entrenamientos y partidos de tus equipos';
 
   @override
   String get clubPageLiveMatch => 'Partido en directo';
@@ -1751,11 +1752,11 @@ class AppLocalizationsEs extends AppLocalizations {
       'Falta justificada correctamente.';
 
   @override
-  String get calendarManagementTitle => 'Calendario';
+  String get calendarManagementTitle => 'Gestión del calendario';
 
   @override
   String get calendarManagementDesc =>
-      'Horario semanal, sesiones y partidos del equipo';
+      'Sesiones, entrenamientos sueltos, cancelaciones y resultados del equipo';
 
   @override
   String get calendarManagementLoadError =>
@@ -2949,11 +2950,11 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String appStatusLastAccess(String date) {
-    return 'Último acceso: $date';
+    return 'Última vez en la app: $date';
   }
 
   @override
-  String get appStatusNeverAccessed => 'Sin accesos registrados';
+  String get appStatusNeverAccessed => 'Nunca';
 
   @override
   String get appStatusWriteTooltip => 'Escribirle por chat privado';
@@ -4366,11 +4367,11 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String usersLastAccess(String fecha) {
-    return 'Último acceso: $fecha';
+    return 'Última vez en la app: $fecha';
   }
 
   @override
-  String get usersNeverAccessed => 'Todavía no ha entrado';
+  String get usersNeverAccessed => 'Nunca';
 
   @override
   String get usersDetailTitle => 'Cuenta';

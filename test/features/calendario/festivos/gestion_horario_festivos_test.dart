@@ -113,6 +113,27 @@ void main() {
     await initializeDateFormatting('es');
   });
 
+  testWidgets(
+    'la barra de la pantalla dice "Gestión del calendario" y cabe en 360 px',
+    (tester) async {
+      await _pintar(tester, _ServicioFalso(puedeGestionarHorario: false));
+
+      expect(
+        find.descendant(
+          of: find.byType(AppBar),
+          matching: find.text('Gestión del calendario'),
+        ),
+        findsOneWidget,
+      );
+
+      // En una pantalla estrecha el título se recorta con puntos suspensivos, sin desbordar.
+      tester.view.physicalSize = const Size(360, 3200);
+      await tester.pumpAndSettle();
+
+      expect(tester.takeException(), isNull);
+    },
+  );
+
   group('el horario semanal', () {
     testWidgets(
       'un entrenador lo ve en solo lectura, con el texto de coordinación',

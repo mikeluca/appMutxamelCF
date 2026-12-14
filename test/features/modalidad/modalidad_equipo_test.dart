@@ -223,6 +223,32 @@ void main() {
       }
     });
 
+    testWidgets('la ficha ofrece "Gestión del calendario", no "Calendario"', (
+      tester,
+    ) async {
+      tester.view.physicalSize = const Size(800, 3200);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+
+      await tester.pumpWidget(
+        _app(
+          EquipoGestionPage(
+            equipo: PerfilEquipo(id: 5, nombre: 'Cadete A', modalidad: 'F11'),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      expect(find.text('Gestión del calendario'), findsOneWidget);
+      expect(
+        find.text(
+          'Sesiones, entrenamientos sueltos, cancelaciones y resultados del equipo',
+        ),
+        findsOneWidget,
+      );
+      expect(find.text('Calendario'), findsNothing);
+    });
+
     testWidgets('F11 muestra Tarjetas', (tester) async {
       await tester.pumpWidget(
         _app(

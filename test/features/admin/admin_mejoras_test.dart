@@ -666,8 +666,8 @@ void main() {
       expect(find.text('Marta Gil'), findsOneWidget);
       expect(find.text('marta@x.es'), findsOneWidget);
       expect(find.text('Familiar'), findsOneWidget);
-      expect(find.text('Último acceso: 01/09/2026'), findsOneWidget);
-      expect(find.text('Sin accesos registrados'), findsOneWidget);
+      expect(find.text('Última vez en la app: 01/09/2026'), findsOneWidget);
+      expect(find.text('Nunca'), findsOneWidget);
 
       await tester.tap(find.byKey(const ValueKey('escribir-7')));
       await tester.pumpAndSettle();

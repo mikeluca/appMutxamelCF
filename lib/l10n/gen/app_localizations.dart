@@ -883,7 +883,7 @@ abstract class AppLocalizations {
   /// No description provided for @clubPageCalendarDesc.
   ///
   /// In es, this message translates to:
-  /// **'Entrenamientos y partidos de tus equipos'**
+  /// **'Tu agenda: entrenamientos y partidos de tus equipos'**
   String get clubPageCalendarDesc;
 
   /// No description provided for @clubPageLiveMatch.
@@ -3211,13 +3211,13 @@ abstract class AppLocalizations {
   /// No description provided for @calendarManagementTitle.
   ///
   /// In es, this message translates to:
-  /// **'Calendario'**
+  /// **'Gestión del calendario'**
   String get calendarManagementTitle;
 
   /// No description provided for @calendarManagementDesc.
   ///
   /// In es, this message translates to:
-  /// **'Horario semanal, sesiones y partidos del equipo'**
+  /// **'Sesiones, entrenamientos sueltos, cancelaciones y resultados del equipo'**
   String get calendarManagementDesc;
 
   /// No description provided for @calendarManagementLoadError.
@@ -5179,13 +5179,13 @@ abstract class AppLocalizations {
   /// No description provided for @appStatusLastAccess.
   ///
   /// In es, this message translates to:
-  /// **'Último acceso: {date}'**
+  /// **'Última vez en la app: {date}'**
   String appStatusLastAccess(String date);
 
   /// No description provided for @appStatusNeverAccessed.
   ///
   /// In es, this message translates to:
-  /// **'Sin accesos registrados'**
+  /// **'Nunca'**
   String get appStatusNeverAccessed;
 
   /// No description provided for @appStatusWriteTooltip.
@@ -7554,13 +7554,13 @@ abstract class AppLocalizations {
   /// No description provided for @usersLastAccess.
   ///
   /// In es, this message translates to:
-  /// **'Último acceso: {fecha}'**
+  /// **'Última vez en la app: {fecha}'**
   String usersLastAccess(String fecha);
 
   /// No description provided for @usersNeverAccessed.
   ///
   /// In es, this message translates to:
-  /// **'Todavía no ha entrado'**
+  /// **'Nunca'**
   String get usersNeverAccessed;
 
   /// No description provided for @usersDetailTitle.

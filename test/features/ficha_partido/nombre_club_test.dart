@@ -110,7 +110,7 @@ void main() {
       expect(gradle.contains('Mutxamel C.F.'), isFalse);
       expect(
         File('pubspec.yaml').readAsStringSync(),
-        contains('version: 1.0.17+27'),
+        contains('version: 1.0.18+28'),
       );
     });
   });

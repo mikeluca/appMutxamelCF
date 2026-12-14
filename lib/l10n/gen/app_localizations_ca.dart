@@ -424,7 +424,8 @@ class AppLocalizationsCa extends AppLocalizations {
   String get clubPageCalendar => 'Calendari';
 
   @override
-  String get clubPageCalendarDesc => 'Entrenaments i partits dels teus equips';
+  String get clubPageCalendarDesc =>
+      'La teua agenda: entrenaments i partits dels teus equips';
 
   @override
   String get clubPageLiveMatch => 'Partit en directe';
@@ -1741,11 +1742,11 @@ class AppLocalizationsCa extends AppLocalizations {
   String get calendarJustifyAbsenceSuccess => 'Falta justificada correctament.';
 
   @override
-  String get calendarManagementTitle => 'Calendari';
+  String get calendarManagementTitle => 'Gestió del calendari';
 
   @override
   String get calendarManagementDesc =>
-      'Horari setmanal, sessions i partits de l\'equip';
+      'Sessions, entrenaments solts, cancel·lacions i resultats de l\'equip';
 
   @override
   String get calendarManagementLoadError =>
@@ -2940,11 +2941,11 @@ class AppLocalizationsCa extends AppLocalizations {
 
   @override
   String appStatusLastAccess(String date) {
-    return 'Últim accés: $date';
+    return 'Última vegada a l\'app: $date';
   }
 
   @override
-  String get appStatusNeverAccessed => 'Sense accessos registrats';
+  String get appStatusNeverAccessed => 'Mai';
 
   @override
   String get appStatusWriteTooltip => 'Escriu-li per xat privat';
@@ -4357,11 +4358,11 @@ class AppLocalizationsCa extends AppLocalizations {
 
   @override
   String usersLastAccess(String fecha) {
-    return 'Últim accés: $fecha';
+    return 'Última vegada a l\'app: $fecha';
   }
 
   @override
-  String get usersNeverAccessed => 'Encara no ha entrat';
+  String get usersNeverAccessed => 'Mai';
 
   @override
   String get usersDetailTitle => 'Compte';

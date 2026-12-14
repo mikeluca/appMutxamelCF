@@ -418,7 +418,8 @@ class AppLocalizationsEn extends AppLocalizations {
   String get clubPageCalendar => 'Calendar';
 
   @override
-  String get clubPageCalendarDesc => 'Trainings and matches for your teams';
+  String get clubPageCalendarDesc =>
+      'Your schedule: trainings and matches for your teams';
 
   @override
   String get clubPageLiveMatch => 'Live match';
@@ -1730,11 +1731,11 @@ class AppLocalizationsEn extends AppLocalizations {
   String get calendarJustifyAbsenceSuccess => 'Absence justified successfully.';
 
   @override
-  String get calendarManagementTitle => 'Calendar';
+  String get calendarManagementTitle => 'Calendar management';
 
   @override
   String get calendarManagementDesc =>
-      'Weekly schedule, sessions and matches for the team';
+      'Team sessions, one-off trainings, cancellations and results';
 
   @override
   String get calendarManagementLoadError =>
@@ -2915,11 +2916,11 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String appStatusLastAccess(String date) {
-    return 'Last access: $date';
+    return 'Last seen in the app: $date';
   }
 
   @override
-  String get appStatusNeverAccessed => 'No recorded access';
+  String get appStatusNeverAccessed => 'Never';
 
   @override
   String get appStatusWriteTooltip => 'Message them in a private chat';
@@ -4325,11 +4326,11 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String usersLastAccess(String fecha) {
-    return 'Last access: $fecha';
+    return 'Last seen in the app: $fecha';
   }
 
   @override
-  String get usersNeverAccessed => 'Has not signed in yet';
+  String get usersNeverAccessed => 'Never';
 
   @override
   String get usersDetailTitle => 'Account';
