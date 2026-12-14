@@ -328,12 +328,12 @@ void main() {
       expect(find.byKey(const ValueKey('estado-DESACTIVADA')), findsOneWidget);
       expect(find.text('Pendiente de activar'), findsWidgets);
       expect(find.text('Invitación caducada'), findsWidgets);
-      // Última vez en la app, y "Nunca" si no lo hay.
+      // Última vez en la app, y "Última vez en la app: nunca" si no lo hay.
       expect(
         find.text('Última vez en la app: 20/11/2026 09:15'),
         findsOneWidget,
       );
-      expect(find.text('Nunca'), findsWidgets);
+      expect(find.text('Última vez en la app: nunca'), findsWidgets);
     });
 
     testWidgets(

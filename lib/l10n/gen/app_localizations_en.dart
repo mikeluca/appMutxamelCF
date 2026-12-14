@@ -2920,7 +2920,7 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get appStatusNeverAccessed => 'Never';
+  String get appStatusNeverAccessed => 'Last seen in the app: never';
 
   @override
   String get appStatusWriteTooltip => 'Message them in a private chat';
@@ -4330,7 +4330,7 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get usersNeverAccessed => 'Never';
+  String get usersNeverAccessed => 'Last seen in the app: never';
 
   @override
   String get usersDetailTitle => 'Account';

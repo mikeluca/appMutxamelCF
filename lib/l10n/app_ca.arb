@@ -1095,7 +1095,7 @@
   "appStatusUsersMax": "Es mostren com a màxim 200 comptes.",
   "appStatusLastAccess": "Última vegada a l'app: {date}",
   "@appStatusLastAccess": { "placeholders": { "date": { "type": "String" } } },
-  "appStatusNeverAccessed": "Mai",
+  "appStatusNeverAccessed": "Última vegada a l'app: mai",
   "appStatusWriteTooltip": "Escriu-li per xat privat",
 
   "moderationReactivate": "Reactiva el compte",
@@ -1554,7 +1554,7 @@
   "usersClearFilters": "Netejar filtres",
   "usersLastAccess": "Última vegada a l'app: {fecha}",
   "@usersLastAccess": { "placeholders": { "fecha": { "type": "String" } } },
-  "usersNeverAccessed": "Mai",
+  "usersNeverAccessed": "Última vegada a l'app: mai",
   "usersDetailTitle": "Compte",
   "usersName": "Nom",
   "usersSurname": "Cognoms",

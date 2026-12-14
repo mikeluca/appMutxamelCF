@@ -2945,7 +2945,7 @@ class AppLocalizationsCa extends AppLocalizations {
   }
 
   @override
-  String get appStatusNeverAccessed => 'Mai';
+  String get appStatusNeverAccessed => 'Última vegada a l\'app: mai';
 
   @override
   String get appStatusWriteTooltip => 'Escriu-li per xat privat';
@@ -4362,7 +4362,7 @@ class AppLocalizationsCa extends AppLocalizations {
   }
 
   @override
-  String get usersNeverAccessed => 'Mai';
+  String get usersNeverAccessed => 'Última vegada a l\'app: mai';
 
   @override
   String get usersDetailTitle => 'Compte';

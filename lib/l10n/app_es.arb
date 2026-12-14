@@ -1095,7 +1095,7 @@
   "appStatusUsersMax": "Se muestran como máximo 200 cuentas.",
   "appStatusLastAccess": "Última vez en la app: {date}",
   "@appStatusLastAccess": { "placeholders": { "date": { "type": "String" } } },
-  "appStatusNeverAccessed": "Nunca",
+  "appStatusNeverAccessed": "Última vez en la app: nunca",
   "appStatusWriteTooltip": "Escribirle por chat privado",
 
   "moderationReactivate": "Reactivar cuenta",
@@ -1568,7 +1568,7 @@
   "usersClearFilters": "Limpiar filtros",
   "usersLastAccess": "Última vez en la app: {fecha}",
   "@usersLastAccess": { "placeholders": { "fecha": { "type": "String" } } },
-  "usersNeverAccessed": "Nunca",
+  "usersNeverAccessed": "Última vez en la app: nunca",
   "usersDetailTitle": "Cuenta",
   "usersName": "Nombre",
   "usersSurname": "Apellidos",

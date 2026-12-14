@@ -1095,7 +1095,7 @@
   "appStatusUsersMax": "At most 200 accounts are shown.",
   "appStatusLastAccess": "Last seen in the app: {date}",
   "@appStatusLastAccess": { "placeholders": { "date": { "type": "String" } } },
-  "appStatusNeverAccessed": "Never",
+  "appStatusNeverAccessed": "Last seen in the app: never",
   "appStatusWriteTooltip": "Message them in a private chat",
 
   "moderationReactivate": "Reactivate account",
@@ -1554,7 +1554,7 @@
   "usersClearFilters": "Clear filters",
   "usersLastAccess": "Last seen in the app: {fecha}",
   "@usersLastAccess": { "placeholders": { "fecha": { "type": "String" } } },
-  "usersNeverAccessed": "Never",
+  "usersNeverAccessed": "Last seen in the app: never",
   "usersDetailTitle": "Account",
   "usersName": "Name",
   "usersSurname": "Surname",

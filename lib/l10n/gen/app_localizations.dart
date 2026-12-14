@@ -5185,7 +5185,7 @@ abstract class AppLocalizations {
   /// No description provided for @appStatusNeverAccessed.
   ///
   /// In es, this message translates to:
-  /// **'Nunca'**
+  /// **'Última vez en la app: nunca'**
   String get appStatusNeverAccessed;
 
   /// No description provided for @appStatusWriteTooltip.
@@ -7560,7 +7560,7 @@ abstract class AppLocalizations {
   /// No description provided for @usersNeverAccessed.
   ///
   /// In es, this message translates to:
-  /// **'Nunca'**
+  /// **'Última vez en la app: nunca'**
   String get usersNeverAccessed;
 
   /// No description provided for @usersDetailTitle.

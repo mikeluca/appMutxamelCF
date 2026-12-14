@@ -2954,7 +2954,7 @@ class AppLocalizationsEs extends AppLocalizations {
   }
 
   @override
-  String get appStatusNeverAccessed => 'Nunca';
+  String get appStatusNeverAccessed => 'Última vez en la app: nunca';
 
   @override
   String get appStatusWriteTooltip => 'Escribirle por chat privado';
@@ -4371,7 +4371,7 @@ class AppLocalizationsEs extends AppLocalizations {
   }
 
   @override
-  String get usersNeverAccessed => 'Nunca';
+  String get usersNeverAccessed => 'Última vez en la app: nunca';
 
   @override
   String get usersDetailTitle => 'Cuenta';
