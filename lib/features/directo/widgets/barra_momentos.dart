@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:material_ui/material_ui.dart';
 
+import '../../../core/theme/app_colors.dart';
 import '../../../l10n/gen/app_localizations.dart';
 import '../../ficha_partido/models/ficha_partido_model.dart';
 import '../../ficha_partido/models/reloj_directo.dart';
@@ -13,11 +14,15 @@ typedef CrearTemporizadorMarca =
     Timer Function(Duration intervalo, void Function(Timer) alTic);
 
 /// La barra de momentos del partido: una línea de 0 a 2·minutosParte (marcas en 0, la mitad con "DESC." y el final)
-/// con un icono en el minuto de cada hecho: balón para los goles, rectángulo amarillo o rojo para las tarjetas y
-/// flechas para los cambios. Los del equipo local van arriba y los del visitante abajo. En directo lleva una marca
-/// del minuto actual con el reloj que avanza. Tocar un icono muestra un globo con el detalle.
+/// con un balón en el minuto de cada gol. Los del equipo local van arriba y los del visitante abajo; el color dice de
+/// quién es (azul del club para el Mutxamel, gris para el rival). Las tarjetas y los cambios no salen aquí (están en la
+/// lista de eventos). En directo lleva una marca del minuto actual con el reloj que avanza. Tocar un balón muestra un
+/// globo con el detalle.
 ///
-/// Sin hechos con minuto no se muestra. Dibujada solo con widgets, sin imágenes externas.
+/// Los goles cercanos del mismo equipo se ponen uno al lado del otro y, si no caben, en una segunda fila más alejada
+/// de la línea: nunca se montan entre sí ni tapan la línea o las etiquetas (que van debajo de todo).
+///
+/// Sin goles con minuto no se muestra. Dibujada solo con widgets, sin imágenes externas.
 class BarraMomentos extends StatelessWidget {
   final FichaPartido ficha;
 
@@ -32,8 +37,11 @@ class BarraMomentos extends StatelessWidget {
     this.crearTemporizador,
   });
 
-  static const double _alturaCarril = 54;
-  static const double _tamanoIcono = 30;
+  /// Diámetro del balón y separaciones (en píxeles lógicos).
+  static const double _tamanoIcono = 18;
+  static const double _hueco = 3;
+  static const double _pasoFila = _tamanoIcono + 2;
+  static const double _separacionLinea = 6;
 
   @override
   Widget build(BuildContext context) {
@@ -50,9 +58,17 @@ class BarraMomentos extends StatelessWidget {
     if (momentos.isEmpty) return const SizedBox.shrink();
 
     final t = AppLocalizations.of(context);
-    final colors = Theme.of(context).colorScheme;
+    final tema = Theme.of(context);
+    final colors = tema.colorScheme;
+    final oscuro = tema.brightness == Brightness.dark;
     final total = minutosParte * 2;
     final reloj = cabecera.reloj;
+
+    // Azul del club (más claro en oscuro para que se lea) y gris para el rival.
+    final colorNuestro = oscuro ? const Color(0xFF64B5F6) : AppColors.azul;
+    final colorRival = oscuro
+        ? const Color(0xFFB0B7BF)
+        : const Color(0xFF6B7178);
 
     // Con letra grande las etiquetas crecen: se deja sitio.
     final escala = MediaQuery.textScalerOf(context).scale(1.0).clamp(1.0, 2.0);
@@ -67,12 +83,54 @@ class BarraMomentos extends StatelessWidget {
         child: LayoutBuilder(
           builder: (context, restricciones) {
             final ancho = restricciones.maxWidth;
-            final alto = _alturaCarril * 2 + alturaEtiquetas;
 
-            double x(double fraccion) => (fraccion * ancho).clamp(
-              _tamanoIcono / 2,
-              ancho - _tamanoIcono / 2,
-            );
+            // Cada lado reparte sus goles con el ancho real.
+            final posiciones = <int, PosicionIcono>{};
+
+            for (final arriba in const [true, false]) {
+              final lado = momentos.where((m) => m.arriba == arriba).toList()
+                ..sort((a, b) => a.fraccion.compareTo(b.fraccion));
+
+              final reparto = repartirIconos(
+                [for (final m in lado) m.fraccion * ancho],
+                ancho: ancho,
+                diametro: _tamanoIcono,
+                hueco: _hueco,
+              );
+
+              for (var k = 0; k < lado.length; k++) {
+                posiciones[lado[k].indice] = reparto[k];
+              }
+            }
+
+            int filas(bool arriba) {
+              var mayor = -1;
+
+              for (final m in momentos.where((m) => m.arriba == arriba)) {
+                if (posiciones[m.indice]!.fila > mayor) {
+                  mayor = posiciones[m.indice]!.fila;
+                }
+              }
+
+              return mayor + 1;
+            }
+
+            final filasArriba = filas(true);
+            final filasAbajo = filas(false);
+
+            // Sin goles en un lado no se deja hueco de más (solo lo de las marcas de la línea).
+            final zonaArriba = filasArriba == 0
+                ? 10.0
+                : _separacionLinea + filasArriba * _pasoFila - 1;
+            final zonaAbajo = filasAbajo == 0
+                ? 10.0
+                : _separacionLinea + filasAbajo * _pasoFila - 1;
+
+            // El reloj de la marca del minuto actual ocupa la parte de arriba.
+            final extraReloj = reloj != null ? 18.0 : 0.0;
+            final yLinea = extraReloj + zonaArriba;
+            final yEtiquetas = yLinea + zonaAbajo + 2;
+            final alto = yEtiquetas + alturaEtiquetas;
 
             return SizedBox(
               height: alto,
@@ -84,23 +142,23 @@ class BarraMomentos extends StatelessWidget {
                   Positioned(
                     left: 0,
                     right: 0,
-                    top: _alturaCarril - 1,
+                    top: yLinea - 1,
                     child: Container(height: 3, color: colors.outlineVariant),
                   ),
                   for (final fraccion in const [0.0, 0.5, 1.0])
                     Positioned(
                       left: (fraccion * ancho - 1).clamp(0, ancho - 2),
-                      top: _alturaCarril - 8,
+                      top: yLinea - 8,
                       child: Container(
                         width: 2,
-                        height: 19,
+                        height: 17,
                         color: colors.outline,
                       ),
                     ),
                   Positioned(
                     left: 0,
                     right: 0,
-                    top: _alturaCarril * 2 - 4,
+                    top: yEtiquetas,
                     height: alturaEtiquetas,
                     child: Stack(
                       clipBehavior: Clip.none,
@@ -131,26 +189,27 @@ class BarraMomentos extends StatelessWidget {
                   for (final momento in momentos)
                     Positioned(
                       key: ValueKey('momento-${momento.indice}'),
-                      left: x(momento.fraccion) - _tamanoIcono / 2,
+                      left: posiciones[momento.indice]!.x - _tamanoIcono / 2,
                       top: momento.arriba
-                          ? _alturaCarril -
-                                12 -
+                          ? yLinea -
+                                _separacionLinea -
                                 _tamanoIcono -
-                                momento.fila * (_tamanoIcono - 4)
-                          : _alturaCarril +
-                                12 +
-                                momento.fila * (_tamanoIcono - 4),
+                                posiciones[momento.indice]!.fila * _pasoFila
+                          : yLinea +
+                                1 +
+                                _separacionLinea +
+                                posiciones[momento.indice]!.fila * _pasoFila,
                       width: _tamanoIcono,
                       height: _tamanoIcono,
                       child: Tooltip(
                         message: _detalle(t, momento.evento),
                         triggerMode: TooltipTriggerMode.tap,
                         showDuration: const Duration(seconds: 3),
-                        child: Center(
-                          child: FittedBox(
-                            fit: BoxFit.scaleDown,
-                            child: _icono(momento.evento),
-                          ),
+                        child: _Balon(
+                          color: momento.evento.esNuestro
+                              ? colorNuestro
+                              : colorRival,
+                          penalti: momento.evento.penalti,
                         ),
                       ),
                     ),
@@ -159,7 +218,7 @@ class BarraMomentos extends StatelessWidget {
                       reloj: reloj,
                       minutosParte: minutosParte,
                       ancho: ancho,
-                      alto: _alturaCarril * 2,
+                      alto: yLinea + zonaAbajo - 4,
                       ahora: ahora,
                       crearTemporizador: crearTemporizador,
                     ),
@@ -172,81 +231,56 @@ class BarraMomentos extends StatelessWidget {
     );
   }
 
-  static Widget _icono(EventoFicha evento) {
-    switch (evento.tipo) {
-      case EventoFicha.golFavor:
-      case EventoFicha.golContra:
-        return const Icon(Icons.sports_soccer, size: 22);
-      case EventoFicha.cambio:
-        return const Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Icon(Icons.arrow_upward, size: 12, color: Color(0xFF2E9E4F)),
-            Icon(Icons.arrow_downward, size: 12, color: Color(0xFFD62828)),
-          ],
-        );
-      case EventoFicha.tarjetaRoja:
-        return evento.dobleAmarilla
-            ? const Row(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  _RectanguloTarjeta(roja: false),
-                  SizedBox(width: 2),
-                  _RectanguloTarjeta(roja: false),
-                  SizedBox(width: 2),
-                  _RectanguloTarjeta(roja: true),
-                ],
-              )
-            : const _RectanguloTarjeta(roja: true);
-      default:
-        return const _RectanguloTarjeta(roja: false);
-    }
-  }
-
-  /// El globo: "23' Pepe", "67' Cambio: entra Juanma, sale Luis"...
+  /// El globo: "17' Jugador", "24' Jugador (p)", "60' Gol del rival · Dorsal 9".
   static String _detalle(AppLocalizations t, EventoFicha e) {
     final minuto = e.minuto == null ? '' : "${e.minuto}' ";
+    final penalti = e.penalti ? ' (p)' : '';
 
-    switch (e.tipo) {
-      case EventoFicha.golFavor:
-        return '$minuto${e.jugador ?? t.fichaGoal}';
-      case EventoFicha.golContra:
-        return '$minuto${t.fichaGoalAgainst}'
-            '${e.dorsalRival == null ? '' : ' · ${t.fichaDorsal(e.dorsalRival.toString())}'}';
-      case EventoFicha.cambio:
-        return '$minuto${t.momentSubstitution(e.jugadorEntra ?? '', e.jugador ?? '')}';
-      default:
-        final tarjeta = e.dobleAmarilla
-            ? t.fichaSecondYellow
-            : (e.tipo == EventoFicha.tarjetaRoja
-                  ? t.fichaRedCard
-                  : t.fichaYellowCard);
-        final quien = e.rival
-            ? (e.dorsalRival == null
-                  ? ''
-                  : ' · ${t.fichaDorsal(e.dorsalRival.toString())}')
-            : (e.jugador == null ? '' : ' · ${e.jugador}');
-
-        return '$minuto$tarjeta$quien';
+    if (e.tipo == EventoFicha.golFavor) {
+      return '$minuto${e.jugador ?? t.fichaGoal}$penalti';
     }
+
+    return '$minuto${t.fichaGoalAgainst}'
+        '${e.dorsalRival == null ? '' : ' · ${t.fichaDorsal(e.dorsalRival.toString())}'}'
+        '$penalti';
   }
 }
 
-/// El rectángulo de una tarjeta, sin las claves de la lista del Detalle (en la pantalla salen los dos a la vez).
-class _RectanguloTarjeta extends StatelessWidget {
-  final bool roja;
+/// El balón de un gol: del color de su equipo y, si fue de penalti, con una "P" pequeña en la esquina.
+class _Balon extends StatelessWidget {
+  final Color color;
+  final bool penalti;
 
-  const _RectanguloTarjeta({required this.roja});
+  const _Balon({required this.color, required this.penalti});
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      width: 11,
-      height: 16,
-      decoration: BoxDecoration(
-        color: roja ? const Color(0xFFD62828) : const Color(0xFFF2C500),
-        borderRadius: BorderRadius.circular(2),
-      ),
+    return Stack(
+      clipBehavior: Clip.none,
+      children: [
+        Positioned.fill(
+          child: Icon(
+            Icons.sports_soccer,
+            size: BarraMomentos._tamanoIcono,
+            color: color,
+          ),
+        ),
+        if (penalti)
+          Positioned(
+            right: -3,
+            bottom: -4,
+            child: Text(
+              'P',
+              key: const ValueKey('momento-penalti'),
+              style: TextStyle(
+                fontSize: 8,
+                height: 1,
+                fontWeight: FontWeight.w900,
+                color: Theme.of(context).colorScheme.onSurface,
+              ),
+            ),
+          ),
+      ],
     );
   }
 }

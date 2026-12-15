@@ -123,15 +123,9 @@ void main() {
     test(
       'arriba el equipo local y abajo el visitante: de local, lo nuestro arriba',
       () {
-        final m = colocar([
-          _gol(10),
-          _golRival(20),
-          _tarjeta(30),
-          _tarjeta(35, rival: true),
-          _cambio(40),
-        ]);
+        final m = colocar([_gol(10), _golRival(20), _gol(30)]);
 
-        expect(m.map((x) => x.arriba), [true, false, true, false, true]);
+        expect(m.map((x) => x.arriba), [true, false, true]);
       },
     );
 
@@ -153,10 +147,19 @@ void main() {
       expect(m.single.evento.tipo, EventoFicha.golFavor);
     });
 
-    test('los muy juntos del mismo lado se reparten en dos filas', () {
-      final m = colocar([_gol(10), _gol(11), _gol(12), _gol(60)]);
+    test('solo goles: tarjetas y cambios no se colocan', () {
+      final m = colocar([
+        _gol(10),
+        _tarjeta(20),
+        _tarjeta(25, roja: true, rival: true),
+        _cambio(30),
+        _golRival(40),
+      ]);
 
-      expect(m.map((x) => x.fila), [0, 1, 0, 0]);
+      expect(m.map((x) => x.evento.tipo), [
+        EventoFicha.golFavor,
+        EventoFicha.golContra,
+      ]);
     });
 
     test('guarda el índice del evento en la lista de la ficha', () {
@@ -305,20 +308,243 @@ void main() {
       expect(icono.right, lessThanOrEqualTo(barra.right));
     });
 
-    testWidgets(
-      'iconos: balón, tarjetas amarilla y roja y flechas del cambio',
-      (tester) async {
-        await pintar(
-          tester,
-          ficha([_gol(5), _tarjeta(20), _tarjeta(30, roja: true), _cambio(60)]),
-        );
+    testWidgets('solo goles: sin tarjetas ni flechas de cambio', (
+      tester,
+    ) async {
+      await pintar(
+        tester,
+        ficha([_gol(5), _tarjeta(20), _tarjeta(30, roja: true), _cambio(60)]),
+      );
 
-        expect(find.byIcon(Icons.sports_soccer), findsOneWidget);
-        expect(find.byIcon(Icons.arrow_upward), findsOneWidget);
-        expect(find.byIcon(Icons.arrow_downward), findsOneWidget);
-        expect(find.byType(Tooltip), findsNWidgets(4));
-      },
-    );
+      expect(find.byIcon(Icons.sports_soccer), findsOneWidget);
+      expect(find.byIcon(Icons.arrow_upward), findsNothing);
+      expect(find.byIcon(Icons.arrow_downward), findsNothing);
+      expect(find.byType(Tooltip), findsOneWidget);
+    });
+
+    testWidgets('solo con tarjetas y cambios no hay barra', (tester) async {
+      await pintar(tester, ficha([_tarjeta(20), _cambio(60)]));
+
+      expect(find.byKey(const ValueKey('barra-momentos')), findsNothing);
+    });
+
+    testWidgets('el balón mide unos 18 px y es del color de su equipo', (
+      tester,
+    ) async {
+      final f = ficha([_gol(10), _golRival(60)]);
+
+      await pintar(tester, f);
+
+      final i = f.eventos.indexWhere((e) => e.minuto == 10);
+      final j = f.eventos.indexWhere((e) => e.minuto == 60);
+
+      expect(tester.getSize(find.byKey(ValueKey('momento-$i'))).width, 18);
+
+      Color color(int indice) => tester
+          .widget<Icon>(
+            find.descendant(
+              of: find.byKey(ValueKey('momento-$indice')),
+              matching: find.byType(Icon),
+            ),
+          )
+          .color!;
+
+      expect(color(i), isNot(color(j)));
+    });
+
+    testWidgets('el gol de penalti lleva una P pequeña y "(p)" en el globo', (
+      tester,
+    ) async {
+      final f = ficha([
+        _gol(10),
+        const EventoFicha(
+          tipo: EventoFicha.golFavor,
+          minuto: 24,
+          jugador: 'J. Planelles',
+          penalti: true,
+        ),
+      ]);
+
+      await pintar(tester, f);
+
+      expect(find.byKey(const ValueKey('momento-penalti')), findsOneWidget);
+
+      final i = f.eventos.indexWhere((e) => e.minuto == 24);
+
+      await tester.tap(find.byKey(ValueKey('momento-$i')));
+      await tester.pump(const Duration(milliseconds: 100));
+
+      expect(find.text("24' J. Planelles (p)"), findsOneWidget);
+    });
+
+    group('sin solaparse', () {
+      // Teulada 1-6 Mutxamel: el Mutxamel es el visitante.
+      final teulada = [
+        _gol(17, jugador: 'J. Fernández'),
+        const EventoFicha(
+          tipo: EventoFicha.golFavor,
+          minuto: 24,
+          jugador: 'J. Planelles',
+          penalti: true,
+        ),
+        _descanso,
+        _gol(52),
+        const EventoFicha(
+          tipo: EventoFicha.golContra,
+          minuto: 60,
+          penalti: true,
+        ),
+        _gol(67),
+        _gol(85),
+        _gol(87),
+        _final,
+      ];
+
+      Future<void> pintarAncho(
+        WidgetTester tester,
+        FichaPartido f,
+        double ancho,
+      ) async {
+        tester.view.physicalSize = Size(ancho, 900);
+        tester.view.devicePixelRatio = 1;
+        addTearDown(tester.view.resetPhysicalSize);
+        addTearDown(tester.view.resetDevicePixelRatio);
+
+        await tester.pumpWidget(appCon(Center(child: BarraMomentos(ficha: f))));
+      }
+
+      List<Rect> balones(WidgetTester tester, FichaPartido f) => [
+        for (var i = 0; i < f.eventos.length; i++)
+          if (find.byKey(ValueKey('momento-$i')).evaluate().isNotEmpty)
+            tester.getRect(find.byKey(ValueKey('momento-$i'))),
+      ];
+
+      void sinSolapes(List<Rect> r) {
+        for (var a = 0; a < r.length; a++) {
+          for (var b = a + 1; b < r.length; b++) {
+            expect(
+              r[a].overlaps(r[b]),
+              isFalse,
+              reason: 'los balones $a y $b se montan: ${r[a]} ${r[b]}',
+            );
+          }
+        }
+      }
+
+      for (final ancho in [360.0, 800.0, 1024.0]) {
+        testWidgets('Teulada 1-6 Mutxamel con $ancho px', (tester) async {
+          final f = ficha(teulada, local: false);
+
+          await pintarAncho(tester, f, ancho);
+
+          final r = balones(tester, f);
+          final barra = tester.getRect(
+            find.byKey(const ValueKey('barra-momentos')),
+          );
+
+          // Solo los 7 balones.
+          expect(r, hasLength(7));
+          expect(find.byIcon(Icons.sports_soccer), findsNWidgets(7));
+          expect(find.byIcon(Icons.arrow_upward), findsNothing);
+          sinSolapes(r);
+
+          // El Mutxamel (visitante) debajo de la línea y el rival (local) encima.
+          final iRival = f.eventos.indexWhere((e) => e.minuto == 60);
+          final yRival = tester
+              .getCenter(find.byKey(ValueKey('momento-$iRival')))
+              .dy;
+
+          for (var i = 0; i < f.eventos.length; i++) {
+            if (i == iRival || f.eventos[i].minuto == null) continue;
+            if (find.byKey(ValueKey('momento-$i')).evaluate().isEmpty) continue;
+
+            expect(
+              tester.getCenter(find.byKey(ValueKey('momento-$i'))).dy,
+              greaterThan(yRival),
+            );
+          }
+
+          // Nada se sale de la barra ni tapa las etiquetas (debajo de todo).
+          final etiquetas = [
+            tester.getRect(find.text("0'")),
+            tester.getRect(find.text('DESC.')),
+            tester.getRect(find.text("90'")),
+          ];
+
+          for (final bola in r) {
+            expect(bola.left, greaterThanOrEqualTo(barra.left));
+            expect(bola.right, lessThanOrEqualTo(barra.right));
+
+            for (final e in etiquetas) {
+              expect(bola.overlaps(e), isFalse);
+              expect(bola.bottom, lessThanOrEqualTo(e.top));
+            }
+          }
+        });
+      }
+
+      testWidgets('tres goles seguidos (50, 51 y 52) van al lado sin montarse', (
+        tester,
+      ) async {
+        final f = ficha([_gol(10), _descanso, _gol(50), _gol(51), _gol(52)]);
+
+        await pintarAncho(tester, f, 360);
+
+        final r = balones(tester, f);
+
+        expect(r, hasLength(4));
+        sinSolapes(r);
+
+        // Los tres, en la misma fila (misma altura) y en orden.
+        final trio = [
+          for (final minuto in [50, 51, 52])
+            tester.getRect(
+              find.byKey(
+                ValueKey(
+                  'momento-${f.eventos.indexWhere((e) => e.minuto == minuto)}',
+                ),
+              ),
+            ),
+        ];
+
+        expect(trio[0].top, trio[1].top);
+        expect(trio[1].top, trio[2].top);
+        expect(trio[0].right, lessThan(trio[1].left));
+        expect(trio[1].right, lessThan(trio[2].left));
+      });
+
+      testWidgets(
+        'si no caben en una fila pasan a una segunda, lejos de la línea',
+        (tester) async {
+          final f = ficha([for (var m = 40; m < 50; m++) _gol(m)]);
+
+          await pintarAncho(tester, f, 360);
+
+          final r = balones(tester, f);
+
+          sinSolapes(r);
+          expect(r.map((x) => x.top).toSet().length, lessThanOrEqualTo(2));
+        },
+      );
+
+      testWidgets('sin goles en un lado no se deja hueco de más', (
+        tester,
+      ) async {
+        final solo = ficha([_gol(10)]);
+        await pintarAncho(tester, solo, 360);
+        final conUno = tester
+            .getSize(find.byKey(const ValueKey('barra-momentos')))
+            .height;
+
+        final dos = ficha([_gol(10), _golRival(20)]);
+        await pintarAncho(tester, dos, 360);
+        final conDos = tester
+            .getSize(find.byKey(const ValueKey('barra-momentos')))
+            .height;
+
+        expect(conUno, lessThan(conDos));
+      });
+    });
 
     testWidgets('tocar un icono muestra el globo con el detalle', (
       tester,
@@ -329,6 +555,8 @@ void main() {
         _tarjeta(40),
         _cambio(67),
       ]);
+
+      // Las tarjetas y los cambios no tienen balón.
 
       await pintar(tester, f);
 
@@ -347,8 +575,12 @@ void main() {
 
       await tocar(23, "23' Pepe");
       await tocar(31, "31' Gol del rival · Dorsal 9");
-      await tocar(40, "40' Tarjeta amarilla · Luis");
-      await tocar(67, "67' Cambio: entra Juanma, sale Luis");
+      expect(
+        find.byKey(
+          ValueKey('momento-${f.eventos.indexWhere((e) => e.minuto == 40)}'),
+        ),
+        findsNothing,
+      );
     });
 
     testWidgets('en directo, la marca del minuto actual avanza con el reloj', (

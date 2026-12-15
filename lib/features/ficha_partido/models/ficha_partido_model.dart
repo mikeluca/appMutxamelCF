@@ -256,6 +256,9 @@ class EventoFicha {
   /// Dorsal del rival en su tarjeta o en su gol, si se indicó.
   final int? dorsalRival;
 
+  /// true en un gol de penalti (si el servidor lo indica; si no, false).
+  final bool penalti;
+
   const EventoFicha({
     required this.tipo,
     this.minuto,
@@ -267,6 +270,7 @@ class EventoFicha {
     this.dobleAmarilla = false,
     this.rival = false,
     this.dorsalRival,
+    this.penalti = false,
   });
 
   factory EventoFicha.fromJson(Map<String, dynamic> json) {
@@ -281,6 +285,7 @@ class EventoFicha {
       dobleAmarilla: json['dobleAmarilla'] as bool? ?? false,
       rival: json['rival'] as bool? ?? false,
       dorsalRival: (json['dorsalRival'] as num?)?.toInt(),
+      penalti: json['penalti'] as bool? ?? false,
     );
   }
 
