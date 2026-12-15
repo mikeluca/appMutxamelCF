@@ -6385,6 +6385,24 @@ abstract class AppLocalizations {
   /// **'Dorsal {dorsal}'**
   String fichaDorsal(String dorsal);
 
+  /// No description provided for @fichaRivalNombre.
+  ///
+  /// In es, this message translates to:
+  /// **'Rival'**
+  String get fichaRivalNombre;
+
+  /// No description provided for @fichaRivalDorsal.
+  ///
+  /// In es, this message translates to:
+  /// **'Rival · {dorsal}'**
+  String fichaRivalDorsal(String dorsal);
+
+  /// No description provided for @fichaSemSubstitution.
+  ///
+  /// In es, this message translates to:
+  /// **'cambio: entra {entra}, sale {sale}'**
+  String fichaSemSubstitution(String entra, String sale);
+
   /// No description provided for @countdownAboutToStart.
   ///
   /// In es, this message translates to:

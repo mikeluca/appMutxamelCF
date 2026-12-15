@@ -3685,6 +3685,19 @@ class AppLocalizationsCa extends AppLocalizations {
   }
 
   @override
+  String get fichaRivalNombre => 'Rival';
+
+  @override
+  String fichaRivalDorsal(String dorsal) {
+    return 'Rival · $dorsal';
+  }
+
+  @override
+  String fichaSemSubstitution(String entra, String sale) {
+    return 'canvi: entra $entra, surt $sale';
+  }
+
+  @override
   String get countdownAboutToStart => 'A punt de començar';
 
   @override

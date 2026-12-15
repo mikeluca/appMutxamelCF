@@ -3657,6 +3657,19 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String get fichaRivalNombre => 'Rival';
+
+  @override
+  String fichaRivalDorsal(String dorsal) {
+    return 'Rival · $dorsal';
+  }
+
+  @override
+  String fichaSemSubstitution(String entra, String sale) {
+    return 'substitution: $entra on, $sale off';
+  }
+
+  @override
   String get countdownAboutToStart => 'About to start';
 
   @override

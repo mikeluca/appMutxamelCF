@@ -5,9 +5,10 @@ import '../models/ficha_partido_model.dart';
 import 'ficha_comunes.dart';
 import '../../directo/widgets/barra_momentos.dart';
 
-/// Pestaña Detalle: los eventos con lo último arriba. Minuto e icono en el centro; los hechos del Mutxamel a su lado
-/// (izquierda si juega de local, derecha si es visitante) y el gol del rival al otro; el descanso y el final, como
-/// separadores a lo ancho con su marcador.
+/// Pestaña Detalle: los eventos con lo último arriba. Cada uno va pegado al lateral de su equipo (local a la izquierda,
+/// visitante a la derecha, como en la cabecera): `minuto · icono · texto` en el local y su espejo en el visitante. Los
+/// del Mutxamel van a su lado y los del rival (su gol, tarjetas...) al otro. El descanso y el final son separadores a
+/// lo ancho con su marcador.
 class FichaDetalle extends StatelessWidget {
   final FichaPartido ficha;
 
@@ -134,6 +135,8 @@ class _FilaEvento extends StatelessWidget {
     this.alTocarJugador,
   });
 
+  static const double _iconoTam = 16;
+
   /// El nombre de un jugador nuestro, pulsable si hay estadísticas públicas (nunca el rival).
   Widget _tocable(String? nombre, Widget hijo) {
     final alTocar = alTocarJugador;
@@ -145,211 +148,306 @@ class _FilaEvento extends StatelessWidget {
     return InkWell(onTap: () => alTocar(nombre, null), child: hijo);
   }
 
+  /// "Rival · 7" o, sin dorsal, "Rival".
+  String _textoRival(AppLocalizations t) => evento.dorsalRival == null
+      ? t.fichaRivalNombre
+      : t.fichaRivalDorsal(evento.dorsalRival.toString());
+
+  /// Los hechos del rival (su gol y sus tarjetas, cambios...) van al lado del rival; los nuestros, al del Mutxamel.
+  bool get _delRival => !evento.esNuestro;
+
   @override
   Widget build(BuildContext context) {
-    // Los nuestros del lado del Mutxamel; el gol del rival, en el otro.
-    final enIzquierda = evento.esNuestro == mutxamelEsLocal;
-    final contenido = _contenido(context);
+    final t = AppLocalizations.of(context);
+    final colors = Theme.of(context).colorScheme;
 
-    return Padding(
-      key: ValueKey(clave),
-      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 7),
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.center,
-        children: [
-          Expanded(
-            child: enIzquierda
-                ? Align(alignment: Alignment.centerRight, child: contenido)
-                : const SizedBox.shrink(),
+    // Local a la izquierda y visitante a la derecha, como en la cabecera.
+    final enIzquierda = evento.esNuestro == mutxamelEsLocal;
+
+    final minuto = SizedBox(
+      width: 34,
+      child: FittedBox(
+        fit: BoxFit.scaleDown,
+        alignment: enIzquierda ? Alignment.centerLeft : Alignment.centerRight,
+        child: Text(
+          evento.minuto == null ? '' : "${evento.minuto}'",
+          key: const ValueKey('minuto-evento'),
+          style: TextStyle(
+            color: colors.onSurfaceVariant,
+            fontSize: 13,
+            fontWeight: FontWeight.w600,
           ),
-          _Centro(evento: evento),
-          Expanded(
-            child: enIzquierda
-                ? const SizedBox.shrink()
-                : Align(alignment: Alignment.centerLeft, child: contenido),
-          ),
-        ],
+        ),
       ),
+    );
+
+    return LayoutBuilder(
+      builder: (context, restricciones) {
+        // Sin columna central: el texto puede ocupar algo más de la mitad.
+        final maximo = restricciones.maxWidth * 0.62;
+
+        // Se arma en el orden del lado izquierdo (minuto · icono · texto) y el derecho es su espejo.
+        final piezas = <Widget>[
+          minuto,
+          const SizedBox(width: 8),
+          _icono(context),
+          const SizedBox(width: 8),
+          Flexible(child: _contenido(context, enIzquierda)),
+        ];
+
+        return Semantics(
+          container: true,
+          label: _lectura(t),
+          excludeSemantics: alTocarJugador == null,
+          child: Padding(
+            key: ValueKey(clave),
+            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 7),
+            child: Align(
+              alignment: enIzquierda
+                  ? Alignment.centerLeft
+                  : Alignment.centerRight,
+              child: ConstrainedBox(
+                constraints: BoxConstraints(maxWidth: maximo),
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: enIzquierda ? piezas : piezas.reversed.toList(),
+                ),
+              ),
+            ),
+          ),
+        );
+      },
     );
   }
 
-  Widget _contenido(BuildContext context) {
-    final t = AppLocalizations.of(context);
-    final colors = Theme.of(context).colorScheme;
-    final texto = TextStyle(color: colors.onSurface, fontSize: 14);
+  /// La lectura de accesibilidad empieza por el equipo: "Mutxamel, 73', cambio: entra Raúl, sale Ángel".
+  String _lectura(AppLocalizations t) {
+    final equipo = _delRival ? t.fichaRivalNombre : 'Mutxamel';
+    final minuto = evento.minuto == null ? '' : "${evento.minuto}', ";
+
+    final String que;
 
     switch (evento.tipo) {
       case EventoFicha.golFavor:
       case EventoFicha.golContra:
-        final nombre = evento.tipo == EventoFicha.golContra
-            ? (evento.dorsalRival == null
-                  ? t.fichaGoalAgainst
-                  : t.fichaDorsal(evento.dorsalRival.toString()))
+        final quien = evento.tipo == EventoFicha.golContra
+            ? _textoRival(t)
+            : (evento.jugador ?? '');
+
+        que = [
+          t.fichaGoal.toLowerCase(),
+          if (quien.isNotEmpty) quien,
+        ].join(': ');
+      case EventoFicha.cambio:
+        que = t.fichaSemSubstitution(
+          evento.jugadorEntra ?? '',
+          evento.jugador ?? '',
+        );
+      default:
+        final tarjeta = evento.dobleAmarilla
+            ? t.fichaSecondYellow
+            : (evento.tipo == EventoFicha.tarjetaRoja
+                  ? t.fichaRedCard
+                  : t.fichaYellowCard);
+        final quien = evento.rival
+            ? (evento.dorsalRival == null ? '' : _textoRival(t))
+            : (evento.jugador ?? '');
+
+        que = [tarjeta.toLowerCase(), if (quien.isNotEmpty) quien].join(': ');
+    }
+
+    return '$equipo, $minuto$que';
+  }
+
+  Widget _icono(BuildContext context) {
+    switch (evento.tipo) {
+      case EventoFicha.golFavor:
+      case EventoFicha.golContra:
+        return const Icon(
+          Icons.sports_soccer,
+          key: ValueKey('icono-gol'),
+          size: _iconoTam,
+        );
+      case EventoFicha.cambio:
+        return const SizedBox(
+          key: ValueKey('icono-cambio'),
+          width: _iconoTam,
+          height: _iconoTam,
+          child: Stack(
+            children: [
+              Positioned(
+                left: 0,
+                top: 0,
+                child: Icon(
+                  Icons.arrow_upward,
+                  size: 12,
+                  color: Color(0xFF2E9E4F),
+                ),
+              ),
+              Positioned(
+                right: 0,
+                bottom: 0,
+                child: Icon(
+                  Icons.arrow_downward,
+                  size: 12,
+                  color: Color(0xFFD62828),
+                ),
+              ),
+            ],
+          ),
+        );
+      case EventoFicha.tarjetaRoja:
+        return evento.dobleAmarilla
+            ? const TarjetasDobleAmarilla(alto: _iconoTam)
+            : const TarjetaIcono(roja: true, alto: _iconoTam);
+      default:
+        return const TarjetaIcono(roja: false, alto: _iconoTam);
+    }
+  }
+
+  Widget _contenido(BuildContext context, bool enIzquierda) {
+    final t = AppLocalizations.of(context);
+    final colors = Theme.of(context).colorScheme;
+    final texto = TextStyle(color: colors.onSurface, fontSize: 14);
+    final alineado = enIzquierda ? TextAlign.left : TextAlign.right;
+    final cruce = enIzquierda
+        ? CrossAxisAlignment.start
+        : CrossAxisAlignment.end;
+
+    switch (evento.tipo) {
+      case EventoFicha.golFavor:
+      case EventoFicha.golContra:
+        final marcador = Container(
+          key: const ValueKey('marcador-gol'),
+          padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+          decoration: BoxDecoration(
+            color: colors.primaryContainer,
+            borderRadius: BorderRadius.circular(10),
+          ),
+          child: Text(
+            _marcadorDe(evento, mutxamelEsLocal),
+            style: TextStyle(
+              color: colors.onPrimaryContainer,
+              fontWeight: FontWeight.bold,
+              fontSize: 12,
+            ),
+          ),
+        );
+
+        final esContra = evento.tipo == EventoFicha.golContra;
+        final nombre = esContra
+            ? _textoRival(t)
             : (evento.jugador ?? t.fichaGoal);
+
+        final textoNombre = Text.rich(
+          TextSpan(
+            children: [
+              TextSpan(
+                text: nombre,
+                style: const TextStyle(fontWeight: FontWeight.bold),
+              ),
+              if (evento.penalti) const TextSpan(text: ' (p)'),
+            ],
+          ),
+          maxLines: 1,
+          overflow: TextOverflow.ellipsis,
+          textAlign: alineado,
+          style: texto,
+        );
+
+        // Del lado izquierdo: pastilla y nombre; del derecho, al revés (el icono queda al lado de la pastilla).
+        final piezas = <Widget>[
+          marcador,
+          const SizedBox(width: 8),
+          Flexible(
+            child: _tocable(esContra ? null : evento.jugador, textoNombre),
+          ),
+        ];
 
         return Row(
           mainAxisSize: MainAxisSize.min,
-          children: [
-            Flexible(
-              child: _tocable(
-                evento.tipo == EventoFicha.golFavor ? evento.jugador : null,
-                Text(
-                  nombre,
-                  overflow: TextOverflow.ellipsis,
-                  style: texto.copyWith(fontWeight: FontWeight.bold),
-                ),
-              ),
-            ),
-            const SizedBox(width: 8),
-            Container(
-              key: const ValueKey('marcador-gol'),
-              padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
-              decoration: BoxDecoration(
-                color: colors.primaryContainer,
-                borderRadius: BorderRadius.circular(10),
-              ),
-              child: Text(
-                _marcadorDe(evento, mutxamelEsLocal),
-                style: TextStyle(
-                  color: colors.onPrimaryContainer,
-                  fontWeight: FontWeight.bold,
-                  fontSize: 12,
-                ),
-              ),
-            ),
-          ],
+          children: enIzquierda ? piezas : piezas.reversed.toList(),
         );
 
       case EventoFicha.cambio:
-        return Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Semantics(
+        return LayoutBuilder(
+          builder: (context, restricciones) {
+            final entra = Semantics(
               label: t.fichaSubIn,
               child: _tocable(
                 evento.jugadorEntra,
                 Text(
                   evento.jugadorEntra ?? '',
                   key: const ValueKey('cambio-entra'),
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
                   style: texto.copyWith(fontWeight: FontWeight.bold),
                 ),
               ),
-            ),
-            Semantics(
+            );
+
+            final sale = Semantics(
               label: t.fichaSubOut,
               child: _tocable(
                 evento.jugador,
                 Text(
                   evento.jugador ?? '',
                   key: const ValueKey('cambio-sale'),
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
                   style: texto.copyWith(color: colors.outline),
                 ),
               ),
-            ),
-          ],
+            );
+
+            // El que entra se ve entero (hasta el 70 %) y los puntos suspensivos son del que sale.
+            final piezas = <Widget>[
+              ConstrainedBox(
+                constraints: BoxConstraints(
+                  maxWidth: restricciones.maxWidth * 0.7,
+                ),
+                child: entra,
+              ),
+              const SizedBox(width: 8),
+              Flexible(child: sale),
+            ];
+
+            return Row(
+              mainAxisSize: MainAxisSize.min,
+              children: enIzquierda ? piezas : piezas.reversed.toList(),
+            );
+          },
         );
 
       default:
-        // Tarjetas.
+        // Tarjetas: del rival "Rival · 7" o "Rival"; las nuestras, el jugador.
+        final nombre = evento.rival ? _textoRival(t) : (evento.jugador ?? '');
+
         return Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
+          crossAxisAlignment: cruce,
           mainAxisSize: MainAxisSize.min,
           children: [
-            // La tarjeta del rival lleva su dorsal ("Dorsal 9") o nada; el campo `jugador` que el backend rellena
-            // para las versiones antiguas no se usa.
-            _tocable(
-              evento.jugador,
-              Text(
-                evento.rival
-                    ? (evento.dorsalRival == null
-                          ? ''
-                          : t.fichaDorsal(evento.dorsalRival.toString()))
-                    : evento.jugador ?? '',
-                key: evento.rival ? const ValueKey('tarjeta-rival') : null,
-                style: texto,
+            if (nombre.isNotEmpty)
+              _tocable(
+                evento.jugador,
+                Text(
+                  nombre,
+                  key: evento.rival ? const ValueKey('tarjeta-rival') : null,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  textAlign: alineado,
+                  style: texto,
+                ),
               ),
-            ),
             if (evento.dobleAmarilla)
               Text(
                 t.fichaSecondYellow,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
                 style: TextStyle(color: colors.outline, fontSize: 12),
               ),
           ],
         );
     }
-  }
-}
-
-class _Centro extends StatelessWidget {
-  final EventoFicha evento;
-
-  const _Centro({required this.evento});
-
-  Widget _icono(BuildContext context) {
-    final t = AppLocalizations.of(context);
-
-    switch (evento.tipo) {
-      case EventoFicha.golFavor:
-      case EventoFicha.golContra:
-        return Semantics(
-          label: t.fichaGoal,
-          child: const Icon(
-            Icons.sports_soccer,
-            key: ValueKey('icono-gol'),
-            size: 22,
-          ),
-        );
-      case EventoFicha.cambio:
-        return const Column(
-          key: ValueKey('icono-cambio'),
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Icon(Icons.arrow_upward, size: 15, color: Color(0xFF2E9E4F)),
-            Icon(Icons.arrow_downward, size: 15, color: Color(0xFFD62828)),
-          ],
-        );
-      case EventoFicha.tarjetaRoja:
-        return Semantics(
-          label: evento.dobleAmarilla ? t.fichaSecondYellow : t.fichaRedCard,
-          child: evento.dobleAmarilla
-              ? const TarjetasDobleAmarilla()
-              : const TarjetaIcono(roja: true),
-        );
-      default:
-        return Semantics(
-          label: t.fichaYellowCard,
-          child: const TarjetaIcono(roja: false),
-        );
-    }
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final colors = Theme.of(context).colorScheme;
-
-    return SizedBox(
-      width: 98,
-      child: Row(
-        mainAxisAlignment: MainAxisAlignment.center,
-        children: [
-          SizedBox(
-            width: 34,
-            child: Text(
-              evento.minuto == null ? '' : "${evento.minuto}'",
-              key: const ValueKey('minuto-evento'),
-              textAlign: TextAlign.right,
-              style: TextStyle(
-                color: colors.onSurfaceVariant,
-                fontSize: 13,
-                fontWeight: FontWeight.w600,
-              ),
-            ),
-          ),
-          const SizedBox(width: 8),
-          SizedBox(width: 44, child: Center(child: _icono(context))),
-        ],
-      ),
-    );
   }
 }

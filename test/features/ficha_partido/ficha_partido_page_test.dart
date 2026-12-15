@@ -436,7 +436,7 @@ void main() {
 
         expect(tester.getCenter(find.text('Pepe')).dx, lessThan(centro));
         expect(
-          tester.getCenter(find.text('Gol del rival')).dx,
+          tester.getCenter(find.text('Rival')).dx,
           greaterThan(centro),
         );
       },
@@ -454,7 +454,7 @@ void main() {
         await _pintar(tester, servicio);
 
         expect(tester.getCenter(find.text('Pepe')).dx, greaterThan(200));
-        expect(tester.getCenter(find.text('Gol del rival')).dx, lessThan(200));
+        expect(tester.getCenter(find.text('Rival')).dx, lessThan(200));
         // 3-0 a favor del Mutxamel, que es visitante: 0-3.
         expect(find.text('0-3'), findsOneWidget);
         expect(find.text('Final 0-6'), findsOneWidget);

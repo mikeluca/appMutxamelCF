@@ -646,7 +646,7 @@ void main() {
     }
 
     testWidgets(
-      'la tarjeta del rival y su gol van en el lado del rival, con "Dorsal 9"',
+      'la tarjeta del rival y su gol van en el lado del rival, con "Rival · 9"',
       (tester) async {
         tester.view.physicalSize = const Size(400, 900);
         tester.view.devicePixelRatio = 1;
@@ -691,17 +691,17 @@ void main() {
 
         // Mutxamel local: lo nuestro a la izquierda, lo del rival a la derecha.
         expect(aLaIzquierda(tester, find.text('Pablo')), isTrue);
-        expect(find.text('Dorsal 9'), findsOneWidget);
-        expect(aLaIzquierda(tester, find.text('Dorsal 9')), isFalse);
-        // El gol del rival con dorsal dice "Dorsal 7"; sin dorsal, como siempre.
-        expect(find.text('Dorsal 7'), findsOneWidget);
-        expect(aLaIzquierda(tester, find.text('Dorsal 7')), isFalse);
-        expect(find.text('Gol del rival'), findsOneWidget);
+        expect(find.text('Rival · 9'), findsOneWidget);
+        expect(aLaIzquierda(tester, find.text('Rival · 9')), isFalse);
+        // El gol del rival con dorsal dice "Rival · 7"; sin dorsal, "Rival".
+        expect(find.text('Rival · 7'), findsOneWidget);
+        expect(aLaIzquierda(tester, find.text('Rival · 7')), isFalse);
+        expect(find.text('Rival'), findsOneWidget);
       },
     );
 
     testWidgets(
-      'sin dorsal la tarjeta del rival no lleva texto (ni el "Rival" que el backend manda a la app antigua)',
+      'sin dorsal la tarjeta del rival dice "Rival" (no queda sin texto)',
       (tester) async {
         tester.view.physicalSize = const Size(400, 900);
         tester.view.devicePixelRatio = 1;
@@ -725,7 +725,7 @@ void main() {
           ),
         );
 
-        expect(find.text('Rival'), findsNothing);
+        expect(find.text('Rival'), findsOneWidget);
         expect(find.byKey(const ValueKey('tarjeta-rival')), findsOneWidget);
         expect(
           aLaIzquierda(tester, find.byKey(const ValueKey('tarjeta-rival'))),
@@ -759,7 +759,7 @@ void main() {
         ),
       );
 
-      expect(aLaIzquierda(tester, find.text('Dorsal 4')), isTrue);
+      expect(aLaIzquierda(tester, find.text('Rival · 4')), isTrue);
     });
 
     testWidgets(
@@ -794,7 +794,7 @@ void main() {
           ),
         );
 
-        expect(find.text('Dorsal 9'), findsOneWidget);
+        expect(find.text('Rival · 9'), findsOneWidget);
         // La nota de la segunda amarilla sale en la del rival y en la nuestra.
         expect(find.text('Doble amarilla'), findsNWidgets(2));
       },
