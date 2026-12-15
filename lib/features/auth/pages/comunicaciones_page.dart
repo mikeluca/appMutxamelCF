@@ -543,7 +543,8 @@ class _ComunicacionesPageState extends State<ComunicacionesPage>
                           ),
                         ),
                         // Sin rol de persona debajo del nombre en un aviso del club
-                        if (!conversacion.delClub && conversacion.contraparteRol != null)
+                        if (!conversacion.delClub &&
+                            conversacion.contraparteRol != null)
                           Padding(
                             padding: const EdgeInsets.only(left: 8),
                             child: Container(
@@ -691,33 +692,63 @@ class _ComunicacionesPageState extends State<ComunicacionesPage>
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text(
-                      comunicacion.titulo ?? '',
-                      maxLines: 2,
-                      overflow: TextOverflow.ellipsis,
-                      style: TextStyle(
-                        color: _colors.onSurface,
-                        fontSize: 16,
-                        fontWeight: leida || enviada
-                            ? FontWeight.w600
-                            : FontWeight.bold,
-                      ),
+                    Row(
+                      children: [
+                        Expanded(
+                          child: Text(
+                            comunicacion.titulo ?? '',
+                            maxLines: 2,
+                            overflow: TextOverflow.ellipsis,
+                            style: TextStyle(
+                              color: _colors.onSurface,
+                              fontSize: 16,
+                              fontWeight: leida || enviada
+                                  ? FontWeight.w600
+                                  : FontWeight.bold,
+                            ),
+                          ),
+                        ),
+
+                        // Con imágenes: un icono pequeño (y cuántas, si son varias); sin miniaturas en la lista
+                        if (comunicacion.imagenes.isNotEmpty) ...[
+                          const SizedBox(width: 6),
+                          Icon(
+                            Icons.photo_outlined,
+                            key: const ValueKey('icono-imagenes'),
+                            size: 16,
+                            color: _colors.onSurfaceVariant,
+                          ),
+                          if (comunicacion.imagenes.length > 1)
+                            Padding(
+                              padding: const EdgeInsets.only(left: 2),
+                              child: Text(
+                                '${comunicacion.imagenes.length}',
+                                style: TextStyle(
+                                  color: _colors.onSurfaceVariant,
+                                  fontSize: 12,
+                                ),
+                              ),
+                            ),
+                        ],
+                      ],
                     ),
 
-                    const SizedBox(height: 6),
+                    if (comunicacion.contenido.trim().isNotEmpty) ...[
+                      const SizedBox(height: 6),
 
-                    Text(
-                      _normalizarContenido(comunicacion.contenido),
-                      maxLines: 2,
-                      overflow: TextOverflow.ellipsis,
-                      style: TextStyle(
-                        color: _colors.onSurfaceVariant,
-                        fontSize: 13,
-                        fontWeight: leida || enviada
-                            ? FontWeight.normal
-                            : FontWeight.w500,
+                      Text(
+                        _normalizarContenido(comunicacion.contenido),
+                        maxLines: 2,
+                        overflow: TextOverflow.ellipsis,
+                        style: TextStyle(
+                          color: _colors.onSurfaceVariant,
+                          fontSize: 13,
+                          fontWeight: leida || enviada
+                              ? FontWeight.normal
+                              : FontWeight.w500,
+                        ),
                       ),
-                    ),
+                    ],
 
                     const SizedBox(height: 8),
 

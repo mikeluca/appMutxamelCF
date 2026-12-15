@@ -981,6 +981,44 @@ class AppLocalizationsCa extends AppLocalizations {
   String get commSelectRecipientPersonError => 'Selecciona un destinatari.';
 
   @override
+  String get commSelectAll => 'Marcar totes';
+
+  @override
+  String get commDeselectAll => 'Desmarcar totes';
+
+  @override
+  String get commImagesTitle => 'Imatges';
+
+  @override
+  String get commAddImage => 'Afegir imatge';
+
+  @override
+  String get commMaxImages => 'Màxim 3 imatges';
+
+  @override
+  String get commImagesHint =>
+      'Fins a 3 imatges. Mantén premuda una i arrossega-la per canviar l\'ordre.';
+
+  @override
+  String get commRemoveImage => 'Llevar la imatge';
+
+  @override
+  String commImageUnreadable(String nombre) {
+    return 'No s\'ha pogut llegir $nombre: s\'ha llevat.';
+  }
+
+  @override
+  String commImageTooLarge(String nombre) {
+    return '$nombre pesa més de 8 MB fins i tot reduïda: no s\'afig.';
+  }
+
+  @override
+  String get commImageClose => 'Tancar';
+
+  @override
+  String get commPreparingImages => 'Preparant imatges…';
+
+  @override
   String get commCreatedSuccess => 'Comunicació creada correctament.';
 
   @override

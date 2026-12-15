@@ -7,6 +7,7 @@ import '../models/comunicacion_model.dart';
 import '../services/auth_manager.dart';
 import '../services/comunicacion_service.dart';
 import '../../../core/widget/avatar_club.dart';
+import '../widgets/imagenes_comunicacion.dart';
 import '../widgets/reportar_mensaje_dialog.dart';
 
 class ComunicacionDetallePage extends StatefulWidget {
@@ -106,11 +107,25 @@ class _ComunicacionDetallePageState extends State<ComunicacionDetallePage> {
         physics: const AlwaysScrollableScrollPhysics(),
         padding: const EdgeInsets.all(20),
         children: [
+          // Las imágenes, arriba del todo y centradas; debajo, el título y el texto
+          if (comunicacion.imagenes.isNotEmpty) ...[
+            ImagenesComunicacionCabecera(
+              comunicacionId: comunicacion.id,
+              imagenes: comunicacion.imagenes,
+            ),
+
+            const SizedBox(height: 20),
+          ],
+
           _construirCabecera(comunicacion),
 
-          const SizedBox(height: 20),
+          // Solo con imágenes puede no haber texto
+          if (comunicacion.contenido.trim().isNotEmpty ||
+              comunicacion.imagenes.isEmpty) ...[
+            const SizedBox(height: 20),
 
-          _construirContenidoPrincipal(comunicacion),
+            _construirContenidoPrincipal(comunicacion),
+          ],
         ],
       ),
     );

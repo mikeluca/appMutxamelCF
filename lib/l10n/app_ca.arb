@@ -360,6 +360,23 @@
   "commSelectTeamError": "Selecciona almenys un equip.",
   "commSelectCategoryError": "Selecciona almenys una categoria.",
   "commSelectRecipientPersonError": "Selecciona un destinatari.",
+  "commSelectAll": "Marcar totes",
+  "commDeselectAll": "Desmarcar totes",
+  "commImagesTitle": "Imatges",
+  "commAddImage": "Afegir imatge",
+  "commMaxImages": "Màxim 3 imatges",
+  "commImagesHint": "Fins a 3 imatges. Mantén premuda una i arrossega-la per canviar l'ordre.",
+  "commRemoveImage": "Llevar la imatge",
+  "commImageUnreadable": "No s'ha pogut llegir {nombre}: s'ha llevat.",
+  "@commImageUnreadable": {
+    "placeholders": { "nombre": { "type": "String" } }
+  },
+  "commImageTooLarge": "{nombre} pesa més de 8 MB fins i tot reduïda: no s'afig.",
+  "@commImageTooLarge": {
+    "placeholders": { "nombre": { "type": "String" } }
+  },
+  "commImageClose": "Tancar",
+  "commPreparingImages": "Preparant imatges…",
   "commCreatedSuccess": "Comunicació creada correctament.",
   "commCreateError": "No s'ha pogut crear la comunicació: {error}",
   "@commCreateError": {

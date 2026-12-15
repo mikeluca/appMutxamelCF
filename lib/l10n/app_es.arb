@@ -360,6 +360,23 @@
   "commSelectTeamError": "Selecciona al menos un equipo.",
   "commSelectCategoryError": "Selecciona al menos una categoría.",
   "commSelectRecipientPersonError": "Selecciona un destinatario.",
+  "commSelectAll": "Marcar todas",
+  "commDeselectAll": "Desmarcar todas",
+  "commImagesTitle": "Imágenes",
+  "commAddImage": "Añadir imagen",
+  "commMaxImages": "Máximo 3 imágenes",
+  "commImagesHint": "Hasta 3 imágenes. Mantén pulsada una y arrástrala para cambiar el orden.",
+  "commRemoveImage": "Quitar imagen",
+  "commImageUnreadable": "No se ha podido leer {nombre}: se ha quitado.",
+  "@commImageUnreadable": {
+    "placeholders": { "nombre": { "type": "String" } }
+  },
+  "commImageTooLarge": "{nombre} pesa más de 8 MB incluso reducida: no se añade.",
+  "@commImageTooLarge": {
+    "placeholders": { "nombre": { "type": "String" } }
+  },
+  "commImageClose": "Cerrar",
+  "commPreparingImages": "Preparando imágenes…",
   "commCreatedSuccess": "Comunicación creada correctamente.",
   "commCreateError": "No se ha podido crear la comunicación: {error}",
   "@commCreateError": {

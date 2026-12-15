@@ -162,6 +162,58 @@ class ApiClient {
     return _resolver(response, autenticado: autenticado);
   }
 
+  /// POST multipart/form-data con campos de texto ([campos]) y varios ficheros de un mismo [campoArchivos], como el
+  /// alta de una comunicación con imágenes. Mismo tiempo máximo y traducción de errores que [postArchivo].
+  static Future<dynamic> postMultipart(
+    String path, {
+    required Map<String, String> campos,
+    required String campoArchivos,
+    required List<({List<int> bytes, String nombre})> archivos,
+    bool autenticado = false,
+  }) async {
+    final cabeceras = <String, String>{...jsonHeaders};
+
+    if (autenticado) {
+      final token = await AuthSession.obtenerToken();
+
+      if (token == null || token.isEmpty) {
+        throw const ApiException('No hay una sesión activa.');
+      }
+
+      cabeceras['Authorization'] = 'Bearer $token';
+    }
+
+    final peticion = http.MultipartRequest('POST', Uri.parse('$baseUrl$path'))
+      ..headers.addAll(cabeceras)
+      ..fields.addAll(campos);
+
+    for (final archivo in archivos) {
+      peticion.files.add(
+        http.MultipartFile.fromBytes(
+          campoArchivos,
+          archivo.bytes,
+          filename: archivo.nombre,
+        ),
+      );
+    }
+
+    http.Response response;
+
+    try {
+      final respuesta = await peticion.send().timeout(_timeoutSubida);
+
+      response = await http.Response.fromStream(respuesta);
+    } on TimeoutException {
+      throw const ApiException('El servidor no responde. Inténtalo de nuevo.');
+    } on SocketException {
+      throw const ApiException('No hay conexión a internet.');
+    } on http.ClientException catch (e) {
+      throw ApiException('Error de red: ${e.message}');
+    }
+
+    return _resolver(response, autenticado: autenticado);
+  }
+
   static Future<dynamic> put(
     String path, {
     Object? body,

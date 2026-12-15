@@ -1,3 +1,31 @@
+/// Una imagen de una comunicación a equipos o categorías: el servidor manda su id, su orden y su tamaño (para reservar
+/// el sitio antes de que cargue); los bytes se piden aparte y no se guardan en el móvil.
+class ImagenComunicacionModel {
+  final int id;
+  final int orden;
+  final int ancho;
+  final int alto;
+
+  const ImagenComunicacionModel({
+    required this.id,
+    required this.orden,
+    required this.ancho,
+    required this.alto,
+  });
+
+  factory ImagenComunicacionModel.fromJson(Map<String, dynamic> json) {
+    return ImagenComunicacionModel(
+      id: (json['id'] as num).toInt(),
+      orden: (json['orden'] as num?)?.toInt() ?? 0,
+      ancho: (json['ancho'] as num?)?.toInt() ?? 0,
+      alto: (json['alto'] as num?)?.toInt() ?? 0,
+    );
+  }
+
+  /// Ancho / alto; 4:3 si el servidor no manda el tamaño.
+  double get proporcion => ancho > 0 && alto > 0 ? ancho / alto : 4 / 3;
+}
+
 class ComunicacionModel {
   final int id;
   final String tipo;
@@ -14,6 +42,9 @@ class ComunicacionModel {
   final String? contraparteNombre;
   final String? contraparteRol;
   final int noLeidos;
+
+  /// Las imágenes (hasta 3) del aviso, por orden; vacía si no tiene.
+  final List<ImagenComunicacionModel> imagenes;
 
   /// Un aviso firmado por el club (sin autor), como los de los periodos festivos: el servidor manda autorNombre
   /// "Mutxamel CF", autorRol "CLUB", usuarioAutorId 0 y delClub. Se muestra con el escudo del club, sin rol de persona, y no se
@@ -37,6 +68,7 @@ class ComunicacionModel {
     this.contraparteRol,
     this.noLeidos = 0,
     this.delClub = false,
+    this.imagenes = const [],
   });
 
   /// El nombre con el que el club firma sus avisos.
@@ -69,7 +101,21 @@ class ComunicacionModel {
       contraparteRol: json['contraparteRol'] as String?,
       noLeidos: (json['noLeidos'] as num?)?.toInt() ?? 0,
       delClub: _esDelClub(json),
+      imagenes: _imagenes(json['imagenes']),
     );
+  }
+
+  static List<ImagenComunicacionModel> _imagenes(dynamic value) {
+    if (value is! List) return const [];
+
+    final lista =
+        value
+            .whereType<Map<String, dynamic>>()
+            .map(ImagenComunicacionModel.fromJson)
+            .toList()
+          ..sort((a, b) => a.orden.compareTo(b.orden));
+
+    return lista;
   }
 
   /// true si viene delClub, o si el autor (o la contraparte) tiene el rol CLUB, o si el id es 0 y el nombre es "Mutxamel CF".

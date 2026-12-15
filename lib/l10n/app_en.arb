@@ -360,6 +360,23 @@
   "commSelectTeamError": "Select at least one team.",
   "commSelectCategoryError": "Select at least one category.",
   "commSelectRecipientPersonError": "Select a recipient.",
+  "commSelectAll": "Select all",
+  "commDeselectAll": "Deselect all",
+  "commImagesTitle": "Images",
+  "commAddImage": "Add image",
+  "commMaxImages": "Maximum 3 images",
+  "commImagesHint": "Up to 3 images. Long-press one and drag it to change the order.",
+  "commRemoveImage": "Remove image",
+  "commImageUnreadable": "Could not read {nombre}: it has been removed.",
+  "@commImageUnreadable": {
+    "placeholders": { "nombre": { "type": "String" } }
+  },
+  "commImageTooLarge": "{nombre} is over 8 MB even after resizing: it was not added.",
+  "@commImageTooLarge": {
+    "placeholders": { "nombre": { "type": "String" } }
+  },
+  "commImageClose": "Close",
+  "commPreparingImages": "Preparing images…",
   "commCreatedSuccess": "Communication created successfully.",
   "commCreateError": "The communication could not be created: {error}",
   "@commCreateError": {

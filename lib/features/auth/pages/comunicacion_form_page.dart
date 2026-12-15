@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../../../core/utils/imagenes_comunicacion.dart';
 import '../../../core/widget/club_app_bar_title.dart';
 import '../../../l10n/gen/app_localizations.dart';
 import '../../teams/services/team_services.dart';
@@ -14,7 +15,15 @@ import '../services/perfil_service.dart';
 enum _ModoDestinatario { equipos, categorias, privado }
 
 class ComunicacionFormPage extends StatefulWidget {
-  const ComunicacionFormPage({super.key});
+  /// Cómo se eligen y se reducen las imágenes; los tests ponen los suyos.
+  final SelectorImagenes selector;
+  final ProcesadorImagenes procesador;
+
+  const ComunicacionFormPage({
+    super.key,
+    this.selector = const SelectorImagenesSistema(),
+    this.procesador = const ProcesadorImagenesSistema(),
+  });
 
   @override
   State<ComunicacionFormPage> createState() => _ComunicacionFormPageState();
@@ -44,6 +53,12 @@ class _ComunicacionFormPageState extends State<ComunicacionFormPage> {
   final Set<String> _categoriasSeleccionadas = {};
   int? _destinatarioSeleccionado;
 
+  /// Las imágenes que se adjuntan (solo en equipos y categorías), en el orden en que se enviarán. Solo en memoria.
+  final List<ImagenAdjunta> _imagenes = [];
+  bool _preparandoImagenes = false;
+
+  static const int _maxImagenes = 3;
+
   bool _cargando = true;
   bool _guardando = false;
   String? _error;
@@ -66,6 +81,13 @@ class _ComunicacionFormPageState extends State<ComunicacionFormPage> {
       _equiposDisponibles.isNotEmpty;
 
   bool get _puedeSeleccionarPrivado => _destinatariosDisponibles.isNotEmpty;
+
+  /// Las imágenes solo van en las comunicaciones a equipos o categorías.
+  bool get _admiteImagenes =>
+      _modoSeleccionado == _ModoDestinatario.equipos ||
+      _modoSeleccionado == _ModoDestinatario.categorias;
+
+  bool get _llevaImagenes => _admiteImagenes && _imagenes.isNotEmpty;
 
   List<DestinatarioComunicacionModel> get _destinatariosFiltrados {
     final texto = _busquedaDestinatarios.trim().toLowerCase();
@@ -224,6 +246,63 @@ class _ComunicacionFormPageState extends State<ComunicacionFormPage> {
     });
   }
 
+  Future<void> _anadirImagenes() async {
+    if (_guardando || _preparandoImagenes || _imagenes.length >= _maxImagenes) {
+      return;
+    }
+
+    final elegidas = await widget.selector.elegir();
+
+    if (!mounted || elegidas.isEmpty) return;
+
+    setState(() => _preparandoImagenes = true);
+
+    // Los avisos de todas las que no valen, en un solo mensaje
+    final avisos = <String>[];
+
+    try {
+      for (final fichero in elegidas) {
+        if (_imagenes.length >= _maxImagenes) break;
+
+        try {
+          final imagen = await widget.procesador.preparar(fichero);
+
+          if (!mounted) return;
+
+          setState(() => _imagenes.add(imagen));
+        } on ImagenNoLegibleException {
+          avisos.add(_t.commImageUnreadable(fichero.nombre));
+        } on ImagenDemasiadoGrandeException {
+          avisos.add(_t.commImageTooLarge(fichero.nombre));
+        }
+      }
+
+      if (avisos.isNotEmpty && mounted) {
+        ScaffoldMessenger.of(
+          context,
+        ).showSnackBar(SnackBar(content: Text(avisos.join('\n'))));
+      }
+    } finally {
+      if (mounted) {
+        setState(() => _preparandoImagenes = false);
+      }
+    }
+  }
+
+  void _quitarImagen(int indice) {
+    if (_guardando) return;
+
+    setState(() => _imagenes.removeAt(indice));
+  }
+
+  void _reordenarImagenes(int desde, int hasta) {
+    if (_guardando) return;
+
+    setState(() {
+      _imagenes.insert(hasta, _imagenes.removeAt(desde));
+    });
+  }
+
   Future<void> _guardar() async {
     if (_guardando) return;
 
@@ -289,6 +368,7 @@ class _ComunicacionFormPageState extends State<ComunicacionFormPage> {
         destinatariosIds: modo == _ModoDestinatario.privado
             ? [_destinatarioSeleccionado!]
             : const [],
+        imagenes: _llevaImagenes ? List.of(_imagenes) : const [],
       );
 
       if (!mounted) return;
@@ -343,6 +423,12 @@ class _ComunicacionFormPageState extends State<ComunicacionFormPage> {
               padding: const EdgeInsets.fromLTRB(16, 20, 16, 20),
               children: [
                 _construirCamposTexto(),
+
+                if (_admiteImagenes) ...[
+                  const SizedBox(height: 16),
+
+                  _construirImagenes(),
+                ],
 
                 const SizedBox(height: 24),
 
@@ -419,7 +505,9 @@ class _ComunicacionFormPageState extends State<ComunicacionFormPage> {
                 border: const OutlineInputBorder(),
               ),
               validator: (value) {
-                if (value == null || value.trim().isEmpty) {
+                // Con imágenes se puede enviar sin texto
+                if ((value == null || value.trim().isEmpty) &&
+                    !_llevaImagenes) {
                   return _t.messageRequired;
                 }
 
@@ -427,6 +515,155 @@ class _ComunicacionFormPageState extends State<ComunicacionFormPage> {
               },
             ),
           ],
+        ),
+      ),
+    );
+  }
+
+  Widget _construirImagenes() {
+    final lleno = _imagenes.length >= _maxImagenes;
+
+    return Card(
+      margin: EdgeInsets.zero,
+      color: _colors.surface,
+      elevation: 1,
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+      child: Padding(
+        padding: const EdgeInsets.all(16),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(
+              _t.commImagesTitle,
+              style: TextStyle(
+                fontSize: 16,
+                fontWeight: FontWeight.bold,
+                color: _colors.onSurface,
+              ),
+            ),
+
+            const SizedBox(height: 4),
+
+            Text(
+              _t.commImagesHint,
+              style: TextStyle(color: _colors.onSurfaceVariant, fontSize: 13),
+            ),
+
+            if (_imagenes.isNotEmpty) ...[
+              const SizedBox(height: 12),
+
+              SizedBox(
+                height: 96,
+                child: ReorderableListView.builder(
+                  key: const ValueKey('imagenes-adjuntas'),
+                  scrollDirection: Axis.horizontal,
+                  itemCount: _imagenes.length,
+                  onReorderItem: _reordenarImagenes,
+                  proxyDecorator: (child, index, animation) =>
+                      Material(color: Colors.transparent, child: child),
+                  itemBuilder: (context, indice) => _construirMiniatura(indice),
+                ),
+              ),
+            ],
+
+            const SizedBox(height: 12),
+
+            OutlinedButton.icon(
+              key: const ValueKey('anadir-imagen'),
+              onPressed: lleno || _guardando || _preparandoImagenes
+                  ? null
+                  : _anadirImagenes,
+              icon: _preparandoImagenes
+                  ? const SizedBox(
+                      width: 18,
+                      height: 18,
+                      child: CircularProgressIndicator(strokeWidth: 2),
+                    )
+                  : const Icon(Icons.add_photo_alternate_outlined),
+              label: Text(
+                _preparandoImagenes
+                    ? _t.commPreparingImages
+                    : lleno
+                    ? _t.commMaxImages
+                    : _t.commAddImage,
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _construirMiniatura(int indice) {
+    final imagen = _imagenes[indice];
+
+    return Padding(
+      key: ObjectKey(imagen),
+      padding: const EdgeInsets.only(right: 10),
+      child: SizedBox(
+        width: 96,
+        height: 96,
+        child: Stack(
+          children: [
+            Positioned.fill(
+              child: ClipRRect(
+                borderRadius: BorderRadius.circular(12),
+                child: Image.memory(
+                  imagen.bytes,
+                  fit: BoxFit.cover,
+                  cacheWidth: 200,
+                  gaplessPlayback: true,
+                  errorBuilder: (context, error, stack) => Container(
+                    color: _colors.surfaceContainerHighest,
+                    child: const Icon(Icons.broken_image_outlined),
+                  ),
+                ),
+              ),
+            ),
+
+            Positioned(
+              top: 2,
+              right: 2,
+              child: InkWell(
+                key: ValueKey('quitar-imagen-$indice'),
+                onTap: _guardando ? null : () => _quitarImagen(indice),
+                child: Tooltip(
+                  message: _t.commRemoveImage,
+                  child: Container(
+                    padding: const EdgeInsets.all(3),
+                    decoration: const BoxDecoration(
+                      color: Colors.black54,
+                      shape: BoxShape.circle,
+                    ),
+                    child: const Icon(
+                      Icons.close,
+                      size: 16,
+                      color: Colors.white,
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  /// "Marcar todas" / "Desmarcar todas" encima de una lista de casillas.
+  Widget _construirMarcarTodas({
+    required bool todasMarcadas,
+    required VoidCallback alternar,
+    required Key clave,
+  }) {
+    return Align(
+      alignment: Alignment.centerRight,
+      child: Padding(
+        padding: const EdgeInsets.only(right: 8),
+        child: TextButton(
+          key: clave,
+          onPressed: _guardando ? null : alternar,
+          child: Text(todasMarcadas ? _t.commDeselectAll : _t.commSelectAll),
         ),
       ),
     );
@@ -524,6 +761,25 @@ class _ComunicacionFormPageState extends State<ComunicacionFormPage> {
             ),
           ),
 
+          _construirMarcarTodas(
+            clave: const ValueKey('marcar-todos-equipos'),
+            todasMarcadas:
+                _equiposDisponibles.isNotEmpty &&
+                _equiposSeleccionados.length == _equiposDisponibles.length,
+            alternar: () {
+              setState(() {
+                if (_equiposSeleccionados.length ==
+                    _equiposDisponibles.length) {
+                  _equiposSeleccionados.clear();
+                } else {
+                  _equiposSeleccionados.addAll(
+                    _equiposDisponibles.map((equipo) => equipo.id),
+                  );
+                }
+              });
+            },
+          ),
+
           ..._equiposDisponibles.map(
             (equipo) => CheckboxListTile(
               value: _equiposSeleccionados.contains(equipo.id),
@@ -570,6 +826,24 @@ class _ComunicacionFormPageState extends State<ComunicacionFormPage> {
               _t.chooseCategoriesHint,
               style: TextStyle(color: _colors.onSurfaceVariant, fontSize: 13),
             ),
+          ),
+
+          _construirMarcarTodas(
+            clave: const ValueKey('marcar-todas-categorias'),
+            todasMarcadas:
+                _categoriasDisponibles.isNotEmpty &&
+                _categoriasSeleccionadas.length ==
+                    _categoriasDisponibles.length,
+            alternar: () {
+              setState(() {
+                if (_categoriasSeleccionadas.length ==
+                    _categoriasDisponibles.length) {
+                  _categoriasSeleccionadas.clear();
+                } else {
+                  _categoriasSeleccionadas.addAll(_categoriasDisponibles);
+                }
+              });
+            },
           ),
 
           ..._categoriasDisponibles.map(

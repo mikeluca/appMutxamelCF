@@ -1843,6 +1843,72 @@ abstract class AppLocalizations {
   /// **'Selecciona un destinatario.'**
   String get commSelectRecipientPersonError;
 
+  /// No description provided for @commSelectAll.
+  ///
+  /// In es, this message translates to:
+  /// **'Marcar todas'**
+  String get commSelectAll;
+
+  /// No description provided for @commDeselectAll.
+  ///
+  /// In es, this message translates to:
+  /// **'Desmarcar todas'**
+  String get commDeselectAll;
+
+  /// No description provided for @commImagesTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Imágenes'**
+  String get commImagesTitle;
+
+  /// No description provided for @commAddImage.
+  ///
+  /// In es, this message translates to:
+  /// **'Añadir imagen'**
+  String get commAddImage;
+
+  /// No description provided for @commMaxImages.
+  ///
+  /// In es, this message translates to:
+  /// **'Máximo 3 imágenes'**
+  String get commMaxImages;
+
+  /// No description provided for @commImagesHint.
+  ///
+  /// In es, this message translates to:
+  /// **'Hasta 3 imágenes. Mantén pulsada una y arrástrala para cambiar el orden.'**
+  String get commImagesHint;
+
+  /// No description provided for @commRemoveImage.
+  ///
+  /// In es, this message translates to:
+  /// **'Quitar imagen'**
+  String get commRemoveImage;
+
+  /// No description provided for @commImageUnreadable.
+  ///
+  /// In es, this message translates to:
+  /// **'No se ha podido leer {nombre}: se ha quitado.'**
+  String commImageUnreadable(String nombre);
+
+  /// No description provided for @commImageTooLarge.
+  ///
+  /// In es, this message translates to:
+  /// **'{nombre} pesa más de 8 MB incluso reducida: no se añade.'**
+  String commImageTooLarge(String nombre);
+
+  /// No description provided for @commImageClose.
+  ///
+  /// In es, this message translates to:
+  /// **'Cerrar'**
+  String get commImageClose;
+
+  /// No description provided for @commPreparingImages.
+  ///
+  /// In es, this message translates to:
+  /// **'Preparando imágenes…'**
+  String get commPreparingImages;
+
   /// No description provided for @commCreatedSuccess.
   ///
   /// In es, this message translates to:

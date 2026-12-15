@@ -1,4 +1,8 @@
+import 'dart:convert';
+import 'dart:typed_data';
+
 import '../../../core/network/api_client.dart';
+import '../../../core/utils/imagenes_comunicacion.dart';
 import '../models/comunicacion_model.dart';
 import '../models/notificacion_model.dart';
 import '../models/destinatario_comunicacion_model.dart';
@@ -63,19 +67,37 @@ class ComunicacionService {
     required List<int> equipoIds,
     required List<String> categorias,
     required List<int> destinatariosIds,
+    List<ImagenAdjunta> imagenes = const [],
   }) async {
+    final datos = {
+      'titulo': titulo?.trim(),
+      'contenido': contenido.trim(),
+      'equipoIds': equipoIds,
+      'categorias': categorias,
+      'destinatariosIds': destinatariosIds,
+    };
+
     try {
-      await ApiClient.post(
-        '/app/comunicaciones',
-        autenticado: true,
-        body: {
-          'titulo': titulo?.trim(),
-          'contenido': contenido.trim(),
-          'equipoIds': equipoIds,
-          'categorias': categorias,
-          'destinatariosIds': destinatariosIds,
-        },
-      );
+      if (imagenes.isEmpty) {
+        // Sin imágenes, el JSON de siempre
+        await ApiClient.post(
+          '/app/comunicaciones',
+          autenticado: true,
+          body: datos,
+        );
+      } else {
+        // Con imágenes: multipart, la parte "datos" con ese mismo JSON y una parte "imagenes" por imagen, en orden
+        await ApiClient.postMultipart(
+          '/app/comunicaciones',
+          autenticado: true,
+          campos: {'datos': jsonEncode(datos)},
+          campoArchivos: 'imagenes',
+          archivos: [
+            for (final imagen in imagenes)
+              (bytes: imagen.bytes, nombre: imagen.nombre),
+          ],
+        );
+      }
     } on ApiException catch (e) {
       if (e.statusCode == 403) {
         throw Exception('No tienes permiso para crear esta comunicación.');
@@ -87,6 +109,20 @@ class ComunicacionService {
 
       rethrow;
     }
+  }
+
+  /// Los bytes de una imagen de la comunicación, con la sesión. Solo en memoria: no se guarda en el móvil. Con [ancho],
+  /// el servidor manda una miniatura de ese ancho.
+  static Future<Uint8List> obtenerImagen(
+    int comunicacionId,
+    int imagenId, {
+    int? ancho,
+  }) {
+    return ApiClient.getBytes(
+      '/app/comunicaciones/$comunicacionId/imagenes/$imagenId'
+      '${ancho == null ? '' : '?ancho=$ancho'}',
+      autenticado: true,
+    );
   }
 
   static Future<List<DestinatarioComunicacionModel>>
