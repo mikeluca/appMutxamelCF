@@ -47,6 +47,8 @@ dev_dependencies:
   # (package:flutter_secure_storage/test/test_flutter_secure_storage_platform.dart).
   flutter_secure_storage_platform_interface: ^2.0.0
   flutter_native_splash: ^2.4.8
+  # Solo para tool/generar_splash.dart (imagenes de la pantalla de arranque).
+  image: ^4.5.4
 
 flutter:
   uses-material-design: true
@@ -54,6 +56,8 @@ flutter:
 
   assets:
     - assets/images/escudo.png
+    - assets/images/splash_escudo.png
+    - assets/images/splash_patrocinadores.png
     - assets/images/patrocinador_ayto.png
     - assets/images/patrocinador_frutas.png
     - assets/images/patrocinador_ud.png
@@ -74,7 +78,13 @@ flutter_launcher_icons:
   
 flutter_native_splash:
   color: "#1976B8"
-  image: assets/images/escudo.png
+  # Mismo escudo, tamano y posicion que SplashPage (180 x 220 pt, centrado).
+  # Imagenes generadas con tool/generar_splash.dart.
+  image: assets/images/splash_escudo.png
+  branding: assets/images/splash_patrocinadores.png
+  branding_mode: bottom
+  branding_bottom_padding: 24
   android_12:
     color: "#1976B8"
-    image: assets/images/escudo_splash_android12.png
+    image: assets/images/splash_android12.png
+    branding: assets/images/splash_patrocinadores.png
