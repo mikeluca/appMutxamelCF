@@ -1,4 +1,11 @@
 import '../../../core/utils/backend_date.dart';
+import '../utils/franja_horas.dart';
+
+String? _horaFinDeJson(Object? valor) {
+  final texto = valor?.toString().trim();
+
+  return texto == null || texto.isEmpty ? null : texto;
+}
 
 /// Sesión concreta de entrenamiento (generada a partir de un horario
 /// recurrente, o dada de alta suelta) dentro del calendario de un equipo.
@@ -11,6 +18,9 @@ class SesionEntrenamientoModel {
 
   /// Formato "HH:mm".
   final String? hora;
+
+  /// Formato "HH:mm"; opcional.
+  final String? horaFin;
   final String? lugar;
 
   /// "PROGRAMADA" | "CANCELADA".
@@ -48,6 +58,7 @@ class SesionEntrenamientoModel {
     this.horarioId,
     required this.fecha,
     this.hora,
+    this.horaFin,
     this.lugar,
     required this.estado,
     this.justificado = false,
@@ -66,6 +77,7 @@ class SesionEntrenamientoModel {
       horarioId: json['horarioId'] as int?,
       fecha: parseFechaBackend(json['fecha'])!,
       hora: json['hora'] as String?,
+      horaFin: _horaFinDeJson(json['horaFin']),
       lugar: json['lugar'] as String?,
       estado: json['estado'] as String? ?? 'PROGRAMADA',
       justificado: json['justificado'] as bool? ?? false,
@@ -79,4 +91,7 @@ class SesionEntrenamientoModel {
   }
 
   bool get cancelada => estado == 'CANCELADA';
+
+  /// "18:00–19:30", o solo "18:00" sin hora de fin ("" sin hora).
+  String get franja => franjaHoras(hora, horaFin);
 }

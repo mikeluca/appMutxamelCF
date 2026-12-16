@@ -22,6 +22,7 @@ class AppRoutes {
   static const String playerTracking = '/coordination/player-tracking';
   static const String rosterAllocation = '/coordination/roster';
   static const String holidays = '/coordination/holidays';
+  static const String schedules = '/coordination/schedules';
   static const String trialPlayer = '/coordination/trial-player';
   static const String invitations = '/coordination/invitations';
   static const String continuity = '/continuity';

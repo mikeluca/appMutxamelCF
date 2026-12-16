@@ -1,7 +1,15 @@
+import '../utils/franja_horas.dart';
+
 /// Horario semanal fijo de entrenamiento de un equipo (p.ej. "todos los
 /// martes a las 18:00 en el campo municipal"). Cada alta/edición dispara,
 /// en el backend, la generación inmediata de las sesiones concretas
 /// correspondientes.
+String? _horaOpcional(Object? valor) {
+  final texto = valor?.toString().trim();
+
+  return texto == null || texto.isEmpty ? null : texto;
+}
+
 class HorarioEntrenamientoModel {
   final int id;
   final int equipoId;
@@ -12,6 +20,9 @@ class HorarioEntrenamientoModel {
 
   /// Formato "HH:mm".
   final String hora;
+
+  /// Formato "HH:mm"; opcional (los horarios antiguos no la tienen).
+  final String? horaFin;
   final String? lugar;
   final bool activo;
 
@@ -21,6 +32,7 @@ class HorarioEntrenamientoModel {
     required this.equipo,
     required this.diaSemana,
     required this.hora,
+    this.horaFin,
     this.lugar,
     required this.activo,
   });
@@ -32,8 +44,12 @@ class HorarioEntrenamientoModel {
       equipo: json['equipo'] as String? ?? '',
       diaSemana: json['diaSemana'] as int,
       hora: json['hora'] as String? ?? '',
+      horaFin: _horaOpcional(json['horaFin']),
       lugar: json['lugar'] as String?,
       activo: json['activo'] as bool? ?? true,
     );
   }
+
+  /// "18:00–19:30", o solo "18:00" sin hora de fin.
+  String get franja => franjaHoras(hora, horaFin);
 }

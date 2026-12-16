@@ -21,6 +21,7 @@ import '../model/calendario_model.dart';
 import '../model/festivo_model.dart';
 import '../services/calendario_service.dart';
 import '../widgets/calendario_mensual.dart';
+import '../widgets/selector_horas.dart';
 
 /// Vista de solo lectura de UN ÚNICO calendario con los entrenamientos y
 /// partidos de TODOS los equipos a los que el usuario está vinculado
@@ -724,11 +725,16 @@ class _CalendarioPageState extends State<CalendarioPage> {
                       ),
                     ],
                     const SizedBox(height: 4),
-                    Text(
-                      _formatearFecha(item.fecha) +
-                          (item.hora != null && item.hora!.isNotEmpty
-                              ? ' · ${item.hora}'
+                    TextoConFranja(
+                      visible:
+                          _formatearFecha(item.fecha) +
+                          (item.horaMostrada != null &&
+                                  item.horaMostrada!.isNotEmpty
+                              ? ' · ${item.horaMostrada}'
                               : ''),
+                      prefijo: '${_formatearFecha(item.fecha)} · ',
+                      hora: item.hora,
+                      horaFin: item.sesion?.horaFin,
                       style: TextStyle(
                         fontSize: 15,
                         fontWeight: FontWeight.w600,

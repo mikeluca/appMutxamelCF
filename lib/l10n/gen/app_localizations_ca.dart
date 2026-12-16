@@ -5256,4 +5256,89 @@ class AppLocalizationsCa extends AppLocalizations {
 
   @override
   String get statsPlayerColumn => 'Jugador';
+
+  @override
+  String get clubPageSchedules => 'Horaris';
+
+  @override
+  String get clubPageSchedulesDesc =>
+      'Horari setmanal d\'entrenaments de tots els equips';
+
+  @override
+  String get schedulesTitle => 'Horaris';
+
+  @override
+  String get scheduleEndTimeLabel => 'Hora de fi';
+
+  @override
+  String get scheduleEndTimeClear => 'Llevar l\'hora de fi';
+
+  @override
+  String get scheduleEndTimeAfterStart =>
+      'L\'hora de fi ha de ser posterior a la d\'inici';
+
+  @override
+  String get scheduleEndTimeTooLong =>
+      'L\'entrenament no pot durar més de 3 hores';
+
+  @override
+  String timeRangeSemantics(String desde, String hasta) {
+    return 'de $desde a $hasta';
+  }
+
+  @override
+  String get schedulesShowInactive => 'Mostrar inactius';
+
+  @override
+  String get schedulesInactive => 'Inactiu';
+
+  @override
+  String get schedulesAdd => 'Afegir horari';
+
+  @override
+  String get schedulesTeamsWithout => 'Equips sense horari';
+
+  @override
+  String get schedulesAllCategories => 'Totes';
+
+  @override
+  String get schedulesCategoryLabel => 'Categoria';
+
+  @override
+  String get schedulesTeamLabel => 'Equip';
+
+  @override
+  String get schedulesEmpty => 'Encara no hi ha horaris en esta temporada';
+
+  @override
+  String get schedulesNoneThatDay => 'No hi ha horaris este dia';
+
+  @override
+  String get schedulesSaved =>
+      'Horari guardat. L\'equip rebrà l\'avís en uns minuts.';
+
+  @override
+  String get schedulesDeleted =>
+      'Horari esborrat. L\'equip rebrà l\'avís en uns minuts.';
+
+  @override
+  String get schedulesDayShort1 => 'Dl';
+
+  @override
+  String get schedulesDayShort2 => 'Dt';
+
+  @override
+  String get schedulesDayShort3 => 'Dc';
+
+  @override
+  String get schedulesDayShort4 => 'Dj';
+
+  @override
+  String get schedulesDayShort5 => 'Dv';
+
+  @override
+  String get schedulesDayShort6 => 'Ds';
+
+  @override
+  String get schedulesDayShort7 => 'Dg';
 }

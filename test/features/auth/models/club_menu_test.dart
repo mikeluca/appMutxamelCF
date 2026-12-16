@@ -14,6 +14,8 @@ List<OpcionClub> _todas(List<SeccionClub> s) =>
     s.expand((e) => e.opciones).toList();
 
 void main() {
+  pruebasOpcionHorarios();
+
   List<SeccionClub> de(List<String> roles, {bool cuotas = false}) {
     final secciones = construirSeccionesClub(
       _usuario(roles),
@@ -126,6 +128,7 @@ void main() {
         OpcionClub.finDeSemana,
         OpcionClub.seguimientoJugadores,
         OpcionClub.repartoEquipos,
+        OpcionClub.horarios,
         OpcionClub.festivos,
         OpcionClub.altaPrueba,
         OpcionClub.invitaciones,
@@ -434,6 +437,7 @@ void main() {
     );
     expect(rutaDeOpcionClub(OpcionClub.repartoEquipos), '/coordination/roster');
     expect(rutaDeOpcionClub(OpcionClub.festivos), '/coordination/holidays');
+    expect(rutaDeOpcionClub(OpcionClub.horarios), '/coordination/schedules');
     expect(
       rutaDeOpcionClub(OpcionClub.altaPrueba),
       '/coordination/trial-player',
@@ -540,4 +544,28 @@ void main() {
       );
     });
   });
+}
+
+void pruebasOpcionHorarios() {
+  List<OpcionClub> todas(List<String> roles) => construirSeccionesClub(
+    AuthUser(usuarioId: 1, email: 'a@b.c', roles: roles),
+    cuotasDisponibles: false,
+  ).expand((s) => s.opciones).toList();
+
+  test(
+    'Horarios solo para coordinador y ADMIN_APP, justo antes de Festivos',
+    () {
+      for (final rol in ['COORDINADOR', 'ADMIN_APP']) {
+        final opciones = todas([rol]);
+        final i = opciones.indexOf(OpcionClub.horarios);
+
+        expect(i, isNonNegative, reason: rol);
+        expect(opciones[i + 1], OpcionClub.festivos);
+      }
+
+      for (final rol in ['ENTRENADOR', 'JUGADOR', 'FAMILIAR']) {
+        expect(todas([rol]), isNot(contains(OpcionClub.horarios)), reason: rol);
+      }
+    },
+  );
 }

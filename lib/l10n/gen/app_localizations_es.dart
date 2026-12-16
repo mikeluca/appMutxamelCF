@@ -5265,4 +5265,89 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get statsPlayerColumn => 'Jugador';
+
+  @override
+  String get clubPageSchedules => 'Horarios';
+
+  @override
+  String get clubPageSchedulesDesc =>
+      'Horario semanal de entrenamientos de todos los equipos';
+
+  @override
+  String get schedulesTitle => 'Horarios';
+
+  @override
+  String get scheduleEndTimeLabel => 'Hora de fin';
+
+  @override
+  String get scheduleEndTimeClear => 'Quitar hora de fin';
+
+  @override
+  String get scheduleEndTimeAfterStart =>
+      'La hora de fin tiene que ser posterior a la de inicio';
+
+  @override
+  String get scheduleEndTimeTooLong =>
+      'El entrenamiento no puede durar más de 3 horas';
+
+  @override
+  String timeRangeSemantics(String desde, String hasta) {
+    return 'de $desde a $hasta';
+  }
+
+  @override
+  String get schedulesShowInactive => 'Mostrar inactivos';
+
+  @override
+  String get schedulesInactive => 'Inactivo';
+
+  @override
+  String get schedulesAdd => 'Añadir horario';
+
+  @override
+  String get schedulesTeamsWithout => 'Equipos sin horario';
+
+  @override
+  String get schedulesAllCategories => 'Todas';
+
+  @override
+  String get schedulesCategoryLabel => 'Categoría';
+
+  @override
+  String get schedulesTeamLabel => 'Equipo';
+
+  @override
+  String get schedulesEmpty => 'Todavía no hay horarios en esta temporada';
+
+  @override
+  String get schedulesNoneThatDay => 'No hay horarios este día';
+
+  @override
+  String get schedulesSaved =>
+      'Horario guardado. El equipo recibirá el aviso en unos minutos.';
+
+  @override
+  String get schedulesDeleted =>
+      'Horario borrado. El equipo recibirá el aviso en unos minutos.';
+
+  @override
+  String get schedulesDayShort1 => 'L';
+
+  @override
+  String get schedulesDayShort2 => 'M';
+
+  @override
+  String get schedulesDayShort3 => 'X';
+
+  @override
+  String get schedulesDayShort4 => 'J';
+
+  @override
+  String get schedulesDayShort5 => 'V';
+
+  @override
+  String get schedulesDayShort6 => 'S';
+
+  @override
+  String get schedulesDayShort7 => 'D';
 }

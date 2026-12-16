@@ -11,6 +11,9 @@ class ItemCalendario {
   final TipoItemCalendario tipo;
   final DateTime fecha;
   final String? hora;
+
+  /// La hora para pintar: la franja "18:00–19:30" de un entrenamiento con hora de fin, o la hora sola.
+  final String? horaMostrada;
   final bool cancelado;
   final SesionEntrenamientoModel? sesion;
   final MatchModel? partido;
@@ -19,6 +22,7 @@ class ItemCalendario {
     required this.tipo,
     required this.fecha,
     this.hora,
+    this.horaMostrada,
     required this.cancelado,
     this.sesion,
     this.partido,
@@ -29,6 +33,7 @@ class ItemCalendario {
       tipo: TipoItemCalendario.entrenamiento,
       fecha: sesion.fecha,
       hora: sesion.hora,
+      horaMostrada: sesion.franja,
       cancelado: sesion.cancelada,
       sesion: sesion,
     );
@@ -39,6 +44,7 @@ class ItemCalendario {
       tipo: TipoItemCalendario.partido,
       fecha: partido.dia ?? DateTime.now(),
       hora: partido.hora,
+      horaMostrada: partido.hora,
       cancelado: partido.cancelado,
       partido: partido,
     );

@@ -1,5 +1,6 @@
 import '../../../core/network/api_client.dart';
 import '../model/calendario_model.dart';
+import '../model/horario_club_model.dart';
 import '../model/horario_entrenamiento_model.dart';
 import '../model/justificacion_falta_model.dart';
 import '../model/sesion_entrenamiento_model.dart';
@@ -78,6 +79,7 @@ class CalendarioService {
     required int equipoId,
     required int diaSemana,
     required String hora,
+    String? horaFin,
     String? lugar,
   }) async {
     final data = await ApiClient.post(
@@ -87,6 +89,7 @@ class CalendarioService {
         'equipoId': equipoId,
         'diaSemana': diaSemana,
         'hora': hora,
+        'horaFin': horaFin,
         'lugar': lugar,
       },
     );
@@ -98,6 +101,7 @@ class CalendarioService {
     required int horarioId,
     required int diaSemana,
     required String hora,
+    String? horaFin,
     String? lugar,
     required bool activo,
   }) async {
@@ -107,12 +111,24 @@ class CalendarioService {
       body: {
         'diaSemana': diaSemana,
         'hora': hora,
+        'horaFin': horaFin,
         'lugar': lugar,
         'activo': activo,
       },
     );
 
     return HorarioEntrenamientoModel.fromJson(data as Map<String, dynamic>);
+  }
+
+  /// El horario de todo el club (coordinador y ADMIN_APP; el resto, 403). Sin temporada, la activa.
+  Future<CuadranteClubModel> obtenerCuadranteClub({int? temporadaId}) async {
+    final data = await ApiClient.get(
+      '/app/horarios-entrenamiento/club'
+      '${temporadaId != null ? '?temporadaId=$temporadaId' : ''}',
+      autenticado: true,
+    );
+
+    return CuadranteClubModel.fromJson(data as Map<String, dynamic>);
   }
 
   Future<void> eliminarHorario(int horarioId) async {
@@ -152,6 +168,7 @@ class CalendarioService {
     required int equipoId,
     required DateTime fecha,
     String? hora,
+    String? horaFin,
     String? lugar,
   }) async {
     final data = await ApiClient.post(
@@ -161,6 +178,7 @@ class CalendarioService {
         'equipoId': equipoId,
         'fecha': _formatearFecha(fecha),
         'hora': hora,
+        'horaFin': horaFin,
         'lugar': lugar,
       },
     );
@@ -171,12 +189,13 @@ class CalendarioService {
   Future<SesionEntrenamientoModel> actualizarSesion({
     required int sesionId,
     String? hora,
+    String? horaFin,
     String? lugar,
   }) async {
     final data = await ApiClient.put(
       '/app/sesiones-entrenamiento/$sesionId',
       autenticado: true,
-      body: {'hora': hora, 'lugar': lugar},
+      body: {'hora': hora, 'horaFin': horaFin, 'lugar': lugar},
     );
 
     return SesionEntrenamientoModel.fromJson(data as Map<String, dynamic>);

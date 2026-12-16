@@ -15,6 +15,8 @@ import '../model/justificacion_falta_model.dart';
 import '../model/sesion_entrenamiento_model.dart';
 import '../services/calendario_service.dart';
 import '../widgets/calendario_mensual.dart';
+import '../widgets/horario_form_dialog.dart';
+import '../widgets/selector_horas.dart';
 
 /// Gestión del calendario de un equipo (vista de entrenador/coordinador):
 /// configuración del horario semanal fijo de entrenamientos y listado de
@@ -135,16 +137,16 @@ class _CalendarioGestionPageState extends State<CalendarioGestionPage> {
   Future<void> _abrirFormularioHorario({
     HorarioEntrenamientoModel? existente,
   }) async {
-    final guardado = await showDialog<bool>(
+    final guardado = await showDialog<ResultadoHorarioForm>(
       context: context,
-      builder: (_) => _HorarioFormDialog(
+      builder: (_) => HorarioFormDialog(
         calendarioService: _service,
         equipoId: widget.equipo.id,
         horarioExistente: existente,
       ),
     );
 
-    if (guardado == true && mounted) {
+    if (guardado == ResultadoHorarioForm.guardado && mounted) {
       _mostrarMensaje(_t.weeklyScheduleSavedSuccess);
       await _recargar();
     }
@@ -476,8 +478,12 @@ class _CalendarioGestionPageState extends State<CalendarioGestionPage> {
                 children: [
                   Row(
                     children: [
-                      Text(
-                        '${_etiquetaDia(horario.diaSemana)} · ${horario.hora}',
+                      TextoConFranja(
+                        visible:
+                            '${_etiquetaDia(horario.diaSemana)} · ${horario.franja}',
+                        prefijo: '${_etiquetaDia(horario.diaSemana)} · ',
+                        hora: horario.hora,
+                        horaFin: horario.horaFin,
                         style: TextStyle(
                           fontSize: 15,
                           fontWeight: FontWeight.w600,
@@ -590,7 +596,8 @@ class _CalendarioGestionPageState extends State<CalendarioGestionPage> {
                           letterSpacing: 0.5,
                         ),
                       ),
-                      if (item.partido?.rivalRetirado == true && !item.cancelado) ...[
+                      if (item.partido?.rivalRetirado == true &&
+                          !item.cancelado) ...[
                         const SizedBox(width: 8),
                         Container(
                           key: const ValueKey('badge-rival-retirado'),
@@ -636,11 +643,16 @@ class _CalendarioGestionPageState extends State<CalendarioGestionPage> {
                     ],
                   ),
                   const SizedBox(height: 4),
-                  Text(
-                    _formatearFecha(item.fecha) +
-                        (item.hora != null && item.hora!.isNotEmpty
-                            ? ' · ${item.hora}'
+                  TextoConFranja(
+                    visible:
+                        _formatearFecha(item.fecha) +
+                        (item.horaMostrada != null &&
+                                item.horaMostrada!.isNotEmpty
+                            ? ' · ${item.horaMostrada}'
                             : ''),
+                    prefijo: '${_formatearFecha(item.fecha)} · ',
+                    hora: item.hora,
+                    horaFin: item.sesion?.horaFin,
                     style: TextStyle(
                       fontSize: 15,
                       fontWeight: FontWeight.w600,
@@ -801,239 +813,6 @@ class _CalendarioGestionPageState extends State<CalendarioGestionPage> {
 }
 
 // ============================================================
-// FORMULARIO DE HORARIO SEMANAL
-// ============================================================
-
-class _HorarioFormDialog extends StatefulWidget {
-  final CalendarioService calendarioService;
-  final int equipoId;
-  final HorarioEntrenamientoModel? horarioExistente;
-
-  const _HorarioFormDialog({
-    required this.calendarioService,
-    required this.equipoId,
-    this.horarioExistente,
-  });
-
-  @override
-  State<_HorarioFormDialog> createState() => _HorarioFormDialogState();
-}
-
-class _HorarioFormDialogState extends State<_HorarioFormDialog> {
-  late final TextEditingController _lugarController;
-
-  int _diaSemana = 1;
-  TimeOfDay _hora = const TimeOfDay(hour: 18, minute: 0);
-  bool _activo = true;
-
-  bool _guardando = false;
-  String? _error;
-
-  bool get _esEdicion => widget.horarioExistente != null;
-
-  AppLocalizations get _t => AppLocalizations.of(context);
-
-  @override
-  void initState() {
-    super.initState();
-
-    final horario = widget.horarioExistente;
-
-    _lugarController = TextEditingController(text: horario?.lugar ?? '');
-    _diaSemana = horario?.diaSemana ?? 1;
-    _activo = horario?.activo ?? true;
-
-    if (horario != null) {
-      final partes = horario.hora.split(':');
-
-      _hora = TimeOfDay(
-        hour: int.tryParse(partes.isNotEmpty ? partes[0] : '') ?? 18,
-        minute: int.tryParse(partes.length > 1 ? partes[1] : '') ?? 0,
-      );
-    }
-  }
-
-  @override
-  void dispose() {
-    _lugarController.dispose();
-    super.dispose();
-  }
-
-  Future<void> _seleccionarHora() async {
-    final hora = await showTimePicker(context: context, initialTime: _hora);
-
-    if (hora == null) return;
-
-    setState(() {
-      _hora = hora;
-    });
-  }
-
-  String _etiquetaDia(int dia) {
-    switch (dia) {
-      case 1:
-        return _t.weekdayMonday;
-      case 2:
-        return _t.weekdayTuesday;
-      case 3:
-        return _t.weekdayWednesday;
-      case 4:
-        return _t.weekdayThursday;
-      case 5:
-        return _t.weekdayFriday;
-      case 6:
-        return _t.weekdaySaturday;
-      default:
-        return _t.weekdaySunday;
-    }
-  }
-
-  Future<void> _guardar() async {
-    setState(() {
-      _guardando = true;
-      _error = null;
-    });
-
-    try {
-      final hora =
-          '${_hora.hour.toString().padLeft(2, '0')}:'
-          '${_hora.minute.toString().padLeft(2, '0')}';
-
-      final lugar = _lugarController.text.trim().isEmpty
-          ? null
-          : _lugarController.text.trim();
-
-      if (_esEdicion) {
-        await widget.calendarioService.actualizarHorario(
-          horarioId: widget.horarioExistente!.id,
-          diaSemana: _diaSemana,
-          hora: hora,
-          lugar: lugar,
-          activo: _activo,
-        );
-      } else {
-        await widget.calendarioService.crearHorario(
-          equipoId: widget.equipoId,
-          diaSemana: _diaSemana,
-          hora: hora,
-          lugar: lugar,
-        );
-      }
-
-      if (!mounted) return;
-
-      Navigator.pop(context, true);
-    } catch (e) {
-      if (!mounted) return;
-
-      setState(() {
-        _error = e.toString();
-        _guardando = false;
-      });
-    }
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    return AlertDialog(
-      title: Text(
-        _esEdicion
-            ? _t.weeklyScheduleFormTitleEdit
-            : _t.weeklyScheduleFormTitleNew,
-      ),
-      content: SingleChildScrollView(
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            DropdownButtonFormField<int>(
-              initialValue: _diaSemana,
-              decoration: InputDecoration(
-                labelText: _t.weeklyScheduleDayLabel,
-                border: const OutlineInputBorder(),
-              ),
-              items: List.generate(7, (index) => index + 1)
-                  .map(
-                    (dia) => DropdownMenuItem(
-                      value: dia,
-                      child: Text(_etiquetaDia(dia)),
-                    ),
-                  )
-                  .toList(),
-              onChanged: _guardando
-                  ? null
-                  : (valor) {
-                      if (valor == null) return;
-
-                      setState(() {
-                        _diaSemana = valor;
-                      });
-                    },
-            ),
-            const SizedBox(height: 14),
-            InkWell(
-              borderRadius: BorderRadius.circular(4),
-              onTap: _guardando ? null : _seleccionarHora,
-              child: InputDecorator(
-                decoration: InputDecoration(
-                  labelText: _t.weeklyScheduleTimeLabel,
-                  border: const OutlineInputBorder(),
-                  suffixIcon: const Icon(Icons.access_time),
-                ),
-                child: Text(_hora.format(context)),
-              ),
-            ),
-            const SizedBox(height: 14),
-            TextField(
-              controller: _lugarController,
-              enabled: !_guardando,
-              decoration: InputDecoration(
-                labelText: _t.weeklySchedulePlaceLabel,
-                border: const OutlineInputBorder(),
-              ),
-            ),
-            if (_esEdicion) ...[
-              const SizedBox(height: 8),
-              SwitchListTile(
-                contentPadding: EdgeInsets.zero,
-                title: Text(_t.weeklyScheduleActiveLabel),
-                value: _activo,
-                onChanged: _guardando
-                    ? null
-                    : (valor) {
-                        setState(() {
-                          _activo = valor;
-                        });
-                      },
-              ),
-            ],
-            if (_error != null) ...[
-              const SizedBox(height: 12),
-              Text(_error!, style: const TextStyle(color: Colors.redAccent)),
-            ],
-          ],
-        ),
-      ),
-      actions: [
-        TextButton(
-          onPressed: _guardando ? null : () => Navigator.pop(context),
-          child: Text(_t.cancel),
-        ),
-        FilledButton(
-          onPressed: _guardando ? null : _guardar,
-          child: _guardando
-              ? const SizedBox(
-                  width: 18,
-                  height: 18,
-                  child: CircularProgressIndicator(strokeWidth: 2),
-                )
-              : Text(_t.save),
-        ),
-      ],
-    );
-  }
-}
-
-// ============================================================
 // EDICIÓN DE UNA SESIÓN (HORA/LUGAR)
 // ============================================================
 
@@ -1053,6 +832,7 @@ class _SesionEditDialog extends StatefulWidget {
 class _SesionEditDialogState extends State<_SesionEditDialog> {
   late final TextEditingController _lugarController;
   late TimeOfDay _hora;
+  TimeOfDay? _horaFin;
 
   bool _guardando = false;
   String? _error;
@@ -1065,12 +845,9 @@ class _SesionEditDialogState extends State<_SesionEditDialog> {
 
     _lugarController = TextEditingController(text: widget.sesion.lugar ?? '');
 
-    final partes = (widget.sesion.hora ?? '').split(':');
-
-    _hora = TimeOfDay(
-      hour: int.tryParse(partes.isNotEmpty ? partes[0] : '') ?? 18,
-      minute: int.tryParse(partes.length > 1 ? partes[1] : '') ?? 0,
-    );
+    _hora =
+        horaDeTexto(widget.sesion.hora) ?? const TimeOfDay(hour: 18, minute: 0);
+    _horaFin = horaDeTexto(widget.sesion.horaFin);
   }
 
   @override
@@ -1079,26 +856,21 @@ class _SesionEditDialogState extends State<_SesionEditDialog> {
     super.dispose();
   }
 
-  Future<void> _seleccionarHora() async {
-    final hora = await showTimePicker(context: context, initialTime: _hora);
-
-    if (hora == null) return;
-
-    setState(() {
-      _hora = hora;
-    });
-  }
-
   Future<void> _guardar() async {
+    final errorFin = errorHoraFin(_t, _hora, _horaFin);
+
+    if (errorFin != null) {
+      setState(() => _error = errorFin);
+      return;
+    }
+
     setState(() {
       _guardando = true;
       _error = null;
     });
 
     try {
-      final hora =
-          '${_hora.hour.toString().padLeft(2, '0')}:'
-          '${_hora.minute.toString().padLeft(2, '0')}';
+      final hora = horaATexto(_hora);
 
       final lugar = _lugarController.text.trim().isEmpty
           ? null
@@ -1107,6 +879,7 @@ class _SesionEditDialogState extends State<_SesionEditDialog> {
       await widget.calendarioService.actualizarSesion(
         sesionId: widget.sesion.id,
         hora: hora,
+        horaFin: _horaFin == null ? null : horaATexto(_horaFin!),
         lugar: lugar,
       );
 
@@ -1131,17 +904,16 @@ class _SesionEditDialogState extends State<_SesionEditDialog> {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            InkWell(
-              borderRadius: BorderRadius.circular(4),
-              onTap: _guardando ? null : _seleccionarHora,
-              child: InputDecorator(
-                decoration: InputDecoration(
-                  labelText: _t.weeklyScheduleTimeLabel,
-                  border: const OutlineInputBorder(),
-                  suffixIcon: const Icon(Icons.access_time),
-                ),
-                child: Text(_hora.format(context)),
-              ),
+            SelectorHoras(
+              horaInicial: _hora,
+              horaFinInicial: _horaFin,
+              etiquetaHora: _t.weeklyScheduleTimeLabel,
+              enabled: !_guardando,
+              onChanged: (hora, fin) => setState(() {
+                _hora = hora;
+                _horaFin = fin;
+                _error = null;
+              }),
             ),
             const SizedBox(height: 14),
             TextField(
@@ -1207,6 +979,7 @@ class _SesionSueltaDialogState extends State<_SesionSueltaDialog> {
   final TextEditingController _lugarController = TextEditingController();
   late DateTime _fecha;
   TimeOfDay _hora = const TimeOfDay(hour: 18, minute: 0);
+  TimeOfDay? _horaFin;
 
   bool _guardando = false;
   String? _error;
@@ -1247,14 +1020,6 @@ class _SesionSueltaDialogState extends State<_SesionSueltaDialog> {
     setState(() => _fecha = fecha);
   }
 
-  Future<void> _seleccionarHora() async {
-    final hora = await showTimePicker(context: context, initialTime: _hora);
-
-    if (hora == null) return;
-
-    setState(() => _hora = hora);
-  }
-
   FestivoModel? get _festivoDeLaFecha {
     for (final f in widget.festivos) {
       if (f.contiene(_fecha)) return f;
@@ -1264,6 +1029,13 @@ class _SesionSueltaDialogState extends State<_SesionSueltaDialog> {
   }
 
   Future<void> _guardar() async {
+    final errorFin = errorHoraFin(_t, _hora, _horaFin);
+
+    if (errorFin != null) {
+      setState(() => _error = errorFin);
+      return;
+    }
+
     final festivo = _festivoDeLaFecha;
 
     if (festivo != null) {
@@ -1294,15 +1066,14 @@ class _SesionSueltaDialogState extends State<_SesionSueltaDialog> {
     });
 
     try {
-      final hora =
-          '${_hora.hour.toString().padLeft(2, '0')}:'
-          '${_hora.minute.toString().padLeft(2, '0')}';
+      final hora = horaATexto(_hora);
       final lugar = _lugarController.text.trim();
 
       await widget.calendarioService.crearSesion(
         equipoId: widget.equipoId,
         fecha: _fecha,
         hora: hora,
+        horaFin: _horaFin == null ? null : horaATexto(_horaFin!),
         lugar: lugar.isEmpty ? null : lugar,
       );
 
@@ -1354,17 +1125,16 @@ class _SesionSueltaDialogState extends State<_SesionSueltaDialog> {
               ),
             ],
             const SizedBox(height: 14),
-            InkWell(
-              borderRadius: BorderRadius.circular(4),
-              onTap: _guardando ? null : _seleccionarHora,
-              child: InputDecorator(
-                decoration: InputDecoration(
-                  labelText: _t.weeklyScheduleTimeLabel,
-                  border: const OutlineInputBorder(),
-                  suffixIcon: const Icon(Icons.access_time),
-                ),
-                child: Text(_hora.format(context)),
-              ),
+            SelectorHoras(
+              horaInicial: _hora,
+              horaFinInicial: _horaFin,
+              etiquetaHora: _t.weeklyScheduleTimeLabel,
+              enabled: !_guardando,
+              onChanged: (hora, fin) => setState(() {
+                _hora = hora;
+                _horaFin = fin;
+                _error = null;
+              }),
             ),
             const SizedBox(height: 14),
             TextField(

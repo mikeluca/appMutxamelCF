@@ -9059,6 +9059,162 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'Jugador'**
   String get statsPlayerColumn;
+
+  /// No description provided for @clubPageSchedules.
+  ///
+  /// In es, this message translates to:
+  /// **'Horarios'**
+  String get clubPageSchedules;
+
+  /// No description provided for @clubPageSchedulesDesc.
+  ///
+  /// In es, this message translates to:
+  /// **'Horario semanal de entrenamientos de todos los equipos'**
+  String get clubPageSchedulesDesc;
+
+  /// No description provided for @schedulesTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Horarios'**
+  String get schedulesTitle;
+
+  /// No description provided for @scheduleEndTimeLabel.
+  ///
+  /// In es, this message translates to:
+  /// **'Hora de fin'**
+  String get scheduleEndTimeLabel;
+
+  /// No description provided for @scheduleEndTimeClear.
+  ///
+  /// In es, this message translates to:
+  /// **'Quitar hora de fin'**
+  String get scheduleEndTimeClear;
+
+  /// No description provided for @scheduleEndTimeAfterStart.
+  ///
+  /// In es, this message translates to:
+  /// **'La hora de fin tiene que ser posterior a la de inicio'**
+  String get scheduleEndTimeAfterStart;
+
+  /// No description provided for @scheduleEndTimeTooLong.
+  ///
+  /// In es, this message translates to:
+  /// **'El entrenamiento no puede durar más de 3 horas'**
+  String get scheduleEndTimeTooLong;
+
+  /// No description provided for @timeRangeSemantics.
+  ///
+  /// In es, this message translates to:
+  /// **'de {desde} a {hasta}'**
+  String timeRangeSemantics(String desde, String hasta);
+
+  /// No description provided for @schedulesShowInactive.
+  ///
+  /// In es, this message translates to:
+  /// **'Mostrar inactivos'**
+  String get schedulesShowInactive;
+
+  /// No description provided for @schedulesInactive.
+  ///
+  /// In es, this message translates to:
+  /// **'Inactivo'**
+  String get schedulesInactive;
+
+  /// No description provided for @schedulesAdd.
+  ///
+  /// In es, this message translates to:
+  /// **'Añadir horario'**
+  String get schedulesAdd;
+
+  /// No description provided for @schedulesTeamsWithout.
+  ///
+  /// In es, this message translates to:
+  /// **'Equipos sin horario'**
+  String get schedulesTeamsWithout;
+
+  /// No description provided for @schedulesAllCategories.
+  ///
+  /// In es, this message translates to:
+  /// **'Todas'**
+  String get schedulesAllCategories;
+
+  /// No description provided for @schedulesCategoryLabel.
+  ///
+  /// In es, this message translates to:
+  /// **'Categoría'**
+  String get schedulesCategoryLabel;
+
+  /// No description provided for @schedulesTeamLabel.
+  ///
+  /// In es, this message translates to:
+  /// **'Equipo'**
+  String get schedulesTeamLabel;
+
+  /// No description provided for @schedulesEmpty.
+  ///
+  /// In es, this message translates to:
+  /// **'Todavía no hay horarios en esta temporada'**
+  String get schedulesEmpty;
+
+  /// No description provided for @schedulesNoneThatDay.
+  ///
+  /// In es, this message translates to:
+  /// **'No hay horarios este día'**
+  String get schedulesNoneThatDay;
+
+  /// No description provided for @schedulesSaved.
+  ///
+  /// In es, this message translates to:
+  /// **'Horario guardado. El equipo recibirá el aviso en unos minutos.'**
+  String get schedulesSaved;
+
+  /// No description provided for @schedulesDeleted.
+  ///
+  /// In es, this message translates to:
+  /// **'Horario borrado. El equipo recibirá el aviso en unos minutos.'**
+  String get schedulesDeleted;
+
+  /// No description provided for @schedulesDayShort1.
+  ///
+  /// In es, this message translates to:
+  /// **'L'**
+  String get schedulesDayShort1;
+
+  /// No description provided for @schedulesDayShort2.
+  ///
+  /// In es, this message translates to:
+  /// **'M'**
+  String get schedulesDayShort2;
+
+  /// No description provided for @schedulesDayShort3.
+  ///
+  /// In es, this message translates to:
+  /// **'X'**
+  String get schedulesDayShort3;
+
+  /// No description provided for @schedulesDayShort4.
+  ///
+  /// In es, this message translates to:
+  /// **'J'**
+  String get schedulesDayShort4;
+
+  /// No description provided for @schedulesDayShort5.
+  ///
+  /// In es, this message translates to:
+  /// **'V'**
+  String get schedulesDayShort5;
+
+  /// No description provided for @schedulesDayShort6.
+  ///
+  /// In es, this message translates to:
+  /// **'S'**
+  String get schedulesDayShort6;
+
+  /// No description provided for @schedulesDayShort7.
+  ///
+  /// In es, this message translates to:
+  /// **'D'**
+  String get schedulesDayShort7;
 }
 
 class _AppLocalizationsDelegate
