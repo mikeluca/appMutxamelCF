@@ -1886,6 +1886,7 @@
   "scheduleEndTimeClear": "Quitar hora de fin",
   "scheduleEndTimeAfterStart": "La hora de fin tiene que ser posterior a la de inicio",
   "scheduleEndTimeTooLong": "El entrenamiento no puede durar más de 3 horas",
+  "scheduleOutOfRange": "Los entrenamientos del horario semanal son entre las 15:00 y las 23:00.",
   "timeRangeSemantics": "de {desde} a {hasta}",
   "@timeRangeSemantics": { "placeholders": { "desde": { "type": "String" }, "hasta": { "type": "String" } } },
   "schedulesShowInactive": "Mostrar inactivos",

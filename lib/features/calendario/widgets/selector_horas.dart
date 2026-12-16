@@ -51,6 +51,51 @@ String? errorHoraFin(AppLocalizations t, TimeOfDay inicio, TimeOfDay? fin) {
   return null;
 }
 
+/// La franja del **horario semanal** (no la de las sesiones sueltas ni la de editar una sesión): el inicio entre las 15:00 y
+/// las 22:59 y el fin, si lo hay, como muy tarde a las 23:00.
+const TimeOfDay inicioMinimoHorario = TimeOfDay(hour: 15, minute: 0);
+const TimeOfDay finMaximoHorario = TimeOfDay(hour: 23, minute: 0);
+
+int _minutosDe(TimeOfDay hora) => hora.hour * 60 + hora.minute;
+
+/// El error de la franja del horario semanal (el mismo criterio que el servidor): inicio antes de las 15:00 o a las 23:00 o
+/// más tarde, o fin después de las 23:00; null si está dentro.
+String? errorFranjaHorario(
+  AppLocalizations t,
+  TimeOfDay inicio,
+  TimeOfDay? fin,
+) {
+  final i = _minutosDe(inicio);
+
+  if (i < _minutosDe(inicioMinimoHorario) ||
+      i >= _minutosDe(finMaximoHorario)) {
+    return t.scheduleOutOfRange;
+  }
+
+  if (fin != null && _minutosDe(fin) > _minutosDe(finMaximoHorario)) {
+    return t.scheduleOutOfRange;
+  }
+
+  return null;
+}
+
+/// La hora de fin que se propone al elegir la de inicio: 90 minutos después. En el horario semanal se recorta a las 23:00 como
+/// máximo y, si el inicio es a las 22:59 o más tarde, no se propone ninguna.
+TimeOfDay? finPropuesto(TimeOfDay inicio, {bool franjaSemanal = false}) {
+  final propuesta = sumarMinutos(inicio, minutosPorDefecto);
+
+  if (!franjaSemanal) return propuesta;
+
+  if (_minutosDe(inicio) >= _minutosDe(finMaximoHorario) - 1) return null;
+
+  if (propuesta == null ||
+      _minutosDe(propuesta) > _minutosDe(finMaximoHorario)) {
+    return finMaximoHorario;
+  }
+
+  return propuesta;
+}
+
 /// "de 18:00 a 19:30" para el lector de pantalla; sin hora de fin, solo la hora.
 String textoFranjaAccesible(AppLocalizations t, String? hora, String? horaFin) {
   final fin = horaFin?.trim() ?? '';
@@ -103,6 +148,7 @@ class SelectorHoras extends StatefulWidget {
     required this.onChanged,
     required this.etiquetaHora,
     this.enabled = true,
+    this.franjaSemanal = false,
   });
 
   final TimeOfDay horaInicial;
@@ -110,6 +156,10 @@ class SelectorHoras extends StatefulWidget {
   final void Function(TimeOfDay hora, TimeOfDay? horaFin) onChanged;
   final String etiquetaHora;
   final bool enabled;
+
+  /// Aplica la franja del horario semanal (15:00–23:00): error si se sale, el selector se abre dentro de ella y la
+  /// propuesta de fin se recorta a las 23:00. Las sesiones sueltas y editar una sesión no la usan.
+  final bool franjaSemanal;
 
   @override
   State<SelectorHoras> createState() => _SelectorHorasState();
@@ -122,13 +172,20 @@ class _SelectorHorasState extends State<SelectorHoras> {
   AppLocalizations get _t => AppLocalizations.of(context);
 
   Future<void> _elegirHora() async {
-    final elegida = await showTimePicker(context: context, initialTime: _hora);
+    // En el horario semanal el selector se abre siempre en una hora de la franja
+    final fuera =
+        widget.franjaSemanal && errorFranjaHorario(_t, _hora, null) != null;
+
+    final elegida = await showTimePicker(
+      context: context,
+      initialTime: fuera ? inicioMinimoHorario : _hora,
+    );
 
     if (elegida == null) return;
 
     setState(() {
       _hora = elegida;
-      _fin ??= sumarMinutos(elegida, minutosPorDefecto);
+      _fin ??= finPropuesto(elegida, franjaSemanal: widget.franjaSemanal);
     });
 
     widget.onChanged(_hora, _fin);
@@ -137,7 +194,10 @@ class _SelectorHorasState extends State<SelectorHoras> {
   Future<void> _elegirFin() async {
     final elegida = await showTimePicker(
       context: context,
-      initialTime: _fin ?? sumarMinutos(_hora, minutosPorDefecto) ?? _hora,
+      initialTime:
+          _fin ??
+          finPropuesto(_hora, franjaSemanal: widget.franjaSemanal) ??
+          _hora,
     );
 
     if (elegida == null) return;
@@ -155,6 +215,9 @@ class _SelectorHorasState extends State<SelectorHoras> {
   Widget build(BuildContext context) {
     final t = _t;
     final error = errorHoraFin(t, _hora, _fin);
+    final errorFranja = widget.franjaSemanal
+        ? errorFranjaHorario(t, _hora, _fin)
+        : null;
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -171,6 +234,8 @@ class _SelectorHorasState extends State<SelectorHoras> {
                   decoration: InputDecoration(
                     labelText: widget.etiquetaHora,
                     border: const OutlineInputBorder(),
+                    errorText: errorFranja == null ? null : '',
+                    errorStyle: const TextStyle(height: 0, fontSize: 0),
                     suffixIcon: const Icon(Icons.access_time),
                   ),
                   child: Text(_hora.format(context)),
@@ -187,7 +252,7 @@ class _SelectorHorasState extends State<SelectorHoras> {
                   decoration: InputDecoration(
                     labelText: t.scheduleEndTimeLabel,
                     border: const OutlineInputBorder(),
-                    errorText: error == null ? null : '',
+                    errorText: error == null && errorFranja == null ? null : '',
                     errorStyle: const TextStyle(height: 0, fontSize: 0),
                     suffixIcon: _fin == null
                         ? const Icon(Icons.access_time)
@@ -204,6 +269,15 @@ class _SelectorHorasState extends State<SelectorHoras> {
             ),
           ],
         ),
+        if (errorFranja != null)
+          Padding(
+            padding: const EdgeInsets.only(top: 6),
+            child: Text(
+              errorFranja,
+              key: const ValueKey('error-franja-horario'),
+              style: const TextStyle(color: Colors.redAccent, fontSize: 12),
+            ),
+          ),
         if (error != null)
           Padding(
             padding: const EdgeInsets.only(top: 6),

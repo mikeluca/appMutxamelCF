@@ -103,8 +103,15 @@ class _HorarioFormDialogState extends State<HorarioFormDialog> {
     }
   }
 
+  /// Guardar se deshabilita mientras haya error en las horas (franja del horario semanal, fin posterior, máximo 3 h).
+  bool get _hayErrorDeHoras =>
+      errorFranjaHorario(_t, _hora, _horaFin) != null ||
+      errorHoraFin(_t, _hora, _horaFin) != null;
+
   Future<void> _guardar() async {
-    final errorFin = errorHoraFin(_t, _hora, _horaFin);
+    final errorFin =
+        errorFranjaHorario(_t, _hora, _horaFin) ??
+        errorHoraFin(_t, _hora, _horaFin);
 
     if (errorFin != null) {
       setState(() => _error = errorFin);
@@ -335,6 +342,7 @@ class _HorarioFormDialogState extends State<HorarioFormDialog> {
               horaFinInicial: _horaFin,
               etiquetaHora: t.weeklyScheduleTimeLabel,
               enabled: !_guardando,
+              franjaSemanal: true,
               onChanged: (hora, fin) => setState(() {
                 _hora = hora;
                 _horaFin = fin;
@@ -379,7 +387,7 @@ class _HorarioFormDialogState extends State<HorarioFormDialog> {
         ),
         FilledButton(
           key: const ValueKey('guardar-horario'),
-          onPressed: _guardando ? null : _guardar,
+          onPressed: _guardando || _hayErrorDeHoras ? null : _guardar,
           child: _guardando
               ? const SizedBox(
                   width: 18,

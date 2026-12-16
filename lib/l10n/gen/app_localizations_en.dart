@@ -5248,6 +5248,10 @@ class AppLocalizationsEn extends AppLocalizations {
       'A training session cannot last more than 3 hours';
 
   @override
+  String get scheduleOutOfRange =>
+      'Weekly schedule training sessions must be between 15:00 and 23:00.';
+
+  @override
   String timeRangeSemantics(String desde, String hasta) {
     return 'from $desde to $hasta';
   }

@@ -5291,6 +5291,10 @@ class AppLocalizationsEs extends AppLocalizations {
       'El entrenamiento no puede durar más de 3 horas';
 
   @override
+  String get scheduleOutOfRange =>
+      'Los entrenamientos del horario semanal son entre las 15:00 y las 23:00.';
+
+  @override
   String timeRangeSemantics(String desde, String hasta) {
     return 'de $desde a $hasta';
   }

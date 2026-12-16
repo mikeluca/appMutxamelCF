@@ -1872,6 +1872,7 @@
   "scheduleEndTimeClear": "Remove end time",
   "scheduleEndTimeAfterStart": "The end time must be after the start time",
   "scheduleEndTimeTooLong": "A training session cannot last more than 3 hours",
+  "scheduleOutOfRange": "Weekly schedule training sessions must be between 15:00 and 23:00.",
   "timeRangeSemantics": "from {desde} to {hasta}",
   "@timeRangeSemantics": { "placeholders": { "desde": { "type": "String" }, "hasta": { "type": "String" } } },
   "schedulesShowInactive": "Show inactive",

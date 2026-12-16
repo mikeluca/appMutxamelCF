@@ -1872,6 +1872,7 @@
   "scheduleEndTimeClear": "Llevar l'hora de fi",
   "scheduleEndTimeAfterStart": "L'hora de fi ha de ser posterior a la d'inici",
   "scheduleEndTimeTooLong": "L'entrenament no pot durar més de 3 hores",
+  "scheduleOutOfRange": "Els entrenaments de l'horari setmanal són entre les 15:00 i les 23:00.",
   "timeRangeSemantics": "de {desde} a {hasta}",
   "@timeRangeSemantics": { "placeholders": { "desde": { "type": "String" }, "hasta": { "type": "String" } } },
   "schedulesShowInactive": "Mostrar inactius",

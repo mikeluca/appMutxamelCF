@@ -9102,6 +9102,12 @@ abstract class AppLocalizations {
   /// **'El entrenamiento no puede durar más de 3 horas'**
   String get scheduleEndTimeTooLong;
 
+  /// No description provided for @scheduleOutOfRange.
+  ///
+  /// In es, this message translates to:
+  /// **'Los entrenamientos del horario semanal son entre las 15:00 y las 23:00.'**
+  String get scheduleOutOfRange;
+
   /// No description provided for @timeRangeSemantics.
   ///
   /// In es, this message translates to:
