@@ -7,6 +7,7 @@ import '../../calendario/model/horario_club_model.dart';
 import '../../calendario/model/horario_entrenamiento_model.dart';
 import '../../calendario/services/calendario_service.dart';
 import '../../calendario/widgets/horario_form_dialog.dart';
+import '../../calendario/widgets/selector_lugar_entrenamiento.dart';
 import '../../calendario/widgets/selector_horas.dart';
 
 /// Colores de las categorías (la misma paleta en toda la pantalla, en el orden del club).
@@ -152,6 +153,7 @@ class _HorariosClubPageState extends State<HorariosClubPage> {
                 hora: existente.hora,
                 horaFin: existente.horaFin,
                 lugar: existente.lugar,
+                observaciones: existente.observaciones,
                 activo: existente.activo,
               ),
         diaInicial: existente?.diaSemana ?? dia,
@@ -439,6 +441,7 @@ class _HorariosClubPageState extends State<HorariosClubPage> {
                           h.lugar!,
                           style: TextStyle(color: colors.onSurfaceVariant),
                         ),
+                      ObservacionesEntrenamientoTexto(h.observaciones),
                     ],
                   ),
                 ),

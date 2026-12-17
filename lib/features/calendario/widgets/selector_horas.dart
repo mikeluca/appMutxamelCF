@@ -8,6 +8,19 @@ String horaATexto(TimeOfDay hora) =>
     '${hora.hour.toString().padLeft(2, '0')}:'
     '${hora.minute.toString().padLeft(2, '0')}';
 
+/// El selector de hora del sistema siempre en 24 h (nunca AM/PM, vaya como vaya el idioma del móvil) y con la esfera.
+Future<TimeOfDay?> elegirHora24(BuildContext context, TimeOfDay inicial) {
+  return showTimePicker(
+    context: context,
+    initialTime: inicial,
+    initialEntryMode: TimePickerEntryMode.dial,
+    builder: (context, child) => MediaQuery(
+      data: MediaQuery.of(context).copyWith(alwaysUse24HourFormat: true),
+      child: child!,
+    ),
+  );
+}
+
 /// La hora de un "HH:mm" (o null si no se entiende).
 TimeOfDay? horaDeTexto(String? texto) {
   final partes = (texto ?? '').trim().split(':');
@@ -176,9 +189,9 @@ class _SelectorHorasState extends State<SelectorHoras> {
     final fuera =
         widget.franjaSemanal && errorFranjaHorario(_t, _hora, null) != null;
 
-    final elegida = await showTimePicker(
-      context: context,
-      initialTime: fuera ? inicioMinimoHorario : _hora,
+    final elegida = await elegirHora24(
+      context,
+      fuera ? inicioMinimoHorario : _hora,
     );
 
     if (elegida == null) return;
@@ -192,10 +205,9 @@ class _SelectorHorasState extends State<SelectorHoras> {
   }
 
   Future<void> _elegirFin() async {
-    final elegida = await showTimePicker(
-      context: context,
-      initialTime:
-          _fin ??
+    final elegida = await elegirHora24(
+      context,
+      _fin ??
           finPropuesto(_hora, franjaSemanal: widget.franjaSemanal) ??
           _hora,
     );
@@ -238,7 +250,7 @@ class _SelectorHorasState extends State<SelectorHoras> {
                     errorStyle: const TextStyle(height: 0, fontSize: 0),
                     suffixIcon: const Icon(Icons.access_time),
                   ),
-                  child: Text(_hora.format(context)),
+                  child: Text(horaATexto(_hora)),
                 ),
               ),
             ),
@@ -263,7 +275,7 @@ class _SelectorHorasState extends State<SelectorHoras> {
                             onPressed: widget.enabled ? _quitarFin : null,
                           ),
                   ),
-                  child: Text(_fin == null ? '' : _fin!.format(context)),
+                  child: Text(_fin == null ? '' : horaATexto(_fin!)),
                 ),
               ),
             ),

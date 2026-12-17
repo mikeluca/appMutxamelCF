@@ -24,6 +24,9 @@ class HorarioEntrenamientoModel {
   /// Formato "HH:mm"; opcional (los horarios antiguos no la tienen).
   final String? horaFin;
   final String? lugar;
+
+  /// Solo la manda el servidor al cuerpo técnico y a coordinación; para el resto es null.
+  final String? observaciones;
   final bool activo;
 
   const HorarioEntrenamientoModel({
@@ -34,6 +37,7 @@ class HorarioEntrenamientoModel {
     required this.hora,
     this.horaFin,
     this.lugar,
+    this.observaciones,
     required this.activo,
   });
 
@@ -46,6 +50,7 @@ class HorarioEntrenamientoModel {
       hora: json['hora'] as String? ?? '',
       horaFin: _horaOpcional(json['horaFin']),
       lugar: json['lugar'] as String?,
+      observaciones: _horaOpcional(json['observaciones']),
       activo: json['activo'] as bool? ?? true,
     );
   }

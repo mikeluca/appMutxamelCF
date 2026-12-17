@@ -9233,6 +9233,48 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'D'**
   String get schedulesDayShort7;
+
+  /// No description provided for @trainingPlaceOther.
+  ///
+  /// In es, this message translates to:
+  /// **'Otro…'**
+  String get trainingPlaceOther;
+
+  /// No description provided for @trainingPlaceOtherHint.
+  ///
+  /// In es, this message translates to:
+  /// **'Escribe el lugar'**
+  String get trainingPlaceOtherHint;
+
+  /// No description provided for @trainingPlaceNone.
+  ///
+  /// In es, this message translates to:
+  /// **'Sin lugar'**
+  String get trainingPlaceNone;
+
+  /// No description provided for @trainingNotesLabel.
+  ///
+  /// In es, this message translates to:
+  /// **'Observaciones'**
+  String get trainingNotesLabel;
+
+  /// No description provided for @trainingNotesHelpWeekly.
+  ///
+  /// In es, this message translates to:
+  /// **'Se copia a todos los entrenamientos de este horario. Solo lo ve el cuerpo técnico.'**
+  String get trainingNotesHelpWeekly;
+
+  /// No description provided for @trainingNotesHelpSession.
+  ///
+  /// In es, this message translates to:
+  /// **'Solo lo ve el cuerpo técnico.'**
+  String get trainingNotesHelpSession;
+
+  /// No description provided for @trainingNotesTooLong.
+  ///
+  /// In es, this message translates to:
+  /// **'Las observaciones no pueden pasar de 500 caracteres'**
+  String get trainingNotesTooLong;
 }
 
 class _AppLocalizationsDelegate

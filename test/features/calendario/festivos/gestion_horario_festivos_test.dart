@@ -64,6 +64,7 @@ class _ServicioFalso extends CalendarioService {
     String? hora,
     String? horaFin,
     String? lugar,
+    String? observaciones,
   }) async {
     if (errorAlCrear != null) throw errorAlCrear!;
 

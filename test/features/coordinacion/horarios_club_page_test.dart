@@ -19,6 +19,7 @@ HorarioClubModel _h(
   String hora, {
   String? fin,
   String? lugar,
+  String? observaciones,
   bool activo = true,
 }) => HorarioClubModel(
   id: id,
@@ -30,6 +31,7 @@ HorarioClubModel _h(
   hora: hora,
   horaFin: fin,
   lugar: lugar,
+  observaciones: observaciones,
   activo: activo,
 );
 
@@ -56,6 +58,7 @@ class _Servicio extends CalendarioService {
     required String hora,
     String? horaFin,
     String? lugar,
+    String? observaciones,
   }) async {
     creados.add({
       'equipoId': equipoId,

@@ -5360,4 +5360,27 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get schedulesDayShort7 => 'D';
+
+  @override
+  String get trainingPlaceOther => 'Otro…';
+
+  @override
+  String get trainingPlaceOtherHint => 'Escribe el lugar';
+
+  @override
+  String get trainingPlaceNone => 'Sin lugar';
+
+  @override
+  String get trainingNotesLabel => 'Observaciones';
+
+  @override
+  String get trainingNotesHelpWeekly =>
+      'Se copia a todos los entrenamientos de este horario. Solo lo ve el cuerpo técnico.';
+
+  @override
+  String get trainingNotesHelpSession => 'Solo lo ve el cuerpo técnico.';
+
+  @override
+  String get trainingNotesTooLong =>
+      'Las observaciones no pueden pasar de 500 caracteres';
 }

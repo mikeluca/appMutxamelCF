@@ -6,6 +6,7 @@ import '../model/horario_club_model.dart';
 import '../model/horario_entrenamiento_model.dart';
 import '../services/calendario_service.dart';
 import 'selector_horas.dart';
+import 'selector_lugar_entrenamiento.dart';
 
 /// Qué ha pasado al cerrar el formulario de horario.
 enum ResultadoHorarioForm { guardado, borrado }
@@ -47,8 +48,8 @@ class HorarioFormDialog extends StatefulWidget {
 }
 
 class _HorarioFormDialogState extends State<HorarioFormDialog> {
-  late final TextEditingController _lugarController;
-  final FocusNode _lugarFocus = FocusNode();
+  late final TextEditingController _observacionesController;
+  String? _lugar;
 
   late int _diaSemana;
   late TimeOfDay _hora;
@@ -69,7 +70,10 @@ class _HorarioFormDialogState extends State<HorarioFormDialog> {
 
     final horario = widget.horarioExistente;
 
-    _lugarController = TextEditingController(text: horario?.lugar ?? '');
+    _observacionesController = TextEditingController(
+      text: horario?.observaciones ?? '',
+    );
+    _lugar = horario?.lugar;
     _diaSemana = horario?.diaSemana ?? widget.diaInicial;
     _activo = horario?.activo ?? true;
     _equipoId = widget.equipoId ?? widget.equipos?.firstOrNull?.id;
@@ -79,8 +83,7 @@ class _HorarioFormDialogState extends State<HorarioFormDialog> {
 
   @override
   void dispose() {
-    _lugarController.dispose();
-    _lugarFocus.dispose();
+    _observacionesController.dispose();
     super.dispose();
   }
 
@@ -124,9 +127,10 @@ class _HorarioFormDialogState extends State<HorarioFormDialog> {
     });
 
     try {
-      final lugar = _lugarController.text.trim().isEmpty
-          ? null
-          : _lugarController.text.trim();
+      final lugar = _lugar;
+      final observaciones = observacionesParaEnviar(
+        _observacionesController.text,
+      );
       final fin = _horaFin == null ? null : horaATexto(_horaFin!);
 
       if (_esEdicion) {
@@ -136,6 +140,7 @@ class _HorarioFormDialogState extends State<HorarioFormDialog> {
           hora: horaATexto(_hora),
           horaFin: fin,
           lugar: lugar,
+          observaciones: observaciones,
           activo: _activo,
         );
       } else {
@@ -145,6 +150,7 @@ class _HorarioFormDialogState extends State<HorarioFormDialog> {
           hora: horaATexto(_hora),
           horaFin: fin,
           lugar: lugar,
+          observaciones: observaciones,
         );
       }
 
@@ -241,64 +247,6 @@ class _HorarioFormDialogState extends State<HorarioFormDialog> {
     );
   }
 
-  Widget _campoLugar() {
-    final t = _t;
-    final decoracion = InputDecoration(
-      labelText: t.weeklySchedulePlaceLabel,
-      border: const OutlineInputBorder(),
-    );
-
-    if (widget.lugares.isEmpty) {
-      return TextField(
-        key: const ValueKey('campo-lugar'),
-        controller: _lugarController,
-        enabled: !_guardando,
-        decoration: decoracion,
-      );
-    }
-
-    return RawAutocomplete<String>(
-      textEditingController: _lugarController,
-      focusNode: _lugarFocus,
-      optionsBuilder: (valor) {
-        final texto = valor.text.trim().toLowerCase();
-
-        return widget.lugares.where(
-          (l) => l.toLowerCase().contains(texto) && l.toLowerCase() != texto,
-        );
-      },
-      fieldViewBuilder: (context, controller, focus, onSubmitted) => TextField(
-        key: const ValueKey('campo-lugar'),
-        controller: controller,
-        focusNode: focus,
-        enabled: !_guardando,
-        decoration: decoracion,
-      ),
-      optionsViewBuilder: (context, onSelected, options) => Align(
-        alignment: Alignment.topLeft,
-        child: Material(
-          elevation: 4,
-          child: ConstrainedBox(
-            constraints: const BoxConstraints(maxHeight: 200, maxWidth: 260),
-            child: ListView(
-              padding: EdgeInsets.zero,
-              shrinkWrap: true,
-              children: [
-                for (final o in options)
-                  ListTile(
-                    key: ValueKey('sugerencia-lugar-$o'),
-                    dense: true,
-                    title: Text(o),
-                    onTap: () => onSelected(o),
-                  ),
-              ],
-            ),
-          ),
-        ),
-      ),
-    );
-  }
-
   @override
   Widget build(BuildContext context) {
     final t = _t;
@@ -350,7 +298,19 @@ class _HorarioFormDialogState extends State<HorarioFormDialog> {
               }),
             ),
             const SizedBox(height: 14),
-            _campoLugar(),
+            SelectorLugarEntrenamiento(
+              calendarioService: widget.calendarioService,
+              lugarInicial: widget.horarioExistente?.lugar,
+              sugerencias: widget.lugares,
+              enabled: !_guardando,
+              onChanged: (lugar) => _lugar = lugar,
+            ),
+            const SizedBox(height: 14),
+            CampoObservacionesEntrenamiento(
+              controller: _observacionesController,
+              ayuda: t.trainingNotesHelpWeekly,
+              enabled: !_guardando,
+            ),
             if (_esEdicion) ...[
               const SizedBox(height: 8),
               SwitchListTile(

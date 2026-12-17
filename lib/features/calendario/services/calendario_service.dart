@@ -6,6 +6,14 @@ import '../model/justificacion_falta_model.dart';
 import '../model/sesion_entrenamiento_model.dart';
 import '../model/temporada_model.dart';
 
+/// Los lugares de siempre, por si el servidor no contesta (el servidor manda la lista buena en
+/// `GET /api/app/lugares-entrenamiento`).
+const List<String> lugaresPredefinidosPorDefecto = [
+  'Polideportivo Mutxamel "Els Oms" Fútbol',
+  'Polideportivo Mutxamel "Els Oms" Fútbol Sala',
+  'Hogar Provincial de Alicante',
+];
+
 class CalendarioService {
   /// Temporada activa configurada por el club, o null si no hay
   /// ninguna marcada como activa (la vista que la use debe aplicar su
@@ -81,6 +89,7 @@ class CalendarioService {
     required String hora,
     String? horaFin,
     String? lugar,
+    String? observaciones,
   }) async {
     final data = await ApiClient.post(
       '/app/horarios-entrenamiento',
@@ -91,6 +100,7 @@ class CalendarioService {
         'hora': hora,
         'horaFin': horaFin,
         'lugar': lugar,
+        'observaciones': observaciones,
       },
     );
 
@@ -103,6 +113,7 @@ class CalendarioService {
     required String hora,
     String? horaFin,
     String? lugar,
+    String? observaciones,
     required bool activo,
   }) async {
     final data = await ApiClient.put(
@@ -113,11 +124,28 @@ class CalendarioService {
         'hora': hora,
         'horaFin': horaFin,
         'lugar': lugar,
+        'observaciones': observaciones,
         'activo': activo,
       },
     );
 
     return HorarioEntrenamientoModel.fromJson(data as Map<String, dynamic>);
+  }
+
+  /// Los lugares predefinidos del desplegable (los manda el servidor; sin red, la app usa los tres de siempre).
+  Future<List<String>> obtenerLugaresPredefinidos() async {
+    try {
+      final data = await ApiClient.get(
+        '/app/lugares-entrenamiento',
+        autenticado: true,
+      );
+      final lista = (data as Map<String, dynamic>)['predefinidos'] as List<dynamic>?;
+      final lugares = [for (final l in lista ?? []) l.toString()];
+
+      return lugares.isEmpty ? lugaresPredefinidosPorDefecto : lugares;
+    } catch (_) {
+      return lugaresPredefinidosPorDefecto;
+    }
   }
 
   /// El horario de todo el club (coordinador y ADMIN_APP; el resto, 403). Sin temporada, la activa.
@@ -170,6 +198,7 @@ class CalendarioService {
     String? hora,
     String? horaFin,
     String? lugar,
+    String? observaciones,
   }) async {
     final data = await ApiClient.post(
       '/app/sesiones-entrenamiento',
@@ -180,6 +209,7 @@ class CalendarioService {
         'hora': hora,
         'horaFin': horaFin,
         'lugar': lugar,
+        'observaciones': observaciones,
       },
     );
 
@@ -191,11 +221,17 @@ class CalendarioService {
     String? hora,
     String? horaFin,
     String? lugar,
+    String? observaciones,
   }) async {
     final data = await ApiClient.put(
       '/app/sesiones-entrenamiento/$sesionId',
       autenticado: true,
-      body: {'hora': hora, 'horaFin': horaFin, 'lugar': lugar},
+      body: {
+        'hora': hora,
+        'horaFin': horaFin,
+        'lugar': lugar,
+        'observaciones': observaciones,
+      },
     );
 
     return SesionEntrenamientoModel.fromJson(data as Map<String, dynamic>);

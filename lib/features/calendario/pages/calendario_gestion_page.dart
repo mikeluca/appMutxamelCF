@@ -16,6 +16,7 @@ import '../model/sesion_entrenamiento_model.dart';
 import '../services/calendario_service.dart';
 import '../widgets/calendario_mensual.dart';
 import '../widgets/horario_form_dialog.dart';
+import '../widgets/selector_lugar_entrenamiento.dart';
 import '../widgets/selector_horas.dart';
 
 /// Gestión del calendario de un equipo (vista de entrenador/coordinador):
@@ -523,6 +524,7 @@ class _CalendarioGestionPageState extends State<CalendarioGestionPage> {
                       ),
                     ),
                   ],
+                  ObservacionesEntrenamientoTexto(horario.observaciones),
                 ],
               ),
             ),
@@ -693,6 +695,8 @@ class _CalendarioGestionPageState extends State<CalendarioGestionPage> {
                       ],
                     ),
                   ],
+                  if (item.esEntrenamiento)
+                    ObservacionesEntrenamientoTexto(item.sesion?.observaciones),
                   if (item.cancelado &&
                       (item.sesion?.motivoCancelacion?.trim().isNotEmpty ??
                           false)) ...[
@@ -830,7 +834,8 @@ class _SesionEditDialog extends StatefulWidget {
 }
 
 class _SesionEditDialogState extends State<_SesionEditDialog> {
-  late final TextEditingController _lugarController;
+  late final TextEditingController _observacionesController;
+  String? _lugar;
   late TimeOfDay _hora;
   TimeOfDay? _horaFin;
 
@@ -843,7 +848,10 @@ class _SesionEditDialogState extends State<_SesionEditDialog> {
   void initState() {
     super.initState();
 
-    _lugarController = TextEditingController(text: widget.sesion.lugar ?? '');
+    _observacionesController = TextEditingController(
+      text: widget.sesion.observaciones ?? '',
+    );
+    _lugar = widget.sesion.lugar;
 
     _hora =
         horaDeTexto(widget.sesion.hora) ?? const TimeOfDay(hour: 18, minute: 0);
@@ -852,7 +860,7 @@ class _SesionEditDialogState extends State<_SesionEditDialog> {
 
   @override
   void dispose() {
-    _lugarController.dispose();
+    _observacionesController.dispose();
     super.dispose();
   }
 
@@ -872,15 +880,14 @@ class _SesionEditDialogState extends State<_SesionEditDialog> {
     try {
       final hora = horaATexto(_hora);
 
-      final lugar = _lugarController.text.trim().isEmpty
-          ? null
-          : _lugarController.text.trim();
+      final lugar = _lugar;
 
       await widget.calendarioService.actualizarSesion(
         sesionId: widget.sesion.id,
         hora: hora,
         horaFin: _horaFin == null ? null : horaATexto(_horaFin!),
         lugar: lugar,
+        observaciones: observacionesParaEnviar(_observacionesController.text),
       );
 
       if (!mounted) return;
@@ -916,13 +923,17 @@ class _SesionEditDialogState extends State<_SesionEditDialog> {
               }),
             ),
             const SizedBox(height: 14),
-            TextField(
-              controller: _lugarController,
+            SelectorLugarEntrenamiento(
+              calendarioService: widget.calendarioService,
+              lugarInicial: widget.sesion.lugar,
               enabled: !_guardando,
-              decoration: InputDecoration(
-                labelText: _t.weeklySchedulePlaceLabel,
-                border: const OutlineInputBorder(),
-              ),
+              onChanged: (lugar) => _lugar = lugar,
+            ),
+            const SizedBox(height: 14),
+            CampoObservacionesEntrenamiento(
+              controller: _observacionesController,
+              ayuda: _t.trainingNotesHelpSession,
+              enabled: !_guardando,
             ),
             if (_error != null) ...[
               const SizedBox(height: 12),
@@ -976,7 +987,9 @@ class _SesionSueltaDialog extends StatefulWidget {
 }
 
 class _SesionSueltaDialogState extends State<_SesionSueltaDialog> {
-  final TextEditingController _lugarController = TextEditingController();
+  final TextEditingController _observacionesController =
+      TextEditingController();
+  String? _lugar;
   late DateTime _fecha;
   TimeOfDay _hora = const TimeOfDay(hour: 18, minute: 0);
   TimeOfDay? _horaFin;
@@ -997,7 +1010,7 @@ class _SesionSueltaDialogState extends State<_SesionSueltaDialog> {
 
   @override
   void dispose() {
-    _lugarController.dispose();
+    _observacionesController.dispose();
     super.dispose();
   }
 
@@ -1067,14 +1080,15 @@ class _SesionSueltaDialogState extends State<_SesionSueltaDialog> {
 
     try {
       final hora = horaATexto(_hora);
-      final lugar = _lugarController.text.trim();
+      final lugar = _lugar;
 
       await widget.calendarioService.crearSesion(
         equipoId: widget.equipoId,
         fecha: _fecha,
         hora: hora,
         horaFin: _horaFin == null ? null : horaATexto(_horaFin!),
-        lugar: lugar.isEmpty ? null : lugar,
+        lugar: lugar,
+        observaciones: observacionesParaEnviar(_observacionesController.text),
       );
 
       if (!mounted) return;
@@ -1137,13 +1151,16 @@ class _SesionSueltaDialogState extends State<_SesionSueltaDialog> {
               }),
             ),
             const SizedBox(height: 14),
-            TextField(
-              controller: _lugarController,
+            SelectorLugarEntrenamiento(
+              calendarioService: widget.calendarioService,
               enabled: !_guardando,
-              decoration: InputDecoration(
-                labelText: _t.weeklySchedulePlaceLabel,
-                border: const OutlineInputBorder(),
-              ),
+              onChanged: (lugar) => _lugar = lugar,
+            ),
+            const SizedBox(height: 14),
+            CampoObservacionesEntrenamiento(
+              controller: _observacionesController,
+              ayuda: _t.trainingNotesHelpSession,
+              enabled: !_guardando,
             ),
             if (_error != null) ...[
               const SizedBox(height: 12),

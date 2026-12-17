@@ -1894,5 +1894,12 @@
   "schedulesDayShort4": "T",
   "schedulesDayShort5": "F",
   "schedulesDayShort6": "S",
-  "schedulesDayShort7": "S"
+  "schedulesDayShort7": "S",
+  "trainingPlaceOther": "Other…",
+  "trainingPlaceOtherHint": "Type the place",
+  "trainingPlaceNone": "No place",
+  "trainingNotesLabel": "Notes",
+  "trainingNotesHelpWeekly": "Copied to every training session of this schedule. Only the coaching staff can see it.",
+  "trainingNotesHelpSession": "Only the coaching staff can see it.",
+  "trainingNotesTooLong": "Notes cannot be longer than 500 characters"
 }

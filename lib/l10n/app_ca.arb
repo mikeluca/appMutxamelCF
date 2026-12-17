@@ -1894,5 +1894,12 @@
   "schedulesDayShort4": "Dj",
   "schedulesDayShort5": "Dv",
   "schedulesDayShort6": "Ds",
-  "schedulesDayShort7": "Dg"
+  "schedulesDayShort7": "Dg",
+  "trainingPlaceOther": "Altre…",
+  "trainingPlaceOtherHint": "Escriu el lloc",
+  "trainingPlaceNone": "Sense lloc",
+  "trainingNotesLabel": "Observacions",
+  "trainingNotesHelpWeekly": "Es copia a tots els entrenaments d'aquest horari. Només ho veu el cos tècnic.",
+  "trainingNotesHelpSession": "Només ho veu el cos tècnic.",
+  "trainingNotesTooLong": "Les observacions no poden passar de 500 caràcters"
 }

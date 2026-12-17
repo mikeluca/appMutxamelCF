@@ -15,6 +15,7 @@ class HorarioClubModel {
   final String hora;
   final String? horaFin;
   final String? lugar;
+  final String? observaciones;
   final bool activo;
 
   const HorarioClubModel({
@@ -27,6 +28,7 @@ class HorarioClubModel {
     required this.hora,
     this.horaFin,
     this.lugar,
+    this.observaciones,
     required this.activo,
   });
 
@@ -47,6 +49,7 @@ class HorarioClubModel {
       hora: json['hora']?.toString() ?? '',
       horaFin: opcional(json['horaFin']),
       lugar: opcional(json['lugar']),
+      observaciones: opcional(json['observaciones']),
       activo: json['activo'] as bool? ?? true,
     );
   }

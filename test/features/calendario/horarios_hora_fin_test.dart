@@ -45,6 +45,7 @@ class _Servicio extends CalendarioService {
     required String hora,
     String? horaFin,
     String? lugar,
+    String? observaciones,
   }) async {
     enviados.add({'accion': 'crear', 'hora': hora, 'horaFin': horaFin});
 
@@ -66,6 +67,7 @@ class _Servicio extends CalendarioService {
     required String hora,
     String? horaFin,
     String? lugar,
+    String? observaciones,
     required bool activo,
   }) async {
     enviados.add({'accion': 'editar', 'hora': hora, 'horaFin': horaFin});

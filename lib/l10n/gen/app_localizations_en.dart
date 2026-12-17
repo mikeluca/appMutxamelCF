@@ -5318,4 +5318,27 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get schedulesDayShort7 => 'S';
+
+  @override
+  String get trainingPlaceOther => 'Other…';
+
+  @override
+  String get trainingPlaceOtherHint => 'Type the place';
+
+  @override
+  String get trainingPlaceNone => 'No place';
+
+  @override
+  String get trainingNotesLabel => 'Notes';
+
+  @override
+  String get trainingNotesHelpWeekly =>
+      'Copied to every training session of this schedule. Only the coaching staff can see it.';
+
+  @override
+  String get trainingNotesHelpSession => 'Only the coaching staff can see it.';
+
+  @override
+  String get trainingNotesTooLong =>
+      'Notes cannot be longer than 500 characters';
 }

@@ -1908,5 +1908,12 @@
   "schedulesDayShort4": "J",
   "schedulesDayShort5": "V",
   "schedulesDayShort6": "S",
-  "schedulesDayShort7": "D"
+  "schedulesDayShort7": "D",
+  "trainingPlaceOther": "Otro…",
+  "trainingPlaceOtherHint": "Escribe el lugar",
+  "trainingPlaceNone": "Sin lugar",
+  "trainingNotesLabel": "Observaciones",
+  "trainingNotesHelpWeekly": "Se copia a todos los entrenamientos de este horario. Solo lo ve el cuerpo técnico.",
+  "trainingNotesHelpSession": "Solo lo ve el cuerpo técnico.",
+  "trainingNotesTooLong": "Las observaciones no pueden pasar de 500 caracteres"
 }

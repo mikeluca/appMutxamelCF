@@ -5351,4 +5351,27 @@ class AppLocalizationsCa extends AppLocalizations {
 
   @override
   String get schedulesDayShort7 => 'Dg';
+
+  @override
+  String get trainingPlaceOther => 'Altre…';
+
+  @override
+  String get trainingPlaceOtherHint => 'Escriu el lloc';
+
+  @override
+  String get trainingPlaceNone => 'Sense lloc';
+
+  @override
+  String get trainingNotesLabel => 'Observacions';
+
+  @override
+  String get trainingNotesHelpWeekly =>
+      'Es copia a tots els entrenaments d\'aquest horari. Només ho veu el cos tècnic.';
+
+  @override
+  String get trainingNotesHelpSession => 'Només ho veu el cos tècnic.';
+
+  @override
+  String get trainingNotesTooLong =>
+      'Les observacions no poden passar de 500 caràcters';
 }

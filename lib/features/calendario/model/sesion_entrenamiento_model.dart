@@ -23,6 +23,9 @@ class SesionEntrenamientoModel {
   final String? horaFin;
   final String? lugar;
 
+  /// Solo la manda el servidor al cuerpo técnico y a coordinación; para el resto es null.
+  final String? observaciones;
+
   /// "PROGRAMADA" | "CANCELADA".
   final String estado;
 
@@ -60,6 +63,7 @@ class SesionEntrenamientoModel {
     this.hora,
     this.horaFin,
     this.lugar,
+    this.observaciones,
     required this.estado,
     this.justificado = false,
     this.motivoJustificacion,
@@ -79,6 +83,7 @@ class SesionEntrenamientoModel {
       hora: json['hora'] as String?,
       horaFin: _horaFinDeJson(json['horaFin']),
       lugar: json['lugar'] as String?,
+      observaciones: _horaFinDeJson(json['observaciones']),
       estado: json['estado'] as String? ?? 'PROGRAMADA',
       justificado: json['justificado'] as bool? ?? false,
       motivoJustificacion: json['motivoJustificacion'] as String?,

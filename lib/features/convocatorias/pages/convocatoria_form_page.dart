@@ -17,6 +17,7 @@ import '../../matches/services/justificacion_partido_service.dart';
 import '../../matches/services/match_service.dart';
 import '../../teams/models/player_model.dart';
 import '../../teams/services/team_services.dart';
+import '../../calendario/widgets/selector_horas.dart';
 import '../model/convocatoria_model.dart';
 import '../model/equipacion_model.dart';
 import '../services/convocatoria_service.dart';
@@ -333,10 +334,7 @@ class _ConvocatoriaFormPageState extends State<ConvocatoriaFormPage> {
   }
 
   Future<void> _seleccionarHoraConvocatoria() async {
-    final hora = await showTimePicker(
-      context: context,
-      initialTime: _horaConvocatoria,
-    );
+    final hora = await elegirHora24(context, _horaConvocatoria);
 
     if (hora == null) return;
 
@@ -785,7 +783,7 @@ class _ConvocatoriaFormPageState extends State<ConvocatoriaFormPage> {
           border: const OutlineInputBorder(),
           prefixIcon: const Icon(Icons.access_time),
         ),
-        child: Text(hora.format(context), style: const TextStyle(fontSize: 16)),
+        child: Text(horaATexto(hora), style: const TextStyle(fontSize: 16)),
       ),
     );
   }
