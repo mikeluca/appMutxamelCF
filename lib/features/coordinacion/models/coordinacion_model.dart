@@ -6,6 +6,12 @@ DateTime? _fecha(Object? valor) {
 
 int _entero(Object? valor) => (valor as num?)?.toInt() ?? 0;
 
+String? _textoOpcional(Object? valor) {
+  final texto = valor?.toString().trim();
+
+  return texto == null || texto.isEmpty ? null : texto;
+}
+
 /// Qué se recuerda al entrenador desde el panel (el "tipo" del POST).
 const String tipoRecordatorioConvocatoria = 'CONVOCATORIA';
 const String tipoRecordatorioResultado = 'RESULTADO';
@@ -69,10 +75,17 @@ class EquipoPanelModel {
   final String equipo;
   final int? jornada;
 
+  /// Descansa porque su rival se ha retirado (el partido no se juega); [rival] es entonces el nombre del rival sin el
+  /// "(Retirado)", o null si no se conoce. En los descansos de la FFCV: false y null.
+  final bool rivalRetirado;
+  final String? rival;
+
   const EquipoPanelModel({
     required this.equipoId,
     required this.equipo,
     this.jornada,
+    this.rivalRetirado = false,
+    this.rival,
   });
 
   factory EquipoPanelModel.fromJson(Map<String, dynamic> json) {
@@ -80,13 +93,15 @@ class EquipoPanelModel {
       equipoId: _entero(json['equipoId']),
       equipo: json['equipo']?.toString() ?? '',
       jornada: (json['jornada'] as num?)?.toInt(),
+      rivalRetirado: json['rivalRetirado'] as bool? ?? false,
+      rival: _textoOpcional(json['rival']),
     );
   }
 }
 
 /// Respuesta de GET /app/coordinacion/fin-de-semana.
 class FinDeSemanaModel {
-  /// Viernes y domingo del fin de semana consultado.
+  /// Viernes y lunes del fin de semana consultado (de viernes a lunes).
   final DateTime desde;
   final DateTime hasta;
   final List<PartidoPanelModel> sinConvocatoria;

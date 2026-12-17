@@ -3,7 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../../l10n/gen/app_localizations.dart';
 import '../utils/fin_de_semana_imagenes.dart';
 
-/// Las flechas anterior/siguiente con el fin de semana (viernes - domingo), como en el panel Fin de semana.
+/// Las flechas anterior/siguiente con el fin de semana (viernes - lunes), como en el panel Fin de semana.
 class SelectorFinDeSemana extends StatelessWidget {
   /// El viernes del fin de semana que se está viendo.
   final DateTime viernes;
@@ -18,7 +18,7 @@ class SelectorFinDeSemana extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final t = AppLocalizations.of(context);
-    final domingo = desplazarDias(viernes, 2);
+    final lunes = lunesDeFinDeSemana(viernes);
 
     return Row(
       children: [
@@ -30,7 +30,7 @@ class SelectorFinDeSemana extends StatelessWidget {
         ),
         Expanded(
           child: Text(
-            '${fechaCortaImagenes(viernes)} - ${fechaCortaImagenes(domingo)}',
+            '${fechaCortaImagenes(viernes)} - ${fechaCortaImagenes(lunes)}',
             key: const ValueKey('selector-fecha'),
             textAlign: TextAlign.center,
             style: TextStyle(

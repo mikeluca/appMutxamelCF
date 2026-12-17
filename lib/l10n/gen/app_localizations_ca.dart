@@ -2299,6 +2299,12 @@ class AppLocalizationsCa extends AppLocalizations {
   }
 
   @override
+  String get opponentWithdrawn => 'Rival retirat';
+
+  @override
+  String get ffcvOpponentWithdrawn => 'Rival retirat: no es juga';
+
+  @override
   String weekendRound(int jornada) {
     return 'Jornada $jornada';
   }

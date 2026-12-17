@@ -846,6 +846,8 @@
   "@weekendDelayDays": {
     "placeholders": { "count": { "type": "int" } }
   },
+  "opponentWithdrawn": "Opponent withdrawn",
+  "ffcvOpponentWithdrawn": "Opponent withdrawn: the match is not played",
   "weekendRound": "Round {jornada}",
   "@weekendRound": {
     "placeholders": { "jornada": { "type": "int" } }

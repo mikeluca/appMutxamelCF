@@ -44,7 +44,7 @@ class _FakeCoordinacion extends CoordinacionService {
 
     return FinDeSemanaModel(
       desde: base,
-      hasta: DateTime(base.year, base.month, base.day + 2),
+      hasta: DateTime(base.year, base.month, base.day + 3),
       sinConvocatoria: finDeSemana.sinConvocatoria,
       resultadosPendientes: finDeSemana.resultadosPendientes,
       descansan: finDeSemana.descansan,
@@ -113,7 +113,7 @@ PartidoPanelModel _partido(
 
 FinDeSemanaModel _panel({bool vacio = false}) => FinDeSemanaModel(
   desde: DateTime(2026, 10, 23),
-  hasta: DateTime(2026, 10, 25),
+  hasta: DateTime(2026, 10, 26),
   sinConvocatoria: vacio ? [] : [_partido(2, 'Cadete A', 'Pego')],
   resultadosPendientes: vacio
       ? []
@@ -186,7 +186,7 @@ void main() {
       );
       await tester.pumpAndSettle();
 
-      expect(find.text('23/10/2026 - 25/10/2026'), findsOneWidget);
+      expect(find.text('23/10/2026 - 26/10/2026'), findsOneWidget);
 
       for (final seccion in [
         'Sin convocatoria',
@@ -209,6 +209,44 @@ void main() {
       expect(find.text('Todo al día'), findsNothing);
     });
 
+    testWidgets('un descanso por rival retirado lo dice bajo el equipo y el '
+        'de la FFCV sigue con su jornada', (tester) async {
+      _pantallaGrande(tester);
+
+      final servicio = _FakeCoordinacion()
+        ..finDeSemana = FinDeSemanaModel.fromJson(<String, dynamic>{
+          'desde': '2026-10-23',
+          'hasta': '2026-10-26',
+          'sinConvocatoria': [],
+          'resultadosPendientes': [],
+          'descansan': [
+            {'equipoId': 4, 'equipo': 'Alevín A', 'jornada': 8},
+            {
+              'equipoId': 5,
+              'equipo': 'Cadete A',
+              'jornada': null,
+              'rivalRetirado': true,
+              'rival': 'C.D. Ejemplo',
+            },
+            {
+              'equipoId': 6,
+              'equipo': 'Infantil A',
+              'rivalRetirado': true,
+              'rival': null,
+            },
+          ],
+          'sinPartido': [],
+          'resumen': <String, dynamic>{},
+        });
+
+      await tester.pumpWidget(_app(FinDeSemanaPage(servicio: servicio)));
+      await tester.pumpAndSettle();
+
+      expect(find.text('Jornada 8'), findsOneWidget);
+      expect(find.text('Rival retirado · C.D. Ejemplo'), findsOneWidget);
+      expect(find.text('Rival retirado'), findsOneWidget);
+    });
+
     testWidgets('ya no lleva "Imágenes para redes": eso es de Directo y RRSS', (
       tester,
     ) async {
@@ -228,7 +266,7 @@ void main() {
       expect(find.byKey(const ValueKey('generar-RESULTADOS')), findsNothing);
       // El resto del panel sigue igual
       expect(find.text('Sin convocatoria'), findsOneWidget);
-      expect(find.text('23/10/2026 - 25/10/2026'), findsOneWidget);
+      expect(find.text('23/10/2026 - 26/10/2026'), findsOneWidget);
     });
 
     testWidgets('las secciones se pliegan', (tester) async {
@@ -279,14 +317,14 @@ void main() {
       await tester.tap(find.byTooltip('Fin de semana anterior'));
       await tester.pumpAndSettle();
 
-      expect(find.text('16/10/2026 - 18/10/2026'), findsOneWidget);
+      expect(find.text('16/10/2026 - 19/10/2026'), findsOneWidget);
 
       await tester.tap(find.byTooltip('Fin de semana siguiente'));
       await tester.pumpAndSettle();
       await tester.tap(find.byTooltip('Fin de semana siguiente'));
       await tester.pumpAndSettle();
 
-      expect(find.text('30/10/2026 - 01/11/2026'), findsOneWidget);
+      expect(find.text('30/10/2026 - 02/11/2026'), findsOneWidget);
       expect(servicio.fechasPedidas, [
         null,
         DateTime(2026, 10, 16),
@@ -830,6 +868,8 @@ void main() {
     expect(panel.sinConvocatoria.single.local, isFalse);
     expect(panel.sinConvocatoria.single.dia, DateTime(2026, 10, 24));
     expect(panel.descansan.single.jornada, 8);
+    expect(panel.descansan.single.rivalRetirado, isFalse);
+    expect(panel.descansan.single.rival, isNull);
     expect(panel.ultimaImportacionFfcv, DateTime(2026, 10, 21, 8, 30));
     expect(panel.todoAlDia, isFalse);
   });

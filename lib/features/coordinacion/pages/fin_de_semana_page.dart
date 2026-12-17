@@ -267,7 +267,13 @@ class _FinDeSemanaPageState extends State<FinDeSemanaPage> {
               for (final e in datos.descansan)
                 ListTile(
                   title: Text(e.equipo),
-                  subtitle: e.jornada == null
+                  subtitle: e.rivalRetirado
+                      ? Text(
+                          e.rival == null || e.rival!.isEmpty
+                              ? _t.opponentWithdrawn
+                              : '${_t.opponentWithdrawn} · ${e.rival}',
+                        )
+                      : e.jornada == null
                       ? null
                       : Text(_t.weekendRound(e.jornada!)),
                 ),

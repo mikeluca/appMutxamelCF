@@ -3,7 +3,7 @@ import '../models/coordinacion_model.dart';
 
 /// Paneles de coordinación (solo COORDINADOR y ADMIN_APP).
 class CoordinacionService {
-  /// El fin de semana de [fecha] (el servidor elige el viernes-domingo de
+  /// El fin de semana de [fecha] (el servidor elige el viernes-lunes de
   /// referencia); sin fecha, el de hoy.
   Future<FinDeSemanaModel> obtenerFinDeSemana({DateTime? fecha}) async {
     final consulta = fecha == null ? '' : '?fecha=${_fechaApi(fecha)}';

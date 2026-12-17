@@ -2310,6 +2310,12 @@ class AppLocalizationsEs extends AppLocalizations {
   }
 
   @override
+  String get opponentWithdrawn => 'Rival retirado';
+
+  @override
+  String get ffcvOpponentWithdrawn => 'Rival retirado: no se juega';
+
+  @override
   String weekendRound(int jornada) {
     return 'Jornada $jornada';
   }

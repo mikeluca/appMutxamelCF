@@ -53,6 +53,9 @@ class FilaFfcvModel {
   final String? equipoNombre;
   final List<String> cambios;
 
+  /// El rival se ha retirado ("Nombre (Retirado)"): el partido se importa pero no se juega.
+  final bool rivalRetirado;
+
   const FilaFfcvModel({
     this.fecha,
     this.competicion = '',
@@ -66,6 +69,7 @@ class FilaFfcvModel {
     this.equipoId,
     this.equipoNombre,
     this.cambios = const [],
+    this.rivalRetirado = false,
   });
 
   /// El grupo de la FFCV: las filas con la misma competición y letra comparten el equipo que se les asigne.
@@ -96,6 +100,7 @@ class FilaFfcvModel {
       equipoId: _entero(json['equipoId']),
       equipoNombre: json['equipoNombre']?.toString(),
       cambios: _textos(json['cambios']),
+      rivalRetirado: json['rivalRetirado'] as bool? ?? false,
     );
   }
 }

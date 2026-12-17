@@ -4123,6 +4123,18 @@ abstract class AppLocalizations {
   /// **'{count, plural, =0{Hoy} one{Hace {count} día} other{Hace {count} días}}'**
   String weekendDelayDays(int count);
 
+  /// No description provided for @opponentWithdrawn.
+  ///
+  /// In es, this message translates to:
+  /// **'Rival retirado'**
+  String get opponentWithdrawn;
+
+  /// No description provided for @ffcvOpponentWithdrawn.
+  ///
+  /// In es, this message translates to:
+  /// **'Rival retirado: no se juega'**
+  String get ffcvOpponentWithdrawn;
+
   /// No description provided for @weekendRound.
   ///
   /// In es, this message translates to:

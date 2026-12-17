@@ -9,18 +9,27 @@ DateTime viernesReciente(DateTime hoy) {
   return DateTime(dia.year, dia.month, dia.day - atras);
 }
 
-/// El fin de semana (su viernes) con el que abre la pestaña Previa: el que viene; de viernes a domingo, el actual.
+/// true de viernes a lunes (el fin de semana del club).
+bool _estaEnFinDeSemana(DateTime hoy) {
+  final dia = _soloDia(hoy).weekday;
+
+  return dia >= DateTime.friday || dia == DateTime.monday;
+}
+
+/// El fin de semana (su viernes) con el que abre la pestaña Previa. El fin de semana es de viernes a LUNES (igual que en el
+/// servidor): de viernes a lunes abre el actual; de martes a jueves, el que viene.
 DateTime viernesPorDefectoPrevia(DateTime hoy) {
   final reciente = viernesReciente(hoy);
-  final enFinDeSemana = _soloDia(hoy).weekday >= DateTime.friday;
+  final enFinDeSemana = _estaEnFinDeSemana(hoy);
 
   return enFinDeSemana
       ? reciente
       : DateTime(reciente.year, reciente.month, reciente.day + 7);
 }
 
-/// El fin de semana (su viernes) con el que abre la pestaña Resultados: el último que ha terminado (de viernes a
-/// domingo el actual aún no ha terminado, así que es el anterior).
+/// El fin de semana (su viernes) con el que abre la pestaña Resultados: de lunes a jueves, el último viernes (el lunes es el
+/// último día del fin de semana en curso, el de los resultados que se recuerdan a las 9:00; de martes a jueves, el que
+/// acaba de terminar); de viernes a domingo el actual aún no ha terminado, así que es el anterior.
 DateTime viernesPorDefectoResultados(DateTime hoy) {
   final reciente = viernesReciente(hoy);
   final enFinDeSemana = _soloDia(hoy).weekday >= DateTime.friday;
@@ -30,12 +39,13 @@ DateTime viernesPorDefectoResultados(DateTime hoy) {
       : reciente;
 }
 
-/// true si el fin de semana que empieza ese viernes ya ha terminado (pasó su domingo).
-bool finDeSemanaTerminado(DateTime viernes, DateTime hoy) {
-  final domingo = DateTime(viernes.year, viernes.month, viernes.day + 2);
+/// El lunes que cierra el fin de semana que empieza ese viernes (viernes + 3).
+DateTime lunesDeFinDeSemana(DateTime viernes) =>
+    DateTime(viernes.year, viernes.month, viernes.day + 3);
 
-  return _soloDia(hoy).isAfter(domingo);
-}
+/// true si el fin de semana que empieza ese viernes ya ha terminado (pasó su LUNES).
+bool finDeSemanaTerminado(DateTime viernes, DateTime hoy) =>
+    _soloDia(hoy).isAfter(lunesDeFinDeSemana(viernes));
 
 /// El viernes siguiente o anterior (por días de calendario: sumar 7 días no se desfasa al cambiar la hora).
 DateTime desplazarSemanas(DateTime viernes, int semanas) =>

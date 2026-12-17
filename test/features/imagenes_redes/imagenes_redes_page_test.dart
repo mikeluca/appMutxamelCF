@@ -60,31 +60,49 @@ void main() {
   group('fin de semana por defecto', () {
     DateTime d(int dia) => DateTime(2026, 11, dia);
 
-    test('Previa: el que viene; de viernes a domingo, el actual', () {
-      expect(viernesPorDefectoPrevia(d(16)), d(20)); // lunes
+    // El fin de semana del club es de viernes a LUNES: viernes 20, sábado 21, domingo 22 y lunes 23.
+    test('Previa: de viernes a lunes el actual; de martes a jueves, el que '
+        'viene', () {
+      expect(viernesPorDefectoPrevia(d(16)), d(13)); // lunes: el actual
+      expect(viernesPorDefectoPrevia(d(17)), d(20)); // martes
       expect(viernesPorDefectoPrevia(d(18)), d(20)); // miércoles
       expect(viernesPorDefectoPrevia(d(19)), d(20)); // jueves
       expect(viernesPorDefectoPrevia(d(20)), d(20)); // viernes
       expect(viernesPorDefectoPrevia(d(21)), d(20)); // sábado
       expect(viernesPorDefectoPrevia(d(22)), d(20)); // domingo
-      expect(viernesPorDefectoPrevia(d(23)), d(27)); // lunes siguiente
+      expect(viernesPorDefectoPrevia(d(23)), d(20)); // lunes: el actual
+      expect(viernesPorDefectoPrevia(d(24)), d(27)); // martes: el siguiente
     });
 
-    test('Resultados: el último que ha terminado', () {
-      expect(viernesPorDefectoResultados(d(16)), d(13)); // lunes
+    test('Resultados: de lunes a jueves el último viernes (el lunes es el '
+        'último día del fin de semana en curso); de viernes a domingo, el '
+        'anterior', () {
+      expect(viernesPorDefectoResultados(d(16)), d(13)); // lunes: el en curso
+      expect(
+        viernesPorDefectoResultados(d(17)),
+        d(13),
+      ); // martes: el recién terminado
       expect(viernesPorDefectoResultados(d(19)), d(13)); // jueves
       expect(
         viernesPorDefectoResultados(d(20)),
         d(13),
-      ); // viernes: aún no ha terminado
+      ); // viernes: no terminado
+      expect(viernesPorDefectoResultados(d(21)), d(13)); // sábado
       expect(viernesPorDefectoResultados(d(22)), d(13)); // domingo
-      expect(viernesPorDefectoResultados(d(23)), d(20)); // lunes siguiente
+      expect(viernesPorDefectoResultados(d(23)), d(20)); // lunes: el en curso
+      expect(viernesPorDefectoResultados(d(24)), d(20)); // martes
     });
 
-    test('un fin de semana ha terminado después de su domingo', () {
-      expect(finDeSemanaTerminado(d(13), d(15)), isFalse);
-      expect(finDeSemanaTerminado(d(13), d(16)), isTrue);
+    test('un fin de semana ha terminado después de su LUNES', () {
+      expect(finDeSemanaTerminado(d(13), d(15)), isFalse); // domingo
+      expect(finDeSemanaTerminado(d(13), d(16)), isFalse); // lunes
+      expect(finDeSemanaTerminado(d(13), d(17)), isTrue); // martes
       expect(finDeSemanaTerminado(d(20), d(18)), isFalse);
+    });
+
+    test('el lunes que cierra el fin de semana es el viernes + 3', () {
+      expect(lunesDeFinDeSemana(d(13)), d(16));
+      expect(lunesDeFinDeSemana(DateTime(2026, 10, 30)), DateTime(2026, 11, 2));
     });
 
     test('desplazar por semanas cruza el cambio de hora sin desfasarse', () {
@@ -218,7 +236,7 @@ void main() {
       await tester.pumpWidget(_pagina(servicio));
       await tester.pumpAndSettle();
 
-      expect(_fecha(tester), '20/11 - 22/11');
+      expect(_fecha(tester), '20/11 - 23/11');
       expect(servicio.consultadas, [DateTime(2026, 11, 20)]);
     });
 
@@ -232,7 +250,7 @@ void main() {
       );
       await tester.pumpAndSettle();
 
-      expect(_fecha(tester), '13/11 - 15/11');
+      expect(_fecha(tester), '13/11 - 16/11');
       expect(servicio.consultadas, [DateTime(2026, 11, 13)]);
     });
 
@@ -244,7 +262,7 @@ void main() {
       );
       await tester.pumpAndSettle();
 
-      expect(_fecha(tester), '20/11 - 22/11');
+      expect(_fecha(tester), '20/11 - 23/11');
     });
 
     testWidgets('las flechas cambian de fin de semana y piden sus imágenes', (
@@ -258,14 +276,14 @@ void main() {
       await tester.tap(find.byKey(const ValueKey('selector-siguiente')));
       await tester.pumpAndSettle();
 
-      expect(_fecha(tester), '27/11 - 29/11');
+      expect(_fecha(tester), '27/11 - 30/11');
 
       await tester.tap(find.byKey(const ValueKey('selector-anterior')));
       await tester.pumpAndSettle();
       await tester.tap(find.byKey(const ValueKey('selector-anterior')));
       await tester.pumpAndSettle();
 
-      expect(_fecha(tester), '13/11 - 15/11');
+      expect(_fecha(tester), '13/11 - 16/11');
       expect(servicio.consultadas, [
         DateTime(2026, 11, 20),
         DateTime(2026, 11, 27),
@@ -300,12 +318,12 @@ void main() {
       await tester.tap(find.byKey(const ValueKey('pestana-resultados')));
       await tester.pumpAndSettle();
 
-      expect(_fecha(tester), '13/11 - 15/11');
+      expect(_fecha(tester), '13/11 - 16/11');
 
       await tester.tap(find.byKey(const ValueKey('pestana-previa')));
       await tester.pumpAndSettle();
 
-      expect(_fecha(tester), '27/11 - 29/11');
+      expect(_fecha(tester), '27/11 - 30/11');
     });
 
     testWidgets('el aviso abre su pestaña en su fin de semana', (tester) async {
@@ -320,7 +338,7 @@ void main() {
       );
       await tester.pumpAndSettle();
 
-      expect(_fecha(tester), '04/12 - 06/12');
+      expect(_fecha(tester), '04/12 - 07/12');
       expect(servicio.consultadas.single, DateTime(2026, 12, 4));
     });
   });

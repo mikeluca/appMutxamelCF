@@ -658,6 +658,18 @@ class _PestanaPartidosState extends State<_PestanaPartidos>
                 padding: const EdgeInsets.only(top: 4),
                 child: Text(fila.cambios.join(' · ')),
               ),
+            if (fila.rivalRetirado)
+              Padding(
+                key: const ValueKey('fila-ffcv-rival-retirado'),
+                padding: const EdgeInsets.only(top: 4),
+                child: Text(
+                  _t.ffcvOpponentWithdrawn,
+                  style: const TextStyle(
+                    color: _naranja,
+                    fontWeight: FontWeight.bold,
+                  ),
+                ),
+              ),
           ],
         ),
       ),

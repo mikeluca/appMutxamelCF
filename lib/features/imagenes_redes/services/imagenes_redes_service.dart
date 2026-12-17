@@ -10,7 +10,7 @@ class ImagenesRedesService {
   static final Map<String, Uint8List> _cache = {};
 
   /// Las imágenes del fin de semana de [fecha] (el servidor elige el
-  /// viernes-domingo de referencia); sin fecha, el de hoy.
+  /// viernes-lunes de referencia); sin fecha, el de hoy.
   Future<ImagenesRedesModel> obtener({DateTime? fecha}) async {
     final data = await ApiClient.get(
       '/app/imagenes-redes${_consulta(fecha)}',

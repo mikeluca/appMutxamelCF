@@ -144,6 +144,7 @@ PrevisualizacionPartidosModel _previaPartidos({bool conSinEquipo = false}) {
         'letra': 'B',
         'local': true,
         'rival': 'Pego C.F.',
+        'rivalRetirado': true,
         'estado': 'SIN_CAMBIOS',
         'equipoId': 5,
         'equipoNombre': 'Infantil B',
@@ -346,6 +347,7 @@ void main() {
         expect(find.text('Local · C.D. Salesianos Alicante'), findsOneWidget);
         expect(find.text('Visitante · U.D. Altea'), findsOneWidget);
         expect(find.text('hora: 15:30 → 16:00'), findsOneWidget);
+        expect(find.text('Rival retirado: no se juega'), findsOneWidget);
         // Los avisos, destacados: errores, desaparecidos y descansos.
         expect(find.byKey(const ValueKey('ffcv-errores')), findsOneWidget);
         expect(find.text('Línea 14: Fecha no válida'), findsOneWidget);
