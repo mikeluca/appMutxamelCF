@@ -167,7 +167,6 @@ class CuadranteDia extends StatelessWidget {
       ) {
         final mayor = indiceRectanguloMayor(rectangulos);
         final color = h.activo ? colorDe(h) : Colors.grey;
-        final dur = duracionTexto(t, h.hora, h.horaFin);
 
         for (var j = 0; j < rectangulos.length; j++) {
           final r = rectangulos[j];
@@ -184,7 +183,15 @@ class CuadranteDia extends StatelessWidget {
           // (2 px entre dos horarios); los trozos del mismo horario quedan pegados
           final arriba = previo == null ? 1.0 : 0.0;
           final abajo = siguiente == null ? 1.0 : 0.0;
-          final cabeNombre = ancho >= _anchoNombreCompleto;
+          // Sin umbral de ancho: el nombre completo sale siempre que quepa de verdad (medido con un TextPainter, una línea);
+          // si no, el código corto. La franja: completa, solo la hora de inicio o nada según el sitio.
+          final disponible = ancho - 2 - 8;
+          final cabeNombre =
+              conTexto &&
+              anchoTexto(h.equipoNombre, _estiloNombreBloque) <= disponible;
+          final segundaLinea = cabeNombre && alto >= 36
+              ? franjaQueCabe(h.franja, h.hora, _estiloFranjaBloque, disponible)
+              : '';
 
           widgets.add(
             Positioned(
@@ -214,17 +221,28 @@ class CuadranteDia extends StatelessWidget {
                     child: Stack(
                       fit: StackFit.expand,
                       children: [
-                        if (conTexto && cabeNombre)
+                        if (cabeNombre)
                           Padding(
                             padding: const EdgeInsets.all(4),
-                            child: Text(
-                              '${h.equipoNombre}\n${h.franja}'
-                              '${dur.isEmpty ? '' : ' · $dur'}',
-                              overflow: TextOverflow.fade,
-                              style: const TextStyle(
-                                color: Colors.white,
-                                fontSize: 11,
-                              ),
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Text(
+                                  h.equipoNombre,
+                                  maxLines: 1,
+                                  softWrap: false,
+                                  overflow: TextOverflow.clip,
+                                  style: _estiloNombreBloque,
+                                ),
+                                if (segundaLinea.isNotEmpty)
+                                  Text(
+                                    segundaLinea,
+                                    maxLines: 1,
+                                    softWrap: false,
+                                    overflow: TextOverflow.clip,
+                                    style: _estiloFranjaBloque,
+                                  ),
+                              ],
                             ),
                           )
                         else if (conTexto)
@@ -409,8 +427,32 @@ class CuadranteDia extends StatelessWidget {
   }
 }
 
-/// Ancho (px) a partir del cual cabe el nombre completo del equipo en un bloque; por debajo, el código corto.
-const double _anchoNombreCompleto = 110;
+const _estiloNombreBloque = TextStyle(
+  color: Colors.white,
+  fontSize: 11,
+  fontWeight: FontWeight.bold,
+);
+const _estiloFranjaBloque = TextStyle(color: Colors.white, fontSize: 11);
+
+/// Ancho (px) de [texto] en una sola línea con [estilo].
+double anchoTexto(String texto, TextStyle estilo) => (TextPainter(
+  text: TextSpan(text: texto, style: estilo),
+  maxLines: 1,
+  textDirection: TextDirection.ltr,
+)..layout()).width;
+
+/// La franja completa si cabe en [disponible] px; si no, solo la hora de inicio si cabe; si no, nada.
+String franjaQueCabe(
+  String franja,
+  String hora,
+  TextStyle estilo,
+  double disponible,
+) {
+  if (anchoTexto(franja, estilo) <= disponible) return franja;
+  if (anchoTexto(hora, estilo) <= disponible) return hora;
+
+  return '';
+}
 
 /// Franjas de 1 px del color de fondo en el borde superior (o inferior) de un trozo, solo en la parte que no cubre el
 /// trozo contiguo del mismo horario (el «escalón»): ahí el borde da a otro horario o al vacío; donde se tocan no hay línea.

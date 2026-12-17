@@ -277,6 +277,60 @@ void main() {
   );
 
   testWidgets(
+    'el nombre completo sale siempre que quepa de verdad y si no el código corto',
+    (tester) async {
+      await _pintar(
+        tester,
+        _Servicio(
+          CuadranteClubModel(
+            horarios: [
+              // Dos a la vez: 64 px cada uno; tres a la vez: 42 px cada uno
+              _h(1, 'Cad B', 1, '17:00', fin: '18:30', lugar: _hogar),
+              _h(2, 'Prebenjamín A', 2, '17:00', fin: '18:30', lugar: _hogar),
+              _h(3, 'Cad B', 3, '19:00', fin: '20:30', lugar: _fut),
+              _h(4, 'Cad B', 4, '19:00', fin: '20:30', lugar: _fut),
+              _h(5, 'Cad B', 5, '19:00', fin: '20:30', lugar: _fut),
+            ],
+            lugares: const [_hogar, _fut],
+          ),
+        ),
+      );
+      await tester.tap(find.byKey(const ValueKey('ver-cuadrante')));
+      await tester.pumpAndSettle();
+
+      // 64 px: «Cad B» cabe y sale completo (en los tests la letra Ahem mide 11 px por carácter) (con su franja si cabe o la hora); «Prebenjamín A» no cabe
+      expect(find.text('Cad B'), findsOneWidget);
+      expect(find.text('PreB-A'), findsOneWidget);
+      expect(find.text('Prebenjamín A'), findsNothing);
+      // 42 px: los tres Cad B salen como Cad-B
+      expect(find.text('Cad-B'), findsNWidgets(3));
+    },
+  );
+
+  test('anchoTexto y franjaQueCabe: franja completa, solo la hora o nada', () {
+    const estilo = TextStyle(fontSize: 11);
+    final franja = anchoTexto('17:30 - 19:00', estilo);
+    final hora = anchoTexto('17:30', estilo);
+
+    expect(
+      franjaQueCabe('17:30 - 19:00', '17:30', estilo, franja),
+      '17:30 - 19:00',
+    );
+    expect(
+      franjaQueCabe('17:30 - 19:00', '17:30', estilo, franja - 1),
+      '17:30',
+    );
+    expect(franjaQueCabe('17:30 - 19:00', '17:30', estilo, hora - 1), '');
+    expect(
+      anchoTexto(
+        'Cadete B',
+        const TextStyle(fontSize: 11, fontWeight: FontWeight.bold),
+      ),
+      lessThan(100),
+    );
+  });
+
+  testWidgets(
     'sin horarios en Els Oms Fútbol no salen las columnas de las mitades',
     (tester) async {
       await _pintar(
