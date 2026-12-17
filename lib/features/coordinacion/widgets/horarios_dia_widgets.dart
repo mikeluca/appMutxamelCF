@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../../l10n/gen/app_localizations.dart';
 import '../../calendario/model/horario_club_model.dart';
 import '../../calendario/model/lugares_entrenamiento_model.dart';
+import '../utils/tramos_bloques.dart';
 
 /// Dónde entrena un horario, para agrupar el día: las dos mitades del campo de Els Oms, el campo entero, Els Oms sin zona,
 /// Fútbol Sala, Hogar Provincial y otros (otro lugar o sin lugar).
@@ -137,96 +138,152 @@ class CuadranteDia extends StatelessWidget {
     final alto = (fin - ini) * _pxPorMinuto;
     final ancho = _anchoHoras + columnas.length * _anchoColumna;
 
-    final bloques = <Widget>[];
+    // Bloques por tramos: en cada momento un horario ocupa el ancho libre de su sub-columna y el ancho cambia a lo largo
+    // del bloque. Un horario son uno o varios rectángulos que se ven como una sola pieza (mismo color, sin separación,
+    // el texto en el más grande). Campo entero cuenta en Mitad 1 y Mitad 2 y cubre las dos.
+    List<Widget> construirBloques(int? resaltado, void Function(int?) cambiar) {
+      final widgets = <Widget>[];
 
-    // Los carriles de cada columna: los que se solapan van uno al lado del otro (Campo entero, sobre sus dos mitades)
-    void colocar(
-      List<HorarioClubModel> lista,
-      double izquierda,
-      double anchoZona,
-    ) {
-      final ordenados = [...lista]
-        ..sort((a, b) {
-          final p = a.hora.compareTo(b.hora);
-
-          return p != 0 ? p : a.ordenEquipo.compareTo(b.ordenEquipo);
-        });
-      final finCarril = <int>[];
-      final carril = <HorarioClubModel, int>{};
-
-      for (final h in ordenados) {
+      int minutosFin(HorarioClubModel h) {
         final a = _min(h.hora);
-        var k = finCarril.indexWhere((f) => f <= a);
 
-        if (k < 0) {
-          k = finCarril.length;
-          finCarril.add(0);
-        }
-
-        finCarril[k] = h.horaFin != null ? _min(h.horaFin!) : a + 90;
-        carril[h] = k;
+        return h.horaFin != null ? _min(h.horaFin!) : a + 90;
       }
 
-      final n = finCarril.isEmpty ? 1 : finCarril.length;
+      int ordenFijo(HorarioClubModel a, HorarioClubModel b) {
+        final p = _min(a.hora).compareTo(_min(b.hora));
 
-      for (final h in ordenados) {
-        final a = _min(h.hora);
-        final b = h.horaFin != null ? _min(h.horaFin!) : a + 90;
-        final w = anchoZona / n;
+        return p != 0 ? p : a.ordenEquipo.compareTo(b.ordenEquipo);
+      }
 
-        bloques.add(
-          Positioned(
-            left: izquierda + carril[h]! * w + 1,
-            top: (a - ini) * _pxPorMinuto,
-            width: w - 2,
-            height: ((b - a) * _pxPorMinuto).clamp(18, double.infinity),
-            child: Material(
-              key: ValueKey('bloque-${h.id}'),
-              color: h.activo ? colorDe(h) : Colors.grey,
-              borderRadius: BorderRadius.circular(4),
-              clipBehavior: Clip.antiAlias,
-              child: InkWell(
-                onTap: () => onTap(h),
-                child: Padding(
-                  padding: const EdgeInsets.all(4),
-                  child: Text(
-                    '${h.equipoNombre}\n${h.franja}'
-                    '${duracionTexto(t, h.hora, h.horaFin).isEmpty ? '' : ' · ${duracionTexto(t, h.hora, h.horaFin)}'}',
-                    overflow: TextOverflow.fade,
-                    style: const TextStyle(color: Colors.white, fontSize: 11),
+      void dibujar(
+        HorarioClubModel h,
+        List<RectanguloTramo> rectangulos,
+        double izquierdaZona,
+        double anchoZona,
+      ) {
+        final mayor = indiceRectanguloMayor(rectangulos);
+        final color = h.activo ? colorDe(h) : Colors.grey;
+        final dur = duracionTexto(t, h.hora, h.horaFin);
+
+        for (var j = 0; j < rectangulos.length; j++) {
+          final r = rectangulos[j];
+          final primero = j == 0;
+          final ultimo = j == rectangulos.length - 1;
+          final conTexto = j == mayor;
+          final estrecho = r.ancho < 0.33;
+          final ancho = r.ancho * anchoZona;
+          final alto = (r.fin - r.inicio) * _pxPorMinuto;
+
+          widgets.add(
+            Positioned(
+              key: ValueKey(conTexto ? 'bloque-${h.id}' : 'rect-${h.id}-$j'),
+              left: izquierdaZona + r.izquierda * anchoZona,
+              top: (r.inicio - ini) * _pxPorMinuto,
+              width: ancho,
+              height: alto < 1 ? 1 : alto,
+              child: MouseRegion(
+                onEnter: (_) => cambiar(h.id),
+                onExit: (_) => cambiar(null),
+                child: GestureDetector(
+                  onTap: () => onTap(h),
+                  child: Container(
+                    decoration: BoxDecoration(
+                      color: resaltado == h.id
+                          ? Color.alphaBlend(
+                              Colors.white.withValues(alpha: 0.18),
+                              color,
+                            )
+                          : color,
+                      borderRadius: BorderRadius.vertical(
+                        top: Radius.circular(primero ? 4 : 0),
+                        bottom: Radius.circular(ultimo ? 4 : 0),
+                      ),
+                      // Sin borde entre los rectángulos de un mismo horario: solo una línea fina a los lados
+                      border: Border.symmetric(
+                        vertical: BorderSide(color: colors.surface, width: 0.5),
+                      ),
+                    ),
+                    padding: const EdgeInsets.all(4),
+                    child: conTexto && !estrecho
+                        ? Text(
+                            '${h.equipoNombre}\n${h.franja}'
+                            '${dur.isEmpty ? '' : ' · $dur'}',
+                            overflow: TextOverflow.fade,
+                            style: const TextStyle(
+                              color: Colors.white,
+                              fontSize: 11,
+                            ),
+                          )
+                        : null,
                   ),
                 ),
               ),
             ),
-          ),
+          );
+        }
+      }
+
+      final porGrupo = <GrupoHorario, List<HorarioClubModel>>{};
+
+      for (final h in horarios) {
+        (porGrupo[grupos[h]!] ??= []).add(h);
+      }
+
+      final enteros = porGrupo[GrupoHorario.campoEntero] ?? const [];
+
+      for (var i = 0; i < columnas.length; i++) {
+        final g = columnas[i];
+        final lista = [
+          ...?porGrupo[g],
+          if (g == GrupoHorario.mitad1 || g == GrupoHorario.mitad2) ...enteros,
+        ]..sort(ordenFijo);
+
+        if (lista.isEmpty) continue;
+
+        final res = tramosDeBloques([
+          for (var k = 0; k < lista.length; k++)
+            BloqueEntrada(
+              id: k,
+              inicio: _min(lista[k].hora),
+              fin: minutosFin(lista[k]),
+              todoAncho: grupos[lista[k]] == GrupoHorario.campoEntero,
+            ),
+        ]);
+
+        for (var k = 0; k < lista.length; k++) {
+          if (grupos[lista[k]] == GrupoHorario.campoEntero) continue;
+
+          dibujar(
+            lista[k],
+            res[k]!,
+            _anchoHoras + i * _anchoColumna,
+            _anchoColumna,
+          );
+        }
+      }
+
+      // Campo entero: un rectángulo a todo el ancho sobre Mitad 1 y Mitad 2
+      for (final h in enteros) {
+        dibujar(
+          h,
+          [
+            RectanguloTramo(
+              inicio: _min(h.hora),
+              fin: minutosFin(h),
+              izquierda: 0,
+              ancho: 1,
+            ),
+          ],
+          _anchoHoras,
+          2 * _anchoColumna,
         );
       }
+
+      return widgets;
     }
 
-    for (var i = 0; i < columnas.length; i++) {
-      final g = columnas[i];
-
-      if (g == GrupoHorario.campoEntero) continue;
-
-      colocar(
-        [
-          for (final h in horarios)
-            if (grupos[h] == g) h,
-        ],
-        _anchoHoras + i * _anchoColumna,
-        _anchoColumna,
-      );
-    }
-
-    // Campo entero: un bloque ancho sobre Mitad 1 y Mitad 2
-    final enteros = [
-      for (final h in horarios)
-        if (grupos[h] == GrupoHorario.campoEntero) h,
-    ];
-
-    if (enteros.isNotEmpty) {
-      colocar(enteros, _anchoHoras, 2 * _anchoColumna);
-    }
+    int? resaltado;
 
     final lineas = <Widget>[];
 
@@ -312,7 +369,16 @@ class CuadranteDia extends StatelessWidget {
                         color: colors.outlineVariant,
                       ),
                     ),
-                  ...bloques,
+                  Positioned.fill(
+                    child: StatefulBuilder(
+                      builder: (context, setLocal) => Stack(
+                        children: construirBloques(
+                          resaltado,
+                          (v) => setLocal(() => resaltado = v),
+                        ),
+                      ),
+                    ),
+                  ),
                 ],
               ),
             ),

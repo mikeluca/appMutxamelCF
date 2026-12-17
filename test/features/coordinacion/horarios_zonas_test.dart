@@ -179,13 +179,16 @@ void main() {
         expect(find.byKey(ValueKey(c)), findsOneWidget, reason: c);
       }
 
-      // Campo entero (id 5) tiene el doble de ancho que un bloque de una sola mitad (id 6)
+      // Campo entero (id 5) ocupa las dos mitades: el doble que el rectángulo a todo el ancho de Mitad 2 (id 6)
       final entero = tester.getSize(find.byKey(const ValueKey('bloque-5')));
       final mitad = tester.getSize(find.byKey(const ValueKey('bloque-6')));
 
-      expect(entero.width, closeTo(mitad.width * 2 + 2, 0.5));
-      // La altura es proporcional a la duración (1 h 30 frente a 1 h 30)
-      expect(entero.height, mitad.height);
+      expect(entero.width, closeTo(mitad.width * 2, 0.5));
+      // El 6 coincide con Campo entero hasta las 18:30 (media columna) y luego va a todo el ancho: dos rectángulos
+      expect(
+        tester.getSize(find.byKey(const ValueKey('rect-6-0'))).width,
+        closeTo(mitad.width / 2, 0.5),
+      );
       // Mitad 1 a la izquierda de Mitad 2
       expect(
         tester.getTopLeft(find.byKey(const ValueKey('bloque-7'))).dx,
@@ -194,6 +197,39 @@ void main() {
 
       // Tocar un bloque abre el formulario del horario
       await tester.tap(find.byKey(const ValueKey('bloque-6')));
+      await tester.pumpAndSettle();
+
+      expect(find.byKey(const ValueKey('guardar-horario')), findsOneWidget);
+    },
+  );
+
+  testWidgets(
+    'un horario con ancho cambiante sale como dos rectángulos del mismo color y un solo texto',
+    (tester) async {
+      await _pintar(tester, _Servicio(_datos()));
+      await tester.tap(find.byKey(const ValueKey('ver-cuadrante')));
+      await tester.pumpAndSettle();
+
+      // Equipo M2 (id 6): medio ancho con Campo entero y luego todo el ancho
+      Color? color(String clave) =>
+          ((tester
+                      .widget<Container>(
+                        find.descendant(
+                          of: find.byKey(ValueKey(clave)),
+                          matching: find.byType(Container),
+                        ),
+                      )
+                      .decoration)!
+                  as BoxDecoration)
+              .color;
+
+      expect(find.byKey(const ValueKey('rect-6-0')), findsOneWidget);
+      expect(find.byKey(const ValueKey('bloque-6')), findsOneWidget);
+      expect(color('rect-6-0'), color('bloque-6'));
+      expect(find.textContaining('Equipo M2'), findsOneWidget);
+
+      // Tocar el rectángulo sin texto abre el mismo formulario
+      await tester.tap(find.byKey(const ValueKey('rect-6-0')));
       await tester.pumpAndSettle();
 
       expect(find.byKey(const ValueKey('guardar-horario')), findsOneWidget);
