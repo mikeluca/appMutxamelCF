@@ -5383,4 +5383,52 @@ class AppLocalizationsEs extends AppLocalizations {
   @override
   String get trainingNotesTooLong =>
       'Las observaciones no pueden pasar de 500 caracteres';
+
+  @override
+  String get scheduleGroupFutsal => 'Fútbol Sala';
+
+  @override
+  String get scheduleViewAsGrid => 'Ver como cuadrante';
+
+  @override
+  String get trainingZoneHalf1 => 'Mitad 1';
+
+  @override
+  String get trainingZoneHalf2 => 'Mitad 2';
+
+  @override
+  String get scheduleGroupHogar => 'Hogar Provincial';
+
+  @override
+  String get scheduleDurationNoEnd => 'sin hora de fin';
+
+  @override
+  String get trainingZoneNone => 'Sin zona';
+
+  @override
+  String get scheduleGroupNoZone => 'Els Oms · sin zona';
+
+  @override
+  String get scheduleGroupOthers => 'Otros';
+
+  @override
+  String get trainingZoneWhole => 'Campo entero';
+
+  @override
+  String get trainingZoneLabel => 'Zona';
+
+  @override
+  String scheduleDurationHours(int horas) {
+    return '$horas h';
+  }
+
+  @override
+  String scheduleDurationHoursMinutes(int horas, int minutos) {
+    return '$horas h $minutos';
+  }
+
+  @override
+  String scheduleDurationMinutes(int minutos) {
+    return '$minutos min';
+  }
 }

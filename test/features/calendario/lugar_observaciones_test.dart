@@ -1,6 +1,7 @@
 import 'package:app_mutxamel_cf/features/auth/models/perfil_app.dart';
 import 'package:app_mutxamel_cf/features/calendario/model/calendario_model.dart';
 import 'package:app_mutxamel_cf/features/calendario/model/horario_entrenamiento_model.dart';
+import 'package:app_mutxamel_cf/features/calendario/model/lugares_entrenamiento_model.dart';
 import 'package:app_mutxamel_cf/features/calendario/model/sesion_entrenamiento_model.dart';
 import 'package:app_mutxamel_cf/features/calendario/model/temporada_model.dart';
 import 'package:app_mutxamel_cf/features/calendario/pages/calendario_gestion_page.dart';
@@ -29,8 +30,8 @@ class _Servicio extends CalendarioService {
   final List<Map<String, Object?>> enviados = [];
 
   @override
-  Future<List<String>> obtenerLugaresPredefinidos() async =>
-      sinRed ? lugaresPredefinidosPorDefecto : lugaresPredefinidosPorDefecto;
+  Future<LugaresEntrenamientoModel> obtenerLugaresEntrenamiento() async =>
+      LugaresEntrenamientoModel.porDefecto;
 
   @override
   Future<TemporadaModel?> obtenerTemporadaActiva() async => null;
@@ -59,8 +60,13 @@ class _Servicio extends CalendarioService {
     String? horaFin,
     String? lugar,
     String? observaciones,
+    String? zona,
   }) async {
-    enviados.add({'lugar': lugar, 'observaciones': observaciones});
+    enviados.add({
+      'lugar': lugar,
+      'observaciones': observaciones,
+      'zona': zona,
+    });
 
     return HorarioEntrenamientoModel(
       id: 1,
@@ -80,9 +86,14 @@ class _Servicio extends CalendarioService {
     String? horaFin,
     String? lugar,
     String? observaciones,
+    String? zona,
     required bool activo,
   }) async {
-    enviados.add({'lugar': lugar, 'observaciones': observaciones});
+    enviados.add({
+      'lugar': lugar,
+      'observaciones': observaciones,
+      'zona': zona,
+    });
 
     return HorarioEntrenamientoModel(
       id: horarioId,
@@ -181,17 +192,31 @@ Future<void> _elegirLugar(WidgetTester tester, String texto) async {
   await tester.pumpAndSettle();
 }
 
-HorarioEntrenamientoModel _existente({String? lugar, String? observaciones}) =>
-    HorarioEntrenamientoModel(
-      id: 7,
-      equipoId: 10,
-      equipo: 'Alevín A',
-      diaSemana: 2,
-      hora: '18:00',
-      lugar: lugar,
-      observaciones: observaciones,
-      activo: true,
-    );
+HorarioEntrenamientoModel _existente({
+  String? lugar,
+  String? observaciones,
+  String? zona,
+}) => HorarioEntrenamientoModel(
+  id: 7,
+  equipoId: 10,
+  equipo: 'Alevín A',
+  diaSemana: 2,
+  hora: '18:00',
+  lugar: lugar,
+  observaciones: observaciones,
+  zona: zona,
+  activo: true,
+);
+
+class _ServicioConHorario extends _Servicio {
+  _ServicioConHorario(this.horario);
+
+  final HorarioEntrenamientoModel horario;
+
+  @override
+  Future<List<HorarioEntrenamientoModel>> obtenerHorarios(int equipoId) async =>
+      [horario];
+}
 
 void main() {
   setUpAll(() async {
@@ -467,6 +492,143 @@ void main() {
 
       expect(h.observaciones, 'Algo');
       expect(s.observaciones, isNull);
+    });
+  });
+
+  group('la zona del campo', () {
+    testWidgets('solo sale con el lugar Els Oms Fútbol', (tester) async {
+      await _abrirFormulario(tester, _Servicio());
+
+      expect(find.byKey(const ValueKey('campo-zona')), findsNothing);
+
+      await _elegirLugar(tester, _futSala);
+      expect(find.byKey(const ValueKey('campo-zona')), findsNothing);
+
+      await _elegirLugar(tester, _fut);
+      expect(find.byKey(const ValueKey('campo-zona')), findsOneWidget);
+
+      await _elegirLugar(tester, _hogar);
+      expect(find.byKey(const ValueKey('campo-zona')), findsNothing);
+    });
+
+    testWidgets('tiene Sin zona, Campo entero, Mitad 1 y Mitad 2 y se envía', (
+      tester,
+    ) async {
+      final servicio = _Servicio();
+
+      await _abrirFormulario(tester, servicio);
+      await _elegirLugar(tester, _fut);
+      await tester.tap(find.byKey(const ValueKey('campo-zona')));
+      await tester.pumpAndSettle();
+
+      expect(find.text('Sin zona'), findsWidgets);
+      expect(find.text('Campo entero'), findsWidgets);
+      expect(find.text('Mitad 1'), findsWidgets);
+      expect(find.text('Mitad 2'), findsWidgets);
+
+      await tester.tap(find.text('Mitad 2').last);
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const ValueKey('guardar-horario')));
+      await tester.pumpAndSettle();
+
+      expect(servicio.enviados.single['lugar'], _fut);
+      expect(servicio.enviados.single['zona'], 'MITAD_2');
+    });
+
+    testWidgets('si se oculta (otro lugar) se envía null', (tester) async {
+      final servicio = _Servicio();
+
+      await _abrirFormulario(
+        tester,
+        servicio,
+        existente: _existente(lugar: _fut, zona: 'MITAD_1'),
+      );
+
+      expect(find.text('Mitad 1'), findsWidgets);
+
+      await _elegirLugar(tester, _hogar);
+      await tester.tap(find.byKey(const ValueKey('guardar-horario')));
+      await tester.pumpAndSettle();
+
+      expect(servicio.enviados.single['zona'], isNull);
+    });
+
+    testWidgets('al editar sin tocarla se vuelve a enviar tal cual', (
+      tester,
+    ) async {
+      final servicio = _Servicio();
+
+      await _abrirFormulario(
+        tester,
+        servicio,
+        existente: _existente(lugar: _fut, zona: 'CAMPO_ENTERO'),
+      );
+      await tester.tap(find.byKey(const ValueKey('guardar-horario')));
+      await tester.pumpAndSettle();
+
+      expect(servicio.enviados.single['zona'], 'CAMPO_ENTERO');
+    });
+
+    testWidgets('sin zona elegida se envía null', (tester) async {
+      final servicio = _Servicio();
+
+      await _abrirFormulario(tester, servicio);
+      await _elegirLugar(tester, _fut);
+      await tester.tap(find.byKey(const ValueKey('guardar-horario')));
+      await tester.pumpAndSettle();
+
+      expect(servicio.enviados.single['zona'], isNull);
+    });
+
+    test('el modelo lee la zona y los lugares con zonas del servidor', () {
+      final h = HorarioEntrenamientoModel.fromJson({
+        'id': 1,
+        'equipoId': 2,
+        'diaSemana': 3,
+        'hora': '18:00',
+        'zona': 'MITAD_1',
+      });
+      final lugares = LugaresEntrenamientoModel.fromJson({
+        'predefinidos': [_fut, _futSala, _hogar],
+        'conZonas': [_fut],
+        'zonas': [
+          {'codigo': 'CAMPO_ENTERO', 'nombre': 'Campo entero'},
+        ],
+      });
+
+      expect(h.zona, 'MITAD_1');
+      expect(lugares.tieneZonas(_fut), isTrue);
+      expect(lugares.tieneZonas(_hogar), isFalse);
+      expect(lugares.zonas, ['CAMPO_ENTERO']);
+      // Un servidor antiguo no manda las zonas
+      expect(
+        LugaresEntrenamientoModel.fromJson({
+          'predefinidos': [_fut],
+        }).tieneZonas(_fut),
+        isTrue,
+      );
+    });
+
+    testWidgets('Gestión del calendario enseña lugar · zona', (tester) async {
+      final servicio = _ServicioConHorario(
+        _existente(lugar: _fut, zona: 'MITAD_1'),
+      );
+
+      tester.view.physicalSize = const Size(800, 3200);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+
+      await tester.pumpWidget(
+        _app(
+          CalendarioGestionPage(
+            equipo: PerfilEquipo(id: 10, nombre: 'Alevín A'),
+            calendarioService: servicio,
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      expect(find.text('$_fut · Mitad 1'), findsOneWidget);
     });
   });
 

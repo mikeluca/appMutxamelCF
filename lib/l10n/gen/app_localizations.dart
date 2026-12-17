@@ -9275,6 +9275,90 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'Las observaciones no pueden pasar de 500 caracteres'**
   String get trainingNotesTooLong;
+
+  /// No description provided for @scheduleGroupFutsal.
+  ///
+  /// In es, this message translates to:
+  /// **'Fútbol Sala'**
+  String get scheduleGroupFutsal;
+
+  /// No description provided for @scheduleViewAsGrid.
+  ///
+  /// In es, this message translates to:
+  /// **'Ver como cuadrante'**
+  String get scheduleViewAsGrid;
+
+  /// No description provided for @trainingZoneHalf1.
+  ///
+  /// In es, this message translates to:
+  /// **'Mitad 1'**
+  String get trainingZoneHalf1;
+
+  /// No description provided for @trainingZoneHalf2.
+  ///
+  /// In es, this message translates to:
+  /// **'Mitad 2'**
+  String get trainingZoneHalf2;
+
+  /// No description provided for @scheduleGroupHogar.
+  ///
+  /// In es, this message translates to:
+  /// **'Hogar Provincial'**
+  String get scheduleGroupHogar;
+
+  /// No description provided for @scheduleDurationNoEnd.
+  ///
+  /// In es, this message translates to:
+  /// **'sin hora de fin'**
+  String get scheduleDurationNoEnd;
+
+  /// No description provided for @trainingZoneNone.
+  ///
+  /// In es, this message translates to:
+  /// **'Sin zona'**
+  String get trainingZoneNone;
+
+  /// No description provided for @scheduleGroupNoZone.
+  ///
+  /// In es, this message translates to:
+  /// **'Els Oms · sin zona'**
+  String get scheduleGroupNoZone;
+
+  /// No description provided for @scheduleGroupOthers.
+  ///
+  /// In es, this message translates to:
+  /// **'Otros'**
+  String get scheduleGroupOthers;
+
+  /// No description provided for @trainingZoneWhole.
+  ///
+  /// In es, this message translates to:
+  /// **'Campo entero'**
+  String get trainingZoneWhole;
+
+  /// No description provided for @trainingZoneLabel.
+  ///
+  /// In es, this message translates to:
+  /// **'Zona'**
+  String get trainingZoneLabel;
+
+  /// No description provided for @scheduleDurationHours.
+  ///
+  /// In es, this message translates to:
+  /// **'{horas} h'**
+  String scheduleDurationHours(int horas);
+
+  /// No description provided for @scheduleDurationHoursMinutes.
+  ///
+  /// In es, this message translates to:
+  /// **'{horas} h {minutos}'**
+  String scheduleDurationHoursMinutes(int horas, int minutos);
+
+  /// No description provided for @scheduleDurationMinutes.
+  ///
+  /// In es, this message translates to:
+  /// **'{minutos} min'**
+  String scheduleDurationMinutes(int minutos);
 }
 
 class _AppLocalizationsDelegate

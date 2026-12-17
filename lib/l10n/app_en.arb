@@ -1901,5 +1901,22 @@
   "trainingNotesLabel": "Notes",
   "trainingNotesHelpWeekly": "Copied to every training session of this schedule. Only the coaching staff can see it.",
   "trainingNotesHelpSession": "Only the coaching staff can see it.",
-  "trainingNotesTooLong": "Notes cannot be longer than 500 characters"
+  "trainingNotesTooLong": "Notes cannot be longer than 500 characters",
+  "scheduleGroupFutsal": "Futsal",
+  "scheduleViewAsGrid": "View as grid",
+  "trainingZoneHalf1": "Half 1",
+  "trainingZoneHalf2": "Half 2",
+  "scheduleGroupHogar": "Hogar Provincial",
+  "scheduleDurationNoEnd": "no end time",
+  "trainingZoneNone": "No zone",
+  "scheduleGroupNoZone": "Els Oms · no zone",
+  "scheduleGroupOthers": "Other",
+  "trainingZoneWhole": "Whole pitch",
+  "trainingZoneLabel": "Zone",
+  "scheduleDurationHours": "{horas} h",
+  "@scheduleDurationHours": { "placeholders": { "horas": { "type": "int" } } },
+  "scheduleDurationHoursMinutes": "{horas} h {minutos}",
+  "@scheduleDurationHoursMinutes": { "placeholders": { "horas": { "type": "int" }, "minutos": { "type": "int" } } },
+  "scheduleDurationMinutes": "{minutos} min",
+  "@scheduleDurationMinutes": { "placeholders": { "minutos": { "type": "int" } } }
 }

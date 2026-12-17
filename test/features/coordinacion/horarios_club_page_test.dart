@@ -59,6 +59,7 @@ class _Servicio extends CalendarioService {
     String? horaFin,
     String? lugar,
     String? observaciones,
+  String? zona,
   }) async {
     creados.add({
       'equipoId': equipoId,

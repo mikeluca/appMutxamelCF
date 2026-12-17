@@ -10,6 +10,7 @@ import '../../matches/models/match_model.dart';
 import '../../matches/pages/resultado_partido_form_page.dart';
 import '../model/calendario_model.dart';
 import '../model/horario_entrenamiento_model.dart';
+import '../model/lugares_entrenamiento_model.dart';
 import '../model/festivo_model.dart';
 import '../model/justificacion_falta_model.dart';
 import '../model/sesion_entrenamiento_model.dart';
@@ -514,10 +515,11 @@ class _CalendarioGestionPageState extends State<CalendarioGestionPage> {
                       ],
                     ],
                   ),
-                  if (horario.lugar != null && horario.lugar!.isNotEmpty) ...[
+                  if (lugarConZona(_t, horario.lugar, horario.zona) != null) ...[
                     const SizedBox(height: 2),
                     Text(
-                      horario.lugar!,
+                      lugarConZona(_t, horario.lugar, horario.zona)!,
+                      key: ValueKey('lugar-horario-${horario.id}'),
                       style: TextStyle(
                         fontSize: 13,
                         color: _colors.onSurfaceVariant,

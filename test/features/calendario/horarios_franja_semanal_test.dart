@@ -24,6 +24,7 @@ class _Servicio extends CalendarioService {
     String? horaFin,
     String? lugar,
     String? observaciones,
+  String? zona,
   }) async {
     enviados.add({'hora': hora, 'horaFin': horaFin});
 

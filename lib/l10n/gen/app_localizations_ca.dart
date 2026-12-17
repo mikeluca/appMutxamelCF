@@ -5374,4 +5374,52 @@ class AppLocalizationsCa extends AppLocalizations {
   @override
   String get trainingNotesTooLong =>
       'Les observacions no poden passar de 500 caràcters';
+
+  @override
+  String get scheduleGroupFutsal => 'Futbol Sala';
+
+  @override
+  String get scheduleViewAsGrid => 'Veure com a quadrant';
+
+  @override
+  String get trainingZoneHalf1 => 'Meitat 1';
+
+  @override
+  String get trainingZoneHalf2 => 'Meitat 2';
+
+  @override
+  String get scheduleGroupHogar => 'Llar Provincial';
+
+  @override
+  String get scheduleDurationNoEnd => 'sense hora de fi';
+
+  @override
+  String get trainingZoneNone => 'Sense zona';
+
+  @override
+  String get scheduleGroupNoZone => 'Els Oms · sense zona';
+
+  @override
+  String get scheduleGroupOthers => 'Altres';
+
+  @override
+  String get trainingZoneWhole => 'Camp sencer';
+
+  @override
+  String get trainingZoneLabel => 'Zona';
+
+  @override
+  String scheduleDurationHours(int horas) {
+    return '$horas h';
+  }
+
+  @override
+  String scheduleDurationHoursMinutes(int horas, int minutos) {
+    return '$horas h $minutos';
+  }
+
+  @override
+  String scheduleDurationMinutes(int minutos) {
+    return '$minutos min';
+  }
 }

@@ -4,6 +4,7 @@ import '../../../core/utils/mensaje_error.dart';
 import '../../../l10n/gen/app_localizations.dart';
 import '../model/horario_club_model.dart';
 import '../model/horario_entrenamiento_model.dart';
+import '../model/lugares_entrenamiento_model.dart';
 import '../services/calendario_service.dart';
 import 'selector_horas.dart';
 import 'selector_lugar_entrenamiento.dart';
@@ -50,6 +51,8 @@ class HorarioFormDialog extends StatefulWidget {
 class _HorarioFormDialogState extends State<HorarioFormDialog> {
   late final TextEditingController _observacionesController;
   String? _lugar;
+  String? _zona;
+  LugaresEntrenamientoModel _lugaresConfig = LugaresEntrenamientoModel.porDefecto;
 
   late int _diaSemana;
   late TimeOfDay _hora;
@@ -74,6 +77,7 @@ class _HorarioFormDialogState extends State<HorarioFormDialog> {
       text: horario?.observaciones ?? '',
     );
     _lugar = horario?.lugar;
+    _zona = horario?.zona;
     _diaSemana = horario?.diaSemana ?? widget.diaInicial;
     _activo = horario?.activo ?? true;
     _equipoId = widget.equipoId ?? widget.equipos?.firstOrNull?.id;
@@ -128,6 +132,8 @@ class _HorarioFormDialogState extends State<HorarioFormDialog> {
 
     try {
       final lugar = _lugar;
+      // La zona solo existe con un lugar que la tenga; si no, null (el servidor también la borra)
+      final zona = _lugaresConfig.tieneZonas(lugar) ? _zona : null;
       final observaciones = observacionesParaEnviar(
         _observacionesController.text,
       );
@@ -141,6 +147,7 @@ class _HorarioFormDialogState extends State<HorarioFormDialog> {
           horaFin: fin,
           lugar: lugar,
           observaciones: observaciones,
+          zona: zona,
           activo: _activo,
         );
       } else {
@@ -151,6 +158,7 @@ class _HorarioFormDialogState extends State<HorarioFormDialog> {
           horaFin: fin,
           lugar: lugar,
           observaciones: observaciones,
+          zona: zona,
         );
       }
 
@@ -247,6 +255,30 @@ class _HorarioFormDialogState extends State<HorarioFormDialog> {
     );
   }
 
+  Widget _campoZona() {
+    final t = _t;
+    final zonas = [
+      for (final z in _lugaresConfig.zonas)
+        if (nombreZona(t, z) != null) z,
+    ];
+
+    return DropdownButtonFormField<String?>(
+      key: const ValueKey('campo-zona'),
+      initialValue: zonas.contains(_zona) ? _zona : null,
+      isExpanded: true,
+      decoration: InputDecoration(
+        labelText: t.trainingZoneLabel,
+        border: const OutlineInputBorder(),
+      ),
+      items: [
+        DropdownMenuItem<String?>(value: null, child: Text(t.trainingZoneNone)),
+        for (final z in zonas)
+          DropdownMenuItem<String?>(value: z, child: Text(nombreZona(t, z)!)),
+      ],
+      onChanged: _guardando ? null : (v) => setState(() => _zona = v),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final t = _t;
@@ -303,8 +335,13 @@ class _HorarioFormDialogState extends State<HorarioFormDialog> {
               lugarInicial: widget.horarioExistente?.lugar,
               sugerencias: widget.lugares,
               enabled: !_guardando,
-              onChanged: (lugar) => _lugar = lugar,
+              onChanged: (lugar) => setState(() => _lugar = lugar),
+              onConfig: (c) => setState(() => _lugaresConfig = c),
             ),
+            if (_lugaresConfig.tieneZonas(_lugar)) ...[
+              const SizedBox(height: 14),
+              _campoZona(),
+            ],
             const SizedBox(height: 14),
             CampoObservacionesEntrenamiento(
               controller: _observacionesController,

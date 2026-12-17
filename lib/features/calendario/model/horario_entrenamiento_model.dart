@@ -27,6 +27,9 @@ class HorarioEntrenamientoModel {
 
   /// Solo la manda el servidor al cuerpo técnico y a coordinación; para el resto es null.
   final String? observaciones;
+
+  /// MITAD_1, MITAD_2 o CAMPO_ENTERO; solo con el lugar Els Oms Fútbol (si no, null).
+  final String? zona;
   final bool activo;
 
   const HorarioEntrenamientoModel({
@@ -38,6 +41,7 @@ class HorarioEntrenamientoModel {
     this.horaFin,
     this.lugar,
     this.observaciones,
+    this.zona,
     required this.activo,
   });
 
@@ -51,6 +55,7 @@ class HorarioEntrenamientoModel {
       horaFin: _horaOpcional(json['horaFin']),
       lugar: json['lugar'] as String?,
       observaciones: _horaOpcional(json['observaciones']),
+      zona: _horaOpcional(json['zona']),
       activo: json['activo'] as bool? ?? true,
     );
   }

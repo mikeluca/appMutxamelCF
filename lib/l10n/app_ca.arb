@@ -1901,5 +1901,22 @@
   "trainingNotesLabel": "Observacions",
   "trainingNotesHelpWeekly": "Es copia a tots els entrenaments d'aquest horari. Només ho veu el cos tècnic.",
   "trainingNotesHelpSession": "Només ho veu el cos tècnic.",
-  "trainingNotesTooLong": "Les observacions no poden passar de 500 caràcters"
+  "trainingNotesTooLong": "Les observacions no poden passar de 500 caràcters",
+  "scheduleGroupFutsal": "Futbol Sala",
+  "scheduleViewAsGrid": "Veure com a quadrant",
+  "trainingZoneHalf1": "Meitat 1",
+  "trainingZoneHalf2": "Meitat 2",
+  "scheduleGroupHogar": "Llar Provincial",
+  "scheduleDurationNoEnd": "sense hora de fi",
+  "trainingZoneNone": "Sense zona",
+  "scheduleGroupNoZone": "Els Oms · sense zona",
+  "scheduleGroupOthers": "Altres",
+  "trainingZoneWhole": "Camp sencer",
+  "trainingZoneLabel": "Zona",
+  "scheduleDurationHours": "{horas} h",
+  "@scheduleDurationHours": { "placeholders": { "horas": { "type": "int" } } },
+  "scheduleDurationHoursMinutes": "{horas} h {minutos}",
+  "@scheduleDurationHoursMinutes": { "placeholders": { "horas": { "type": "int" }, "minutos": { "type": "int" } } },
+  "scheduleDurationMinutes": "{minutos} min",
+  "@scheduleDurationMinutes": { "placeholders": { "minutos": { "type": "int" } } }
 }

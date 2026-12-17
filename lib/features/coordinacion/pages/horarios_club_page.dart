@@ -5,10 +5,12 @@ import '../../../core/widget/club_app_bar_title.dart';
 import '../../../l10n/gen/app_localizations.dart';
 import '../../calendario/model/horario_club_model.dart';
 import '../../calendario/model/horario_entrenamiento_model.dart';
+import '../../calendario/model/lugares_entrenamiento_model.dart';
 import '../../calendario/services/calendario_service.dart';
 import '../../calendario/widgets/horario_form_dialog.dart';
 import '../../calendario/widgets/selector_lugar_entrenamiento.dart';
 import '../../calendario/widgets/selector_horas.dart';
+import '../widgets/horarios_dia_widgets.dart';
 
 /// Colores de las categorías (la misma paleta en toda la pantalla, en el orden del club).
 const List<Color> paletaCategorias = [
@@ -46,6 +48,7 @@ class _HorariosClubPageState extends State<HorariosClubPage> {
   int? _dia;
   String? _categoria;
   bool _verInactivos = false;
+  bool _verCuadrante = false;
 
   AppLocalizations get _t => AppLocalizations.of(context);
 
@@ -154,6 +157,7 @@ class _HorariosClubPageState extends State<HorariosClubPage> {
                 horaFin: existente.horaFin,
                 lugar: existente.lugar,
                 observaciones: existente.observaciones,
+                zona: existente.zona,
                 activo: existente.activo,
               ),
         diaInicial: existente?.diaSemana ?? dia,
@@ -328,7 +332,37 @@ class _HorariosClubPageState extends State<HorariosClubPage> {
                 style: TextStyle(color: colors.onSurfaceVariant),
               ),
             ),
-          for (final h in delDia) _fila(c, h, dia),
+          SwitchListTile(
+            key: const ValueKey('ver-cuadrante'),
+            contentPadding: EdgeInsets.zero,
+            title: Text(t.scheduleViewAsGrid),
+            value: _verCuadrante,
+            onChanged: (v) => setState(() => _verCuadrante = v),
+          ),
+          if (_verCuadrante && delDia.isNotEmpty)
+            CuadranteDia(
+              horarios: delDia,
+              colorDe: (h) => _color(c, h.categoria),
+              onTap: (h) => _abrir(c, existente: h, dia: dia),
+            )
+          else
+            for (final g in ordenGruposLista) ...[
+              if (delDia.any((h) => grupoDe(h) == g)) ...[
+                Padding(
+                  padding: const EdgeInsets.only(top: 8, bottom: 6),
+                  child: Text(
+                    tituloGrupo(t, g),
+                    key: ValueKey('grupo-${g.name}'),
+                    style: TextStyle(
+                      fontWeight: FontWeight.bold,
+                      color: colors.primary,
+                    ),
+                  ),
+                ),
+                for (final h in delDia)
+                  if (grupoDe(h) == g) _fila(c, h, dia),
+              ],
+            ],
           if (c.equiposSinHorario.isNotEmpty) ...[
             const SizedBox(height: 16),
             Card(
@@ -436,9 +470,18 @@ class _HorariosClubPageState extends State<HorariosClubPage> {
                           ),
                         ),
                       ),
-                      if (h.lugar != null)
+                      if (duracionTexto(t, h.hora, h.horaFin).isNotEmpty)
                         Text(
-                          h.lugar!,
+                          duracionTexto(t, h.hora, h.horaFin),
+                          key: ValueKey('duracion-${h.id}'),
+                          style: TextStyle(
+                            fontSize: 13,
+                            color: colors.onSurfaceVariant,
+                          ),
+                        ),
+                      if (lugarConZona(t, h.lugar, h.zona) != null)
+                        Text(
+                          lugarConZona(t, h.lugar, h.zona)!,
                           style: TextStyle(color: colors.onSurfaceVariant),
                         ),
                       ObservacionesEntrenamientoTexto(h.observaciones),

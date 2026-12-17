@@ -3,16 +3,9 @@ import '../model/calendario_model.dart';
 import '../model/horario_club_model.dart';
 import '../model/horario_entrenamiento_model.dart';
 import '../model/justificacion_falta_model.dart';
+import '../model/lugares_entrenamiento_model.dart';
 import '../model/sesion_entrenamiento_model.dart';
 import '../model/temporada_model.dart';
-
-/// Los lugares de siempre, por si el servidor no contesta (el servidor manda la lista buena en
-/// `GET /api/app/lugares-entrenamiento`).
-const List<String> lugaresPredefinidosPorDefecto = [
-  'Polideportivo Mutxamel "Els Oms" Fútbol',
-  'Polideportivo Mutxamel "Els Oms" Fútbol Sala',
-  'Hogar Provincial de Alicante',
-];
 
 class CalendarioService {
   /// Temporada activa configurada por el club, o null si no hay
@@ -89,6 +82,7 @@ class CalendarioService {
     required String hora,
     String? horaFin,
     String? lugar,
+    String? zona,
     String? observaciones,
   }) async {
     final data = await ApiClient.post(
@@ -101,6 +95,7 @@ class CalendarioService {
         'horaFin': horaFin,
         'lugar': lugar,
         'observaciones': observaciones,
+        'zona': zona,
       },
     );
 
@@ -114,6 +109,7 @@ class CalendarioService {
     String? horaFin,
     String? lugar,
     String? observaciones,
+    String? zona,
     required bool activo,
   }) async {
     final data = await ApiClient.put(
@@ -125,6 +121,7 @@ class CalendarioService {
         'horaFin': horaFin,
         'lugar': lugar,
         'observaciones': observaciones,
+        'zona': zona,
         'activo': activo,
       },
     );
@@ -132,19 +129,18 @@ class CalendarioService {
     return HorarioEntrenamientoModel.fromJson(data as Map<String, dynamic>);
   }
 
-  /// Los lugares predefinidos del desplegable (los manda el servidor; sin red, la app usa los tres de siempre).
-  Future<List<String>> obtenerLugaresPredefinidos() async {
+  /// Los lugares predefinidos del desplegable y qué lugares tienen zonas del campo (los manda el servidor; sin red, la app usa
+  /// los de siempre).
+  Future<LugaresEntrenamientoModel> obtenerLugaresEntrenamiento() async {
     try {
       final data = await ApiClient.get(
         '/app/lugares-entrenamiento',
         autenticado: true,
       );
-      final lista = (data as Map<String, dynamic>)['predefinidos'] as List<dynamic>?;
-      final lugares = [for (final l in lista ?? []) l.toString()];
 
-      return lugares.isEmpty ? lugaresPredefinidosPorDefecto : lugares;
+      return LugaresEntrenamientoModel.fromJson(data as Map<String, dynamic>);
     } catch (_) {
-      return lugaresPredefinidosPorDefecto;
+      return LugaresEntrenamientoModel.porDefecto;
     }
   }
 

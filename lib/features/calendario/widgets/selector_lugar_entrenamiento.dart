@@ -2,6 +2,7 @@ import 'package:flutter/services.dart' show MaxLengthEnforcement;
 import 'package:material_ui/material_ui.dart';
 
 import '../../../l10n/gen/app_localizations.dart';
+import '../model/lugares_entrenamiento_model.dart';
 import '../services/calendario_service.dart';
 
 const int maximoObservaciones = 500;
@@ -20,6 +21,7 @@ class SelectorLugarEntrenamiento extends StatefulWidget {
     this.lugarInicial,
     this.sugerencias = const [],
     this.enabled = true,
+    this.onConfig,
   });
 
   final CalendarioService calendarioService;
@@ -30,6 +32,9 @@ class SelectorLugarEntrenamiento extends StatefulWidget {
   final bool enabled;
   final ValueChanged<String?> onChanged;
 
+  /// Avisa de lo que manda el servidor (lugares y zonas) en cuanto llega, para que el formulario sepa qué lugares tienen zonas.
+  final ValueChanged<LugaresEntrenamientoModel>? onConfig;
+
   @override
   State<SelectorLugarEntrenamiento> createState() =>
       _SelectorLugarEntrenamientoState();
@@ -37,7 +42,7 @@ class SelectorLugarEntrenamiento extends StatefulWidget {
 
 class _SelectorLugarEntrenamientoState
     extends State<SelectorLugarEntrenamiento> {
-  List<String> _predefinidos = lugaresPredefinidosPorDefecto;
+  List<String> _predefinidos = LugaresEntrenamientoModel.porDefecto.predefinidos;
   late final TextEditingController _otroController;
   final FocusNode _otroFocus = FocusNode();
   late String _seleccion;
@@ -63,9 +68,12 @@ class _SelectorLugarEntrenamientoState
   }
 
   Future<void> _cargarPredefinidos() async {
-    final lista = await widget.calendarioService.obtenerLugaresPredefinidos();
+    final config = await widget.calendarioService.obtenerLugaresEntrenamiento();
+    final lista = config.predefinidos;
 
     if (!mounted || lista.isEmpty) return;
+
+    widget.onConfig?.call(config);
 
     final inicial = widget.lugarInicial?.trim() ?? '';
 

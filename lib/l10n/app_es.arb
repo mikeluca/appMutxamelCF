@@ -1915,5 +1915,22 @@
   "trainingNotesLabel": "Observaciones",
   "trainingNotesHelpWeekly": "Se copia a todos los entrenamientos de este horario. Solo lo ve el cuerpo técnico.",
   "trainingNotesHelpSession": "Solo lo ve el cuerpo técnico.",
-  "trainingNotesTooLong": "Las observaciones no pueden pasar de 500 caracteres"
+  "trainingNotesTooLong": "Las observaciones no pueden pasar de 500 caracteres",
+  "scheduleGroupFutsal": "Fútbol Sala",
+  "scheduleViewAsGrid": "Ver como cuadrante",
+  "trainingZoneHalf1": "Mitad 1",
+  "trainingZoneHalf2": "Mitad 2",
+  "scheduleGroupHogar": "Hogar Provincial",
+  "scheduleDurationNoEnd": "sin hora de fin",
+  "trainingZoneNone": "Sin zona",
+  "scheduleGroupNoZone": "Els Oms · sin zona",
+  "scheduleGroupOthers": "Otros",
+  "trainingZoneWhole": "Campo entero",
+  "trainingZoneLabel": "Zona",
+  "scheduleDurationHours": "{horas} h",
+  "@scheduleDurationHours": { "placeholders": { "horas": { "type": "int" } } },
+  "scheduleDurationHoursMinutes": "{horas} h {minutos}",
+  "@scheduleDurationHoursMinutes": { "placeholders": { "horas": { "type": "int" }, "minutos": { "type": "int" } } },
+  "scheduleDurationMinutes": "{minutos} min",
+  "@scheduleDurationMinutes": { "placeholders": { "minutos": { "type": "int" } } }
 }

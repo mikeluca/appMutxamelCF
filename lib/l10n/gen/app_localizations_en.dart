@@ -5341,4 +5341,52 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get trainingNotesTooLong =>
       'Notes cannot be longer than 500 characters';
+
+  @override
+  String get scheduleGroupFutsal => 'Futsal';
+
+  @override
+  String get scheduleViewAsGrid => 'View as grid';
+
+  @override
+  String get trainingZoneHalf1 => 'Half 1';
+
+  @override
+  String get trainingZoneHalf2 => 'Half 2';
+
+  @override
+  String get scheduleGroupHogar => 'Hogar Provincial';
+
+  @override
+  String get scheduleDurationNoEnd => 'no end time';
+
+  @override
+  String get trainingZoneNone => 'No zone';
+
+  @override
+  String get scheduleGroupNoZone => 'Els Oms · no zone';
+
+  @override
+  String get scheduleGroupOthers => 'Other';
+
+  @override
+  String get trainingZoneWhole => 'Whole pitch';
+
+  @override
+  String get trainingZoneLabel => 'Zone';
+
+  @override
+  String scheduleDurationHours(int horas) {
+    return '$horas h';
+  }
+
+  @override
+  String scheduleDurationHoursMinutes(int horas, int minutos) {
+    return '$horas h $minutos';
+  }
+
+  @override
+  String scheduleDurationMinutes(int minutos) {
+    return '$minutos min';
+  }
 }

@@ -1,0 +1,268 @@
+import 'package:app_mutxamel_cf/features/calendario/model/horario_club_model.dart';
+import 'package:app_mutxamel_cf/features/calendario/model/lugares_entrenamiento_model.dart';
+import 'package:app_mutxamel_cf/features/calendario/services/calendario_service.dart';
+import 'package:app_mutxamel_cf/features/coordinacion/pages/horarios_club_page.dart';
+import 'package:app_mutxamel_cf/features/coordinacion/widgets/horarios_dia_widgets.dart';
+import 'package:app_mutxamel_cf/l10n/gen/app_localizations.dart';
+import 'package:cupertino_ui/cupertino_ui.dart';
+import 'package:flutter_localizations/flutter_localizations.dart'
+    show GlobalWidgetsLocalizations;
+import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
+
+const _fut = 'Polideportivo Mutxamel "Els Oms" Fútbol';
+const _futSala = 'Polideportivo Mutxamel "Els Oms" Fútbol Sala';
+const _hogar = 'Hogar Provincial de Alicante';
+
+HorarioClubModel _h(
+  int id,
+  String equipo,
+  int orden,
+  String hora, {
+  String? fin,
+  String? lugar,
+  String? zona,
+  String? observaciones,
+  int dia = 1,
+}) => HorarioClubModel(
+  id: id,
+  equipoId: id,
+  equipoNombre: equipo,
+  categoria: 'Alevín',
+  ordenEquipo: orden,
+  diaSemana: dia,
+  hora: hora,
+  horaFin: fin,
+  lugar: lugar,
+  zona: zona,
+  observaciones: observaciones,
+  activo: true,
+);
+
+class _Servicio extends CalendarioService {
+  _Servicio(this.cuadrante);
+
+  final CuadranteClubModel cuadrante;
+
+  @override
+  Future<CuadranteClubModel> obtenerCuadranteClub({int? temporadaId}) async =>
+      cuadrante;
+
+  @override
+  Future<LugaresEntrenamientoModel> obtenerLugaresEntrenamiento() async =>
+      LugaresEntrenamientoModel.porDefecto;
+}
+
+CuadranteClubModel _datos() => CuadranteClubModel(
+  horarios: [
+    _h(1, 'Equipo Otros', 7, '17:00', fin: '18:00', lugar: 'Campo X'),
+    _h(2, 'Equipo Hogar', 6, '17:00', fin: '18:00', lugar: _hogar),
+    _h(3, 'Equipo Sala', 5, '17:00', fin: '18:00', lugar: _futSala),
+    _h(4, 'Equipo SinZona', 4, '17:00', fin: '18:00', lugar: _fut),
+    _h(
+      5,
+      'Equipo Entero',
+      3,
+      '17:00',
+      fin: '18:30',
+      lugar: _fut,
+      zona: 'CAMPO_ENTERO',
+    ),
+    _h(6, 'Equipo M2', 2, '18:00', fin: '19:30', lugar: _fut, zona: 'MITAD_2'),
+    _h(
+      7,
+      'Equipo M1',
+      1,
+      '18:30',
+      lugar: _fut,
+      zona: 'MITAD_1',
+      observaciones: 'Traer petos',
+    ),
+  ],
+  lugares: const [_fut, _futSala, _hogar, 'Campo X'],
+);
+
+Future<void> _pintar(WidgetTester tester, _Servicio servicio) async {
+  tester.view.physicalSize = const Size(800, 3200);
+  tester.view.devicePixelRatio = 1;
+  addTearDown(tester.view.reset);
+
+  await tester.pumpWidget(
+    MaterialApp(
+      locale: const Locale('es'),
+      localizationsDelegates: const [
+        AppLocalizations.delegate,
+        GlobalMaterialLocalizations.delegate,
+        GlobalWidgetsLocalizations.delegate,
+        GlobalCupertinoLocalizations.delegate,
+      ],
+      supportedLocales: AppLocalizations.supportedLocales,
+      home: HorariosClubPage(servicio: servicio),
+    ),
+  );
+  await tester.pumpAndSettle();
+  await tester.tap(find.byKey(const ValueKey('dia-1')));
+  await tester.pumpAndSettle();
+}
+
+void main() {
+  testWidgets(
+    'el día se agrupa por zona y lugar en el orden del panel, con sus cabeceras',
+    (tester) async {
+      await _pintar(tester, _Servicio(_datos()));
+
+      final claves = [
+        'grupo-mitad1',
+        'grupo-mitad2',
+        'grupo-campoEntero',
+        'grupo-sinZona',
+        'grupo-futSala',
+        'grupo-hogar',
+        'grupo-otros',
+      ];
+      final y = [
+        for (final c in claves) tester.getTopLeft(find.byKey(ValueKey(c))).dy,
+      ];
+
+      expect([...y]..sort(), y);
+      expect(find.text('Mitad 1'), findsOneWidget);
+      expect(find.text('Mitad 2'), findsOneWidget);
+      expect(find.text('Campo entero'), findsOneWidget);
+      expect(find.text('Els Oms · sin zona'), findsOneWidget);
+      expect(find.text('Fútbol Sala'), findsOneWidget);
+      expect(find.text('Hogar Provincial'), findsOneWidget);
+      expect(find.text('Otros'), findsOneWidget);
+    },
+  );
+
+  testWidgets('cada fila lleva la duración y el lugar con su zona', (
+    tester,
+  ) async {
+    await _pintar(tester, _Servicio(_datos()));
+
+    expect(
+      tester.widget<Text>(find.byKey(const ValueKey('duracion-6'))).data,
+      '1 h 30',
+    );
+    expect(
+      tester.widget<Text>(find.byKey(const ValueKey('duracion-1'))).data,
+      '1 h',
+    );
+    expect(
+      tester.widget<Text>(find.byKey(const ValueKey('duracion-7'))).data,
+      'sin hora de fin',
+    );
+    expect(find.text('$_fut · Mitad 2'), findsOneWidget);
+    expect(find.text('$_fut · Campo entero'), findsOneWidget);
+    expect(find.text('📝 Traer petos'), findsOneWidget);
+  });
+
+  testWidgets(
+    'Ver como cuadrante pinta las columnas de zona y Campo entero ocupa las dos mitades',
+    (tester) async {
+      await _pintar(tester, _Servicio(_datos()));
+
+      expect(find.byKey(const ValueKey('cuadrante-dia')), findsNothing);
+
+      await tester.tap(find.byKey(const ValueKey('ver-cuadrante')));
+      await tester.pumpAndSettle();
+
+      expect(find.byKey(const ValueKey('cuadrante-dia')), findsOneWidget);
+      for (final c in [
+        'columna-mitad1',
+        'columna-mitad2',
+        'columna-sinZona',
+        'columna-futSala',
+        'columna-hogar',
+        'columna-otros',
+      ]) {
+        expect(find.byKey(ValueKey(c)), findsOneWidget, reason: c);
+      }
+
+      // Campo entero (id 5) tiene el doble de ancho que un bloque de una sola mitad (id 6)
+      final entero = tester.getSize(find.byKey(const ValueKey('bloque-5')));
+      final mitad = tester.getSize(find.byKey(const ValueKey('bloque-6')));
+
+      expect(entero.width, closeTo(mitad.width * 2 + 2, 0.5));
+      // La altura es proporcional a la duración (1 h 30 frente a 1 h 30)
+      expect(entero.height, mitad.height);
+      // Mitad 1 a la izquierda de Mitad 2
+      expect(
+        tester.getTopLeft(find.byKey(const ValueKey('bloque-7'))).dx,
+        lessThan(tester.getTopLeft(find.byKey(const ValueKey('bloque-6'))).dx),
+      );
+
+      // Tocar un bloque abre el formulario del horario
+      await tester.tap(find.byKey(const ValueKey('bloque-6')));
+      await tester.pumpAndSettle();
+
+      expect(find.byKey(const ValueKey('guardar-horario')), findsOneWidget);
+    },
+  );
+
+  testWidgets(
+    'sin horarios en Els Oms Fútbol no salen las columnas de las mitades',
+    (tester) async {
+      await _pintar(
+        tester,
+        _Servicio(
+          CuadranteClubModel(
+            horarios: [
+              _h(1, 'Equipo Hogar', 1, '18:00', fin: '19:00', lugar: _hogar),
+            ],
+            lugares: const [_hogar],
+          ),
+        ),
+      );
+      await tester.tap(find.byKey(const ValueKey('ver-cuadrante')));
+      await tester.pumpAndSettle();
+
+      expect(find.byKey(const ValueKey('columna-mitad1')), findsNothing);
+      expect(find.byKey(const ValueKey('columna-hogar')), findsOneWidget);
+    },
+  );
+
+  testWidgets('el cuadrante del día no desborda en 320 px y se desplaza', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(320, 2400);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+
+    await tester.pumpWidget(
+      MaterialApp(
+        locale: const Locale('es'),
+        localizationsDelegates: const [
+          AppLocalizations.delegate,
+          GlobalMaterialLocalizations.delegate,
+          GlobalWidgetsLocalizations.delegate,
+          GlobalCupertinoLocalizations.delegate,
+        ],
+        supportedLocales: AppLocalizations.supportedLocales,
+        home: Scaffold(
+          body: CuadranteDia(
+            horarios: _datos().horarios,
+            colorDe: (_) => Colors.blue,
+            onTap: (_) {},
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(tester.takeException(), isNull);
+  });
+
+  test('grupoDe agrupa por lugar y zona', () {
+    expect(
+      grupoDe(_h(1, 'A', 1, '18:00', lugar: _fut, zona: 'MITAD_1')),
+      GrupoHorario.mitad1,
+    );
+    expect(grupoDe(_h(1, 'A', 1, '18:00', lugar: _fut)), GrupoHorario.sinZona);
+    expect(
+      grupoDe(_h(1, 'A', 1, '18:00', lugar: _futSala)),
+      GrupoHorario.futSala,
+    );
+    expect(grupoDe(_h(1, 'A', 1, '18:00')), GrupoHorario.otros);
+  });
+}
