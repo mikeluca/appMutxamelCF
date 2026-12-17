@@ -183,11 +183,11 @@ void main() {
       final entero = tester.getSize(find.byKey(const ValueKey('bloque-5')));
       final mitad = tester.getSize(find.byKey(const ValueKey('bloque-6')));
 
-      expect(entero.width, closeTo(mitad.width * 2, 0.5));
+      expect(entero.width, closeTo(mitad.width * 2 + 2, 0.5));
       // El 6 coincide con Campo entero hasta las 18:30 (media columna) y luego va a todo el ancho: dos rectángulos
       expect(
         tester.getSize(find.byKey(const ValueKey('rect-6-0'))).width,
-        closeTo(mitad.width / 2, 0.5),
+        closeTo(mitad.width / 2 - 1, 0.5),
       );
       // Mitad 1 a la izquierda de Mitad 2
       expect(
@@ -233,6 +233,46 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(find.byKey(const ValueKey('guardar-horario')), findsOneWidget);
+    },
+  );
+
+  testWidgets(
+    'bloques estrechos con el código corto y 2 px entre horarios distintos, ninguna entre trozos del mismo',
+    (tester) async {
+      await _pintar(
+        tester,
+        _Servicio(
+          CuadranteClubModel(
+            horarios: [
+              _h(1, 'Benjamín A', 1, '17:00', fin: '18:30', lugar: _hogar),
+              _h(2, 'Benjamín B', 2, '17:00', fin: '18:30', lugar: _hogar),
+              _h(3, 'Primer Equipo', 3, '17:00', fin: '18:30', lugar: _hogar),
+              _h(4, 'Filial', 4, '18:30', fin: '20:00', lugar: _hogar),
+              _h(5, 'Juvenil "B"', 5, '18:00', fin: '19:00', lugar: _hogar),
+            ],
+            lugares: const [_hogar],
+          ),
+        ),
+      );
+      await tester.tap(find.byKey(const ValueKey('ver-cuadrante')));
+      await tester.pumpAndSettle();
+
+      expect(find.text('B-A'), findsOneWidget);
+      expect(find.text('B-B'), findsOneWidget);
+      expect(find.text('1er Equipo'), findsOneWidget);
+      expect(find.text('Benjamín A'), findsNothing);
+
+      // Los dos primeros, uno al lado del otro: 2 px de separación
+      final a = tester.getRect(find.byKey(const ValueKey('bloque-1')));
+      final b = tester.getRect(find.byKey(const ValueKey('bloque-2')));
+
+      expect(b.left - a.right, closeTo(2, 0.01));
+
+      // Dos horarios uno encima del otro (el 3 acaba a las 18:30 y el 4 empieza a las 18:30): 2 px
+      final tres = tester.getRect(find.byKey(const ValueKey('rect-3-1')));
+      final cuatro = tester.getRect(find.byKey(const ValueKey('rect-4-0')));
+
+      expect(cuatro.top - tres.bottom, closeTo(2, 0.01));
     },
   );
 

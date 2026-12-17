@@ -1,8 +1,11 @@
+import 'dart:math' as math;
+
 import 'package:material_ui/material_ui.dart';
 
 import '../../../l10n/gen/app_localizations.dart';
 import '../../calendario/model/horario_club_model.dart';
 import '../../calendario/model/lugares_entrenamiento_model.dart';
+import '../utils/codigo_equipo.dart';
 import '../utils/tramos_bloques.dart';
 
 /// Dónde entrena un horario, para agrupar el día: las dos mitades del campo de Els Oms, el campo entero, Els Oms sin zona,
@@ -171,17 +174,25 @@ class CuadranteDia extends StatelessWidget {
           final primero = j == 0;
           final ultimo = j == rectangulos.length - 1;
           final conTexto = j == mayor;
-          final estrecho = r.ancho < 0.33;
           final ancho = r.ancho * anchoZona;
           final alto = (r.fin - r.inicio) * _pxPorMinuto;
+          final previo = j > 0 ? rectangulos[j - 1] : null;
+          final siguiente = j < rectangulos.length - 1
+              ? rectangulos[j + 1]
+              : null;
+          // Separación entre horarios distintos: 1 px por cada lado en los bordes que no tocan otro trozo del mismo horario
+          // (2 px entre dos horarios); los trozos del mismo horario quedan pegados
+          final arriba = previo == null ? 1.0 : 0.0;
+          final abajo = siguiente == null ? 1.0 : 0.0;
+          final cabeNombre = ancho >= _anchoNombreCompleto;
 
           widgets.add(
             Positioned(
               key: ValueKey(conTexto ? 'bloque-${h.id}' : 'rect-${h.id}-$j'),
-              left: izquierdaZona + r.izquierda * anchoZona,
-              top: (r.inicio - ini) * _pxPorMinuto,
-              width: ancho,
-              height: alto < 1 ? 1 : alto,
+              left: izquierdaZona + r.izquierda * anchoZona + 1,
+              top: (r.inicio - ini) * _pxPorMinuto + arriba,
+              width: ancho - 2,
+              height: math.max(1, alto - arriba - abajo),
               child: MouseRegion(
                 onEnter: (_) => cambiar(h.id),
                 onExit: (_) => cambiar(null),
@@ -199,23 +210,32 @@ class CuadranteDia extends StatelessWidget {
                         top: Radius.circular(primero ? 4 : 0),
                         bottom: Radius.circular(ultimo ? 4 : 0),
                       ),
-                      // Sin borde entre los rectángulos de un mismo horario: solo una línea fina a los lados
-                      border: Border.symmetric(
-                        vertical: BorderSide(color: colors.surface, width: 0.5),
-                      ),
                     ),
-                    padding: const EdgeInsets.all(4),
-                    child: conTexto && !estrecho
-                        ? Text(
-                            '${h.equipoNombre}\n${h.franja}'
-                            '${dur.isEmpty ? '' : ' · $dur'}',
-                            overflow: TextOverflow.fade,
-                            style: const TextStyle(
-                              color: Colors.white,
-                              fontSize: 11,
+                    child: Stack(
+                      fit: StackFit.expand,
+                      children: [
+                        if (conTexto && cabeNombre)
+                          Padding(
+                            padding: const EdgeInsets.all(4),
+                            child: Text(
+                              '${h.equipoNombre}\n${h.franja}'
+                              '${dur.isEmpty ? '' : ' · $dur'}',
+                              overflow: TextOverflow.fade,
+                              style: const TextStyle(
+                                color: Colors.white,
+                                fontSize: 11,
+                              ),
                             ),
                           )
-                        : null,
+                        else if (conTexto)
+                          _CodigoBloque(
+                            codigo: codigoEquipo(h.equipoNombre),
+                            hora: alto >= 36 && ancho >= 34 ? h.hora : null,
+                          ),
+                        ..._separadores(r, previo, true, ancho - 2),
+                        ..._separadores(r, siguiente, false, ancho - 2),
+                      ],
+                    ),
                   ),
                 ),
               ),
@@ -385,6 +405,106 @@ class CuadranteDia extends StatelessWidget {
           ],
         ),
       ),
+    );
+  }
+}
+
+/// Ancho (px) a partir del cual cabe el nombre completo del equipo en un bloque; por debajo, el código corto.
+const double _anchoNombreCompleto = 110;
+
+/// Franjas de 1 px del color de fondo en el borde superior (o inferior) de un trozo, solo en la parte que no cubre el
+/// trozo contiguo del mismo horario (el «escalón»): ahí el borde da a otro horario o al vacío; donde se tocan no hay línea.
+List<Widget> _separadores(
+  RectanguloTramo r,
+  RectanguloTramo? vecino,
+  bool arriba,
+  double anchoPx,
+) {
+  if (vecino == null) return const [];
+
+  final a = r.izquierda;
+  final b = r.izquierda + r.ancho;
+  final va = vecino.izquierda;
+  final vb = vecino.izquierda + vecino.ancho;
+  final tramos = <(double, double)>[
+    if (va > a) (a, math.min(va, b)),
+    if (vb < b) (math.max(vb, a), b),
+  ];
+
+  return [
+    for (final (desde, hasta) in tramos)
+      if (hasta > desde)
+        Positioned(
+          left: (desde - a) / r.ancho * anchoPx,
+          width: (hasta - desde) / r.ancho * anchoPx,
+          top: arriba ? 0 : null,
+          bottom: arriba ? null : 0,
+          height: 1,
+          child: const ColoredBox(color: Colors.white),
+        ),
+  ];
+}
+
+/// El código corto del equipo, centrado, y debajo la hora de inicio si cabe. Nunca se recorta con «…»: empieza en 0,8 rem
+/// (12,8 px) y baja hasta 0,62 rem (9,9 px) si no cabe; «1er Equipo» puede partirse por el espacio; si ni así cabe, se ve
+/// lo que quepa.
+class _CodigoBloque extends StatelessWidget {
+  const _CodigoBloque({required this.codigo, this.hora});
+
+  final String codigo;
+  final String? hora;
+
+  @override
+  Widget build(BuildContext context) {
+    return LayoutBuilder(
+      builder: (context, c) {
+        final disponible = c.maxWidth - 4;
+        var tam = 12.8;
+
+        double ancho(double t) => (TextPainter(
+          text: TextSpan(
+            text: codigo,
+            style: TextStyle(fontSize: t, fontWeight: FontWeight.bold),
+          ),
+          textDirection: TextDirection.ltr,
+        )..layout()).width;
+
+        while (ancho(tam) > disponible && tam > 9.92) {
+          tam = math.max(9.92, tam - 0.32);
+        }
+
+        final partir = ancho(tam) > disponible && codigo.contains(' ');
+        final conHora = hora != null && !partir;
+
+        return ClipRect(
+          child: Center(
+            child: SingleChildScrollView(
+              physics: const NeverScrollableScrollPhysics(),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Text(
+                    codigo,
+                    textAlign: TextAlign.center,
+                    softWrap: partir,
+                    overflow: TextOverflow.clip,
+                    style: TextStyle(
+                      color: Colors.white,
+                      fontSize: tam,
+                      fontWeight: FontWeight.bold,
+                    ),
+                  ),
+                  if (conHora)
+                    Text(
+                      hora!,
+                      style: const TextStyle(color: Colors.white, fontSize: 10),
+                    ),
+                ],
+              ),
+            ),
+          ),
+        );
+      },
     );
   }
 }
