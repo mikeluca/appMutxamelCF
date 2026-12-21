@@ -276,15 +276,18 @@
 			files = (
 			);
 			inputPaths = (
-				"${DWARF_DSYM_FOLDER_PATH}/${DWARF_DSYM_FILE_NAME}/Contents/Resources/DWARF/${TARGET_NAME}",
-				"$(SRCROOT)/$(BUILT_PRODUCTS_DIR)/$(INFOPLIST_PATH)",
+				"${DWARF_DSYM_FOLDER_PATH}/${DWARF_DSYM_FILE_NAME}",
+				"${DWARF_DSYM_FOLDER_PATH}/${DWARF_DSYM_FILE_NAME}/Contents/Resources/DWARF/${PRODUCT_NAME}",
+				"${DWARF_DSYM_FOLDER_PATH}/${DWARF_DSYM_FILE_NAME}/Contents/Info.plist",
+				"$(TARGET_BUILD_DIR)/$(UNLOCALIZED_RESOURCES_FOLDER_PATH)/GoogleService-Info.plist",
+				"$(TARGET_BUILD_DIR)/$(EXECUTABLE_PATH)",
 			);
 			name = "Crashlytics dSYM";
 			outputPaths = (
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 			shellPath = /bin/sh;
-			shellScript = "# Sube los dSYM a Firebase Crashlytics. Con CocoaPods el script esta en Pods; con Swift Package Manager,\n# en los checkouts del paquete firebase-ios-sdk (la ruta cambia segun como se resuelva el paquete).\nif [ -f \"${PODS_ROOT}/FirebaseCrashlytics/run\" ]; then\n  \"${PODS_ROOT}/FirebaseCrashlytics/run\"\nelif [ -f \"${BUILD_DIR%/Build/*}/SourcePackages/checkouts/firebase-ios-sdk/Crashlytics/run\" ]; then\n  \"${BUILD_DIR%/Build/*}/SourcePackages/checkouts/firebase-ios-sdk/Crashlytics/run\"\nelse\n  echo \"warning: no se ha encontrado el script run de Crashlytics; los dSYM no se subiran\"\nfi\n";
+			shellScript = "# Sube a Firebase Crashlytics todos los dSYM de la compilacion (Runner, App.framework, plugins...). Solo en Release.\n# Si algo falla se escribe en el log pero no se rompe el archivado: para subirlos a mano, ejecutar tool/subir_dsym.sh.\n[ \"$CONFIGURATION\" != \"Release\" ] && exit 0\n\nRAIZ_BUILD=\"${BUILD_DIR%/Build/*}\"\nSCRIPT=\"\"\n\n# 1. CocoaPods (si algun dia se vuelve a usar).\nif [ -f \"${PODS_ROOT}/FirebaseCrashlytics/run\" ]; then\n  SCRIPT=\"${PODS_ROOT}/FirebaseCrashlytics/run\"\n# 2. Swift Package Manager: ruta habitual de los checkouts.\nelif [ -f \"${RAIZ_BUILD}/SourcePackages/checkouts/firebase-ios-sdk/Crashlytics/run\" ]; then\n  SCRIPT=\"${RAIZ_BUILD}/SourcePackages/checkouts/firebase-ios-sdk/Crashlytics/run\"\nelse\n  # 3. Cualquier sitio dentro de SourcePackages.\n  SCRIPT=\"$(find \"${RAIZ_BUILD}/SourcePackages\" -path \"*firebase-ios-sdk/Crashlytics/run\" -type f 2>/dev/null | head -n 1)\"\n\n  # 4. Dentro de la carpeta build de la app (Flutter resuelve ahi los paquetes).\n  if [ -z \"$SCRIPT\" ]; then\n    SCRIPT=\"$(find \"${SRCROOT}/..\" -maxdepth 6 -path \"*firebase-ios-sdk/Crashlytics/run\" -type f 2>/dev/null | head -n 1)\"\n  fi\nfi\n\nif [ -z \"$SCRIPT\" ]; then\n  echo \"error: no se ha encontrado el script de Crashlytics (run / upload-symbols); los dSYM NO se han subido. Ejecuta tool/subir_dsym.sh tras flutter build ipa.\"\n  exit 0\nfi\n\necho \"Crashlytics dSYM: usando $SCRIPT\"\n\n# upload-symbols esta junto a run: sube la carpeta entera de dSYM (todos los frameworks), no solo el del ejecutable.\nSUBIR=\"$(dirname \"$SCRIPT\")/upload-symbols\"\n\nif [ -x \"$SUBIR\" ]; then\n  \"$SUBIR\" -gsp \"${SRCROOT}/Runner/GoogleService-Info.plist\" -p ios \"${DWARF_DSYM_FOLDER_PATH}\" || echo \"error: la subida de dSYM a Crashlytics ha fallado; ejecuta tool/subir_dsym.sh tras flutter build ipa.\"\nelse\n  \"$SCRIPT\" || echo \"error: la subida de dSYM a Crashlytics ha fallado; ejecuta tool/subir_dsym.sh tras flutter build ipa.\"\nfi\n\nexit 0\n";
 		};
 		9740EEB61CF901F6004384FC /* Run Script */ = {
 			isa = PBXShellScriptBuildPhase;
