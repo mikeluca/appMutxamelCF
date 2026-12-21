@@ -300,9 +300,18 @@ class CabezazosLogica extends LogicaJuego {
   }
 
   void _crear(double x) {
-    final hueco = huecoActual;
-    final minimo = margenHueco + hueco / 2;
-    final maximo = suelo - margenHueco - hueco / 2;
+    var hueco = huecoActual;
+    var margen = margenHueco;
+    final alto = suelo;
+
+    // Con un campo bajo (pantalla apaisada, partida, plegable) puede que no quepa el hueco con sus márgenes: nunca lanza.
+    // 1) el margen se reduce hasta lo que quepa (mínimo 0); 2) si ni así, el hueco se reduce al espacio disponible sin
+    // bajar de huecoMinimoJugable; 3) si tampoco cabe, el centro va a la mitad del campo.
+    if (hueco + 2 * margen > alto) margen = math.max(0.0, (alto - hueco) / 2);
+    if (hueco > alto - 2 * margen) hueco = math.max(huecoMinimoJugable, alto - 2 * margen);
+
+    final minimo = margen + hueco / 2;
+    final maximo = alto - margen - hueco / 2;
 
     var centro = minimo + _random.nextDouble() * (maximo - minimo);
 
@@ -310,10 +319,11 @@ class CabezazosLogica extends LogicaJuego {
     final anterior = _ultimoCentro ?? _y;
     final cambio = _ultimoCentro == null ? 70.0 : cambioMaximoDeAltura;
 
-    centro = centro
-        .clamp(anterior - cambio, anterior + cambio)
-        .clamp(minimo, maximo)
-        .toDouble();
+    centro = LogicaJuego.acotar(
+      LogicaJuego.acotar(centro, anterior - cambio, anterior + cambio),
+      minimo,
+      maximo,
+    );
 
     _ultimoCentro = centro;
     _creadas++;

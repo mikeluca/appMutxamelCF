@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../../../core/errores/informes_errores.dart';
 import '../../../core/notifications/services/permiso_notificaciones.dart';
 import '../../../l10n/gen/app_localizations.dart';
 import '../services/seguir_partido_service.dart';
@@ -111,7 +112,8 @@ class _BotonSeguirPartidoState extends State<BotonSeguirPartido> {
           mensaje = t.followPermissionDenied;
         }
       }
-    } catch (_) {
+    } catch (e, pila) {
+      InformesErrores.registrarNoFatal(e, pila, 'topics FCM');
       mensaje = t.followError;
     }
 

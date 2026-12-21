@@ -6,6 +6,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 class _Pasarela implements PasarelaInformes {
   final List<bool> recogida = [];
+  final List<String> noFatales = [];
   final List<FlutterErrorDetails> erroresDeFlutter = [];
   final List<Object> errores = [];
   final Map<String, String> claves = {};
@@ -20,6 +21,11 @@ class _Pasarela implements PasarelaInformes {
   @override
   Future<void> registrarError(Object error, StackTrace pila) async =>
       errores.add(error);
+
+  @override
+  Future<void> registrarErrorNoFatal(Object error, StackTrace pila, String motivo) async {
+    noFatales.add(motivo);
+  }
 
   @override
   Future<void> poner(String clave, String valor) async => claves[clave] = valor;
@@ -162,6 +168,20 @@ void main() {
       });
       // Ninguna clave ni valor lleva un correo
       expect(pasarela.claves.values.any((v) => v.contains('@')), isFalse);
+    });
+
+    test('registrarNoFatal solo registra con la recogida activada y nunca lanza', () async {
+      InformesErrores.registrarNoFatal(StateError('x'), StackTrace.current, 'topics FCM');
+      await Future<void>.delayed(Duration.zero);
+
+      expect(pasarela.noFatales, isEmpty);
+
+      InformesErrores.recogidaActivada = true;
+
+      InformesErrores.registrarNoFatal(StateError('x'), StackTrace.current, 'topics FCM');
+      await Future<void>.delayed(Duration.zero);
+
+      expect(pasarela.noFatales, ['topics FCM']);
     });
 
     test('la pasarela no tiene forma de poner un identificador de usuario', () {

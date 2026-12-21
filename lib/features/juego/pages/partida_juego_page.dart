@@ -65,6 +65,9 @@ class PartidaJuegoPage extends StatefulWidget {
   /// Un fotograma largo (por un tirón) no hace saltar el juego: como mucho avanza esto de una vez.
   static const Duration fotogramaMaximo = Duration(milliseconds: 50);
 
+  /// Altura mínima del campo respecto a su ancho (1,6 × 360 = 576 unidades).
+  static const double proporcionMinima = 1.6;
+
   @override
   State<PartidaJuegoPage> createState() => _PartidaJuegoPageState();
 }
@@ -115,6 +118,11 @@ class _PartidaJuegoPageState extends State<PartidaJuegoPage>
     super.initState();
 
     WidgetsBinding.instance.addObserver(this);
+
+    // El juego está pensado en vertical: se fija mientras dura la partida y se restaura al salir.
+    SystemChrome.setPreferredOrientations(const [
+      DeviceOrientation.portraitUp,
+    ]);
 
     _fase = _faseInicial;
     _faseAntesDePausa = _fase;
@@ -171,6 +179,10 @@ class _PartidaJuegoPageState extends State<PartidaJuegoPage>
     _ticker.dispose();
     _fotograma.dispose();
     _envio?.dispose();
+
+    // La app no fija ninguna orientación: se vuelve a permitir todas.
+    SystemChrome.setPreferredOrientations(DeviceOrientation.values);
+
     super.dispose();
   }
 
@@ -204,13 +216,26 @@ class _PartidaJuegoPageState extends State<PartidaJuegoPage>
   }
 
   void _arrancar() {
-    if (!mounted || _ticker.isActive || _fase == _FasePartida.leyenda) return;
+    // Sin lógica (Parejas esperando los escudos) no hay nada que avanzar: arrancará al crearse.
+    if (!mounted ||
+        _logica == null ||
+        _ticker.isActive ||
+        _fase == _FasePartida.leyenda) {
+      return;
+    }
 
     _ultimo = Duration.zero;
     _ticker.start();
   }
 
   void _alFotograma(Duration transcurrido) {
+    final logica = _logica;
+
+    if (logica == null) {
+      _ticker.stop();
+      return;
+    }
+
     var dt = transcurrido - _ultimo;
 
     _ultimo = transcurrido;
@@ -226,9 +251,9 @@ class _PartidaJuegoPageState extends State<PartidaJuegoPage>
         _fase = _FasePartida.jugando;
       }
     } else if (_fase == _FasePartida.jugando) {
-      _logica!.tick(dt);
+      logica.tick(dt);
 
-      if (_logica!.terminado) {
+      if (logica.terminado) {
         _terminar();
         return;
       }
@@ -240,7 +265,10 @@ class _PartidaJuegoPageState extends State<PartidaJuegoPage>
   void _terminar() {
     _ticker.stop();
 
-    final logica = _logica!;
+    final logica = _logica;
+
+    if (logica == null) return;
+
     final tiempoMs = logica.tiempoJugado.inMilliseconds;
 
     EstadoMutxigol.anotarPuntuacion(
@@ -431,6 +459,7 @@ class _PartidaJuegoPageState extends State<PartidaJuegoPage>
   @override
   Widget build(BuildContext context) {
     final t = AppLocalizations.of(context);
+    final logicaFin = _logica;
 
     return Scaffold(
       backgroundColor: const Color(0xFF1B5E20),
@@ -456,7 +485,7 @@ class _PartidaJuegoPageState extends State<PartidaJuegoPage>
                 ),
               ),
             ),
-          if (_fase == _FasePartida.fin && _envio != null)
+          if (_fase == _FasePartida.fin && _envio != null && logicaFin != null)
             Positioned.fill(
               child: ColoredBox(
                 color: const Color(0x80000000),
@@ -466,8 +495,8 @@ class _PartidaJuegoPageState extends State<PartidaJuegoPage>
                       child: FinDePartida(
                         equipacion: _equipacion,
                         juego: widget.juego,
-                        puntos: _logica!.puntos,
-                        tiempoMs: _logica!.tiempoJugado.inMilliseconds,
+                        puntos: logicaFin.puntos,
+                        tiempoMs: logicaFin.tiempoJugado.inMilliseconds,
                         recordAnterior: _recordAnterior,
                         envio: _envio!,
                         onOtraVez: _otraVez,
@@ -529,9 +558,37 @@ class _PartidaJuegoPageState extends State<PartidaJuegoPage>
   }
 
   Widget _construirJuego(BuildContext context, BoxConstraints restricciones) {
-    final escala = restricciones.maxWidth / LogicaJuego.ancho;
-    final alto = restricciones.maxHeight / escala;
+    final anchoDisp = restricciones.maxWidth;
+    final altoDisp = restricciones.maxHeight;
 
+    if (!anchoDisp.isFinite ||
+        !altoDisp.isFinite ||
+        anchoDisp <= 0 ||
+        altoDisp <= 0) {
+      return const SizedBox.shrink();
+    }
+
+    // Zona más ancha que alta (horizontal, pantalla dividida, plegable, tableta): el campo se juega en vertical, centrado
+    // y con bandas a los lados, con una altura lógica mínima de 1,6 veces el ancho.
+    final apaisada = altoDisp < anchoDisp;
+    final anchoCampo = apaisada
+        ? altoDisp / PartidaJuegoPage.proporcionMinima
+        : anchoDisp;
+    final escala = anchoCampo / LogicaJuego.ancho;
+    final alto = apaisada
+        ? LogicaJuego.ancho * PartidaJuegoPage.proporcionMinima
+        : altoDisp / escala;
+
+    final juego = _juegoEn(context, alto);
+
+    return apaisada
+        ? Center(
+            child: SizedBox(width: anchoCampo, height: altoDisp, child: juego),
+          )
+        : juego;
+  }
+
+  Widget _juegoEn(BuildContext context, double alto) {
     if (_logica == null) {
       // Parejas necesita antes los escudos del backend.
       if (_esParejas && widget.crearLogica == null) {
@@ -554,7 +611,10 @@ class _PartidaJuegoPageState extends State<PartidaJuegoPage>
     return ListenableBuilder(
       listenable: _fotograma,
       builder: (context, _) {
-        final logica = _logica!;
+        final logica = _logica;
+
+        if (logica == null) return const SizedBox.shrink();
+
         final activa = _fase == _FasePartida.jugando;
         final equipacion = _equipacion;
 

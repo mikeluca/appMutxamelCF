@@ -281,6 +281,10 @@ class AppLocalizationsEs extends AppLocalizations {
       'Recibir avisos de nuevas noticias';
 
   @override
+  String get settingsNotifTopicsError =>
+      'No se han podido activar los avisos ahora. Se volverá a intentar al abrir la app.';
+
+  @override
   String get settingsNotifResultsFirstTeam =>
       'Resultados en directo del primer equipo';
 

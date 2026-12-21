@@ -280,6 +280,10 @@ class AppLocalizationsCa extends AppLocalizations {
   String get settingsNotifNewsAnonSubtitle => 'Rebre avisos de notícies noves';
 
   @override
+  String get settingsNotifTopicsError =>
+      'No s\'han pogut activar els avisos ara. Es tornarà a intentar en obrir l\'app.';
+
+  @override
   String get settingsNotifResultsFirstTeam =>
       'Resultats en directe del primer equip';
 

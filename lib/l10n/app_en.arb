@@ -102,6 +102,7 @@
   "settingsNotifAnonymousHint": "Turn these on even if you don't have a club account.",
   "settingsNotifNewsAnon": "News",
   "settingsNotifNewsAnonSubtitle": "Receive alerts for new news",
+  "settingsNotifTopicsError": "Couldn't turn on the alerts right now. We'll try again when you open the app.",
   "settingsNotifResultsFirstTeam": "Live results for the first team",
   "settingsNotifResultsFirstTeamSubtitle": "Live alerts for goals and results",
   "settingsPreferencesLoadError": "Could not load preferences",

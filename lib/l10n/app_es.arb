@@ -102,6 +102,7 @@
   "settingsNotifAnonymousHint": "Actívalas aunque no tengas una cuenta en el club.",
   "settingsNotifNewsAnon": "Noticias",
   "settingsNotifNewsAnonSubtitle": "Recibir avisos de nuevas noticias",
+  "settingsNotifTopicsError": "No se han podido activar los avisos ahora. Se volverá a intentar al abrir la app.",
   "settingsNotifResultsFirstTeam": "Resultados en directo del primer equipo",
   "settingsNotifResultsFirstTeamSubtitle": "Avisos de goles y resultados en directo",
   "settingsPreferencesLoadError": "No se han podido cargar las preferencias",

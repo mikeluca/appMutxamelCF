@@ -277,6 +277,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get settingsNotifNewsAnonSubtitle => 'Receive alerts for new news';
 
   @override
+  String get settingsNotifTopicsError =>
+      'Couldn\'t turn on the alerts right now. We\'ll try again when you open the app.';
+
+  @override
   String get settingsNotifResultsFirstTeam => 'Live results for the first team';
 
   @override

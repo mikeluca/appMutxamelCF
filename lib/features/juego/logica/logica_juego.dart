@@ -44,4 +44,18 @@ abstract class LogicaJuego {
 
   /// Los segundos de [dt].
   static double segundosDe(Duration dt) => dt.inMicroseconds / 1e6;
+
+  /// Un `clamp` que nunca lanza: si [minimo] > [maximo] devuelve el punto medio; un [valor] que no es un número
+  /// (NaN) da [minimo]; y si un límite no es un número, no se acota.
+  static double acotar(double valor, double minimo, double maximo) {
+    if (minimo.isNaN || maximo.isNaN) return valor.isNaN ? 0 : valor;
+    if (minimo > maximo) return (minimo + maximo) / 2;
+    if (valor.isNaN) return minimo;
+
+    return valor < minimo
+        ? minimo
+        : valor > maximo
+        ? maximo
+        : valor;
+  }
 }

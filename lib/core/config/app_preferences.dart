@@ -21,6 +21,10 @@ class AppPreferences {
   static const String _claveUltimoIdiomaEnviado = 'ultimo_idioma_enviado';
   static const String _claveIdiomaTopics = 'idioma_topics_anonimos';
 
+  // true si la última alta o baja en los topics anónimos de FCM falló (sin conexión, sin Google Play Services...): se
+  // reintenta al arrancar. Es una preferencia del dispositivo, sin datos personales.
+  static const String _claveTopicsPendientes = 'topics_anonimos_pendientes';
+
   // Partidos que el usuario sigue ("Seguir este partido"): "id|yyyy-MM-dd" (el día del partido).
   static const String _clavePartidosSeguidos = 'partidos_seguidos';
 
@@ -162,6 +166,19 @@ class AppPreferences {
     final prefs = await SharedPreferences.getInstance();
 
     await prefs.setString(_claveIdiomaTopics, idioma);
+  }
+
+  /// true si hay altas o bajas de los topics anónimos sin aplicar (falló la última): se reintentan al arrancar.
+  static Future<bool> obtenerTopicsPendientes() async {
+    final prefs = await SharedPreferences.getInstance();
+
+    return prefs.getBool(_claveTopicsPendientes) ?? false;
+  }
+
+  static Future<void> guardarTopicsPendientes(bool pendientes) async {
+    final prefs = await SharedPreferences.getInstance();
+
+    await prefs.setBool(_claveTopicsPendientes, pendientes);
   }
 
   /// Los partidos seguidos: id -> día en que se juegan.

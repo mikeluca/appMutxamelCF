@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../../../core/errores/informes_errores.dart';
 import '../../../core/config/app_preferences.dart';
 import '../../../core/notifications/services/permiso_notificaciones.dart';
 import '../../../core/notifications/services/push_notification_service.dart';
@@ -80,26 +81,34 @@ class _BienvenidaPageState extends State<BienvenidaPage> {
     setState(() => _ocupado = true);
 
     final contexto = context;
-    var concedido = false;
 
-    final estado = await PermisoNotificaciones.leerEstado();
+    try {
+      var concedido = false;
 
-    if (estado == EstadoPermisoAvisos.denegado) {
-      // El sistema ya no vuelve a preguntar: se explica cómo activarlas.
-      if (contexto.mounted) {
-        await PermisoNotificaciones.mostrarAvisoDenegado(contexto);
+      final estado = await PermisoNotificaciones.leerEstado();
+
+      if (estado == EstadoPermisoAvisos.denegado) {
+        // El sistema ya no vuelve a preguntar: se explica cómo activarlas.
+        if (contexto.mounted) {
+          await PermisoNotificaciones.mostrarAvisoDenegado(contexto);
+        }
+      } else {
+        concedido =
+            estado == EstadoPermisoAvisos.concedido ||
+            await PermisoNotificaciones.pedirYRegistrar();
       }
-    } else {
-      concedido =
-          estado == EstadoPermisoAvisos.concedido ||
-          await PermisoNotificaciones.pedirYRegistrar();
-    }
 
-    if (concedido) {
-      await (widget.aplicarAvisos ?? _aplicarAvisos)(_resultados, _noticias);
-    }
+      if (concedido) {
+        await (widget.aplicarAvisos ?? _aplicarAvisos)(_resultados, _noticias);
+      }
+    } catch (e, pila) {
+      // Un fallo al activar los avisos no puede dejar al usuario atrapado en la bienvenida.
+      InformesErrores.registrarNoFatal(e, pila, 'bienvenida avisos');
+    } finally {
+      await _terminar();
 
-    await _terminar();
+      if (mounted) setState(() => _ocupado = false);
+    }
   }
 
   /// "Ahora no": no se pide el permiso del sistema y los interruptores quedan apagados.
@@ -110,11 +119,12 @@ class _BienvenidaPageState extends State<BienvenidaPage> {
   }
 
   static Future<void> _aplicarAvisos(bool resultados, bool noticias) async {
-    await PushNotificationService.activarResultadosAnonimos(resultados);
+    // Las preferencias se guardan siempre; si el alta de topics falla, se reintenta al abrir la app.
     await AppPreferences.guardarNotifResultados(resultados);
-
-    await PushNotificationService.activarNoticiasAnonimas(noticias);
     await AppPreferences.guardarNotifNoticias(noticias);
+
+    await PushNotificationService.activarResultadosAnonimos(resultados);
+    await PushNotificationService.activarNoticiasAnonimas(noticias);
   }
 
   Widget _cabecera() {

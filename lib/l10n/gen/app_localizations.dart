@@ -601,6 +601,12 @@ abstract class AppLocalizations {
   /// **'Recibir avisos de nuevas noticias'**
   String get settingsNotifNewsAnonSubtitle;
 
+  /// No description provided for @settingsNotifTopicsError.
+  ///
+  /// In es, this message translates to:
+  /// **'No se han podido activar los avisos ahora. Se volverá a intentar al abrir la app.'**
+  String get settingsNotifTopicsError;
+
   /// No description provided for @settingsNotifResultsFirstTeam.
   ///
   /// In es, this message translates to:

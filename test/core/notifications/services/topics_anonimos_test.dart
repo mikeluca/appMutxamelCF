@@ -1,3 +1,5 @@
+import 'dart:io' show SocketException;
+
 import 'package:flutter_secure_storage/test/test_flutter_secure_storage_platform.dart';
 import 'package:flutter_secure_storage_platform_interface/flutter_secure_storage_platform_interface.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -11,6 +13,7 @@ void main() {
   late List<String> altas;
   late List<String> bajas;
   late TopicsAnonimos topics;
+  var fallar = true;
 
   setUp(() {
     altas = [];
@@ -269,5 +272,68 @@ void main() {
         expect(altas, ['resultados_en']);
       },
     );
+
+    group('cuando Firebase falla al suscribir', () {
+      late int intentos;
+
+      setUp(() {
+        intentos = 0;
+        fallar = true;
+
+        PushNotificationService.topicsAnonimos = TopicsAnonimos(
+          suscribir: (topic) async {
+            intentos++;
+
+            if (fallar) throw const SocketException('java.io.IOException: FCM Registration failed!');
+
+            altas.add(topic);
+          },
+          desuscribir: (topic) async => bajas.add(topic),
+        );
+      });
+
+      test('activar no lanza, devuelve false y deja los topics pendientes', () async {
+        await AppPreferences.guardarIdioma('es');
+
+        expect(await PushNotificationService.activarNoticiasAnonimas(true), isFalse);
+        expect(await PushNotificationService.activarResultadosAnonimos(true), isFalse);
+        expect(await AppPreferences.obtenerTopicsPendientes(), isTrue);
+      });
+
+      test('al ir bien devuelve true', () async {
+        fallar = false;
+
+        expect(await PushNotificationService.activarNoticiasAnonimas(true), isTrue);
+        expect(altas, ['noticias_es']);
+      });
+
+      test('al arrancar reintenta aunque el idioma no haya cambiado y, si sale bien, limpia el indicador', () async {
+        await AppPreferences.guardarIdioma('es');
+        await AppPreferences.guardarIdiomaTopics('es');
+        await AppPreferences.guardarNotifNoticias(true);
+        await AppPreferences.guardarTopicsPendientes(true);
+
+        // Sigue fallando: el indicador se queda y no se rompe el arranque.
+        await PushNotificationService.sincronizarTopicsAnonimos();
+
+        expect(intentos, greaterThan(0));
+        expect(await AppPreferences.obtenerTopicsPendientes(), isTrue);
+
+        // Ya funciona: se aplica con las preferencias guardadas y se limpia.
+        fallar = false;
+
+        await PushNotificationService.sincronizarTopicsAnonimos();
+
+        expect(altas, ['noticias_es']);
+        expect(await AppPreferences.obtenerTopicsPendientes(), isFalse);
+
+        // Y sin pendientes ya no repite nada.
+        altas.clear();
+
+        await PushNotificationService.sincronizarTopicsAnonimos();
+
+        expect(altas, isEmpty);
+      });
+    });
   });
 }

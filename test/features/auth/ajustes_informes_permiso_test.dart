@@ -1,6 +1,10 @@
+import 'dart:io' show SocketException;
+
 import 'package:app_mutxamel_cf/core/config/app_preferences.dart';
 import 'package:app_mutxamel_cf/core/errores/informes_errores.dart';
 import 'package:app_mutxamel_cf/core/notifications/services/permiso_notificaciones.dart';
+import 'package:app_mutxamel_cf/core/notifications/services/push_notification_service.dart';
+import 'package:app_mutxamel_cf/core/notifications/services/topics_anonimos.dart';
 import 'package:app_mutxamel_cf/features/auth/pages/ajustes_page.dart';
 import 'package:app_mutxamel_cf/features/auth/services/auth_manager.dart';
 import 'package:app_mutxamel_cf/l10n/gen/app_localizations.dart';
@@ -13,6 +17,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 class _Pasarela implements PasarelaInformes {
   final List<bool> recogida = [];
+  final List<String> noFatales = [];
 
   @override
   Future<void> activarRecogida(bool activada) async => recogida.add(activada);
@@ -22,6 +27,11 @@ class _Pasarela implements PasarelaInformes {
 
   @override
   Future<void> registrarError(Object error, StackTrace pila) async {}
+
+  @override
+  Future<void> registrarErrorNoFatal(Object error, StackTrace pila, String motivo) async {
+    noFatales.add(motivo);
+  }
 
   @override
   Future<void> poner(String clave, String valor) async {}
@@ -132,6 +142,43 @@ void main() {
       await tester.pump();
 
       expect(ajustes, 1);
+    },
+  );
+
+  testWidgets(
+    'si Firebase falla al activar los avisos, el interruptor queda como se eligió, se guarda y sale el aviso',
+    (tester) async {
+      final original = PushNotificationService.topicsAnonimos;
+
+      PushNotificationService.topicsAnonimos = TopicsAnonimos(
+        suscribir: (_) async =>
+            throw const SocketException('java.io.IOException: FCM Registration failed!'),
+        desuscribir: (_) async {},
+      );
+      addTearDown(() => PushNotificationService.topicsAnonimos = original);
+
+      await pintar(tester);
+
+      // El interruptor de la fila de "Recibir avisos de nuevas noticias".
+      final fila = tester.getCenter(find.text('Recibir avisos de nuevas noticias')).dy;
+      final interruptores = find.byType(Switch).evaluate().map((e) => e.widget as Switch).toList();
+      final posiciones = [
+        for (var i = 0; i < interruptores.length; i++)
+          (tester.getCenter(find.byType(Switch).at(i)).dy - fila).abs(),
+      ];
+      final indice = posiciones.indexOf(posiciones.reduce((a, b) => a < b ? a : b));
+
+      await tester.tap(find.byType(Switch).at(indice));
+      await tester.pumpAndSettle();
+
+      expect(tester.takeException(), isNull);
+      expect(tester.widget<Switch>(find.byType(Switch).at(indice)).value, isTrue);
+      expect(await AppPreferences.obtenerNotifNoticias(), isTrue);
+      expect(await AppPreferences.obtenerTopicsPendientes(), isTrue);
+      expect(
+        find.text('No se han podido activar los avisos ahora. Se volverá a intentar al abrir la app.'),
+        findsOneWidget,
+      );
     },
   );
 

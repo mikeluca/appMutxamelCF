@@ -225,7 +225,7 @@ class AtrapaLogica extends LogicaJuego {
   void moverA(double nuevaX) {
     if (terminado || congelado) return;
 
-    _x = nuevaX.clamp(margen, LogicaJuego.ancho - margen).toDouble();
+    _x = LogicaJuego.acotar(nuevaX, margen, LogicaJuego.ancho - margen);
   }
 
   /// Suelta un objeto ya (la partida lo hace sola; los tests, para no depender del azar).
@@ -352,13 +352,14 @@ class AtrapaLogica extends LogicaJuego {
 
     switch (objeto.tipo) {
       case TipoCaida.balonEfecto:
-        objeto.x =
-            (objeto.x0 +
-                    objeto.sentido *
-                        amplitudEfecto *
-                        math.sin(objeto.edad * frecuenciaEfecto))
-                .clamp(margen / 2, LogicaJuego.ancho - margen / 2)
-                .toDouble();
+        objeto.x = LogicaJuego.acotar(
+          objeto.x0 +
+              objeto.sentido *
+                  amplitudEfecto *
+                  math.sin(objeto.edad * frecuenciaEfecto),
+          margen / 2,
+          LogicaJuego.ancho - margen / 2,
+        );
       case TipoCaida.bota:
         objeto.x += objeto.vx * s;
 

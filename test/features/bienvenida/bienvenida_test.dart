@@ -1,6 +1,10 @@
+import 'dart:io' show SocketException;
+
 import 'package:app_mutxamel_cf/core/config/app_preferences.dart';
 import 'package:app_mutxamel_cf/core/navigation/app_navigator.dart';
 import 'package:app_mutxamel_cf/core/notifications/services/permiso_notificaciones.dart';
+import 'package:app_mutxamel_cf/core/notifications/services/push_notification_service.dart';
+import 'package:app_mutxamel_cf/core/notifications/services/topics_anonimos.dart';
 import 'package:app_mutxamel_cf/features/bienvenida/pages/bienvenida_page.dart';
 import 'package:app_mutxamel_cf/features/splash/splash_page.dart';
 import 'package:app_mutxamel_cf/l10n/gen/app_localizations.dart';
@@ -22,7 +26,11 @@ class _App extends StatefulWidget {
   final Brightness brillo;
   final double letra;
 
+  /// true: se usa el alta de topics real de la página (con el servicio de push de la prueba) en vez del registro falso.
+  final bool avisosReales;
+
   const _App({
+    this.avisosReales = false,
     required this.idiomaInicial,
     required this.idiomasElegidos,
     required this.avisosAplicados,
@@ -63,8 +71,10 @@ class _AppState extends State<_App> {
           widget.idiomasElegidos.add(idioma);
           setState(() => _idioma = idioma);
         },
-        aplicarAvisos: (resultados, noticias) async =>
-            widget.avisosAplicados.add((resultados, noticias)),
+        aplicarAvisos: widget.avisosReales
+            ? null
+            : (resultados, noticias) async =>
+                  widget.avisosAplicados.add((resultados, noticias)),
         alTerminar: widget.alTerminar,
       ),
     );
@@ -115,9 +125,11 @@ void main() {
     String idioma = 'es',
     Brightness brillo = Brightness.light,
     double letra = 1,
+    bool avisosReales = false,
   }) async {
     await tester.pumpWidget(
       _App(
+        avisosReales: avisosReales,
         idiomaInicial: idioma,
         idiomasElegidos: idiomas,
         avisosAplicados: avisos,
@@ -248,6 +260,54 @@ void main() {
         expect(avisos, [(true, false)]);
         expect(terminadas, 1);
         expect(await AppPreferences.obtenerBienvenidaHecha(), isTrue);
+      },
+    );
+
+    testWidgets(
+      'si Firebase falla al suscribir, la bienvenida termina igual, guarda las preferencias y deja los topics pendientes',
+      (tester) async {
+        final original = PushNotificationService.topicsAnonimos;
+
+        PushNotificationService.topicsAnonimos = TopicsAnonimos(
+          suscribir: (_) async =>
+              throw const SocketException('java.io.IOException: FCM Registration failed!'),
+          desuscribir: (_) async {},
+        );
+        addTearDown(() => PushNotificationService.topicsAnonimos = original);
+
+        await pintar(tester, avisosReales: true);
+        await alPaso2(tester);
+
+        await tester.tap(find.byKey(const ValueKey('avisos-activar')));
+        await tester.pumpAndSettle();
+
+        expect(tester.takeException(), isNull);
+        expect(terminadas, 1);
+        expect(await AppPreferences.obtenerBienvenidaHecha(), isTrue);
+        expect(await AppPreferences.obtenerNotifResultados(), isTrue);
+        expect(await AppPreferences.obtenerNotifNoticias(), isTrue);
+        expect(await AppPreferences.obtenerTopicsPendientes(), isTrue);
+        // No se enseña ningún aviso en la bienvenida.
+        expect(find.byType(SnackBar), findsNothing);
+      },
+    );
+
+    testWidgets(
+      'si lo que falla es la propia activación, también termina y libera el botón',
+      (tester) async {
+        final original = PermisoNotificaciones.pedirAlSistema;
+
+        PermisoNotificaciones.pedirAlSistema = () async => throw StateError('sin permiso');
+        addTearDown(() => PermisoNotificaciones.pedirAlSistema = original);
+
+        await pintar(tester);
+        await alPaso2(tester);
+
+        await tester.tap(find.byKey(const ValueKey('avisos-activar')));
+        await tester.pumpAndSettle();
+
+        expect(tester.takeException(), isNull);
+        expect(terminadas, 1);
       },
     );
 

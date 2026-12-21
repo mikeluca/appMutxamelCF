@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:firebase_crashlytics/firebase_crashlytics.dart';
 import 'package:flutter/foundation.dart';
 import 'package:package_info_plus/package_info_plus.dart';
@@ -12,6 +14,13 @@ abstract class PasarelaInformes {
   Future<void> registrarErrorDeFlutter(FlutterErrorDetails detalles);
 
   Future<void> registrarError(Object error, StackTrace pila);
+
+  /// Un error que no rompe nada (se capturó y la app sigue): se registra como no fatal, con su [motivo].
+  Future<void> registrarErrorNoFatal(
+    Object error,
+    StackTrace pila,
+    String motivo,
+  );
 
   Future<void> poner(String clave, String valor);
 }
@@ -30,6 +39,13 @@ class _PasarelaCrashlytics implements PasarelaInformes {
   @override
   Future<void> registrarError(Object error, StackTrace pila) =>
       _c.recordError(error, pila, fatal: true);
+
+  @override
+  Future<void> registrarErrorNoFatal(
+    Object error,
+    StackTrace pila,
+    String motivo,
+  ) => _c.recordError(error, pila, reason: motivo, fatal: false);
 
   @override
   Future<void> poner(String clave, String valor) =>
@@ -100,6 +116,20 @@ class InformesErrores {
       await actualizarClaves();
     } catch (e) {
       debugPrint('NO SE PUDO INICIAR LOS INFORMES DE ERRORES: $e');
+    }
+  }
+
+  /// Un error capturado que no impide seguir (p. ej. los topics de FCM sin conexión): se registra como NO fatal, con su
+  /// [motivo], solo si la recogida está activada. Nunca lanza.
+  static void registrarNoFatal(Object error, StackTrace pila, String motivo) {
+    try {
+      if (!recogidaActivada) return;
+
+      unawaited(
+        pasarela.registrarErrorNoFatal(error, pila, motivo).catchError((_) {}),
+      );
+    } catch (_) {
+      // Informar de un error nunca debe dar otro.
     }
   }
 

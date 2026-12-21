@@ -146,17 +146,34 @@ class _AjustesPageState extends State<AjustesPage> {
   Future<void> _cambiarNotifNoticiasAnonimo(bool valor) async {
     setState(() => _notifNoticiasAnonimo = valor);
 
-    await PushNotificationService.activarNoticiasAnonimas(valor);
-
+    // La preferencia se guarda siempre; si el alta falla se reintenta al abrir la app.
     await AppPreferences.guardarNotifNoticias(valor);
+
+    final aplicado = await PushNotificationService.activarNoticiasAnonimas(
+      valor,
+    );
+
+    _avisarTopicsPendientes(aplicado);
+  }
+
+  void _avisarTopicsPendientes(bool aplicado) {
+    if (aplicado || !mounted) return;
+
+    ScaffoldMessenger.of(
+      context,
+    ).showSnackBar(SnackBar(content: Text(_t.settingsNotifTopicsError)));
   }
 
   Future<void> _cambiarNotifResultadosAnonimo(bool valor) async {
     setState(() => _notifResultadosAnonimo = valor);
 
-    await PushNotificationService.activarResultadosAnonimos(valor);
-
     await AppPreferences.guardarNotifResultados(valor);
+
+    final aplicado = await PushNotificationService.activarResultadosAnonimos(
+      valor,
+    );
+
+    _avisarTopicsPendientes(aplicado);
   }
 
   Future<void> _cargarPreferencias() async {

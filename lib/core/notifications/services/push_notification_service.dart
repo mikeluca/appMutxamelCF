@@ -6,6 +6,7 @@ import 'package:flutter/widgets.dart';
 import '../../../features/auth/services/notificacion_service.dart';
 import '../../../features/auth/services/auth_session.dart';
 import '../../config/app_preferences.dart';
+import '../../errores/informes_errores.dart';
 import 'permiso_notificaciones.dart';
 import 'topics_anonimos.dart';
 import '../../../features/directo/services/seguir_partido_service.dart';
@@ -140,8 +141,9 @@ class PushNotificationService {
 
       return preferencias.notificacionesActivadas &&
           preferencias.resultadosActivados;
-    } catch (e) {
+    } catch (e, pila) {
       debugPrint('NO SE PUDO SABER SI RECIBE LOS RESULTADOS: $e');
+      InformesErrores.registrarNoFatal(e, pila, 'topics FCM');
       return null;
     }
   }
@@ -151,8 +153,9 @@ class PushNotificationService {
   static Future<void> sincronizarPartidosSeguidos() async {
     try {
       await seguirPartidos.alArrancar();
-    } catch (e) {
+    } catch (e, pila) {
       debugPrint('ERROR AL SINCRONIZAR LOS PARTIDOS SEGUIDOS: $e');
+      InformesErrores.registrarNoFatal(e, pila, 'topics FCM');
     }
   }
 
@@ -165,39 +168,69 @@ class PushNotificationService {
 
   /// Interruptor "Noticias" de quien no tiene sesión: alta en el topic de su
   /// idioma (y baja de los antiguos y de los otros idiomas) o baja de todos.
-  static Future<void> activarNoticiasAnonimas(bool activo) async {
-    if (activo) {
-      await topicsAnonimos.activar(
-        TopicsAnonimos.baseNoticias,
-        await AppPreferences.obtenerIdioma(),
-      );
-    } else {
-      await topicsAnonimos.desactivar(TopicsAnonimos.baseNoticias);
+  ///
+  /// Nunca lanza: si el alta o la baja falla (sin conexión, sin Google Play Services, VPN...), se registra como no fatal,
+  /// se deja el indicador de topics pendientes (se reintenta al arrancar) y devuelve false. true si se aplicó.
+  static Future<bool> activarNoticiasAnonimas(bool activo) =>
+      _aplicarTopics(() async {
+        if (activo) {
+          await topicsAnonimos.activar(
+            TopicsAnonimos.baseNoticias,
+            await AppPreferences.obtenerIdioma(),
+          );
+        } else {
+          await topicsAnonimos.desactivar(TopicsAnonimos.baseNoticias);
+        }
+      });
+
+  /// Ejecuta un alta o baja de topics sin lanzar nunca: si falla la registra como no fatal («topics FCM»), marca los
+  /// topics como pendientes y devuelve false.
+  static Future<bool> _aplicarTopics(Future<void> Function() accion) async {
+    try {
+      await accion();
+
+      return true;
+    } catch (e, pila) {
+      debugPrint('NO SE PUDIERON APLICAR LOS TOPICS DE FCM: $e');
+      InformesErrores.registrarNoFatal(e, pila, 'topics FCM');
+
+      try {
+        await AppPreferences.guardarTopicsPendientes(true);
+      } catch (_) {
+        // Sin poder guardar el indicador, se reintenta igual si cambia el idioma.
+      }
+
+      return false;
     }
   }
 
   /// Interruptor "Resultados" de quien no tiene sesión (ver
   /// [activarNoticiasAnonimas]).
-  static Future<void> activarResultadosAnonimos(bool activo) async {
-    if (activo) {
-      await topicsAnonimos.activar(
-        TopicsAnonimos.baseResultados,
-        await AppPreferences.obtenerIdioma(),
-      );
+  static Future<bool> activarResultadosAnonimos(bool activo) async {
+    final aplicado = await _aplicarTopics(() async {
+      if (activo) {
+        await topicsAnonimos.activar(
+          TopicsAnonimos.baseResultados,
+          await AppPreferences.obtenerIdioma(),
+        );
+      } else {
+        await topicsAnonimos.desactivar(TopicsAnonimos.baseResultados);
+      }
+    });
 
-      // Ya recibe los avisos de todos los partidos: seguir alguno duplicaría los avisos.
-      await sinSeguirPartidos();
-    } else {
-      await topicsAnonimos.desactivar(TopicsAnonimos.baseResultados);
-    }
+    // Ya recibe los avisos de todos los partidos: seguir alguno duplicaría los avisos.
+    if (aplicado && activo) await sinSeguirPartidos();
+
+    return aplicado;
   }
 
   /// Baja de todos los partidos seguidos (porque pasa a recibir todos los resultados). Nunca lanza.
   static Future<void> sinSeguirPartidos() async {
     try {
       await seguirPartidos.bajaDeTodos();
-    } catch (e) {
+    } catch (e, pila) {
       debugPrint('ERROR AL DEJAR DE SEGUIR LOS PARTIDOS: $e');
+      InformesErrores.registrarNoFatal(e, pila, 'topics FCM');
     }
   }
 
@@ -215,8 +248,9 @@ class PushNotificationService {
       await seguirPartidos.alCambiarIdioma(anterior, nuevo);
 
       await AppPreferences.guardarIdiomaTopics(nuevo);
-    } catch (e) {
+    } catch (e, pila) {
       debugPrint('ERROR AL CAMBIAR LOS TOPICS DE IDIOMA: $e');
+      InformesErrores.registrarNoFatal(e, pila, 'topics FCM');
     }
   }
 
@@ -236,7 +270,10 @@ class PushNotificationService {
         await seguirPartidos.alCambiarIdioma(idiomaAnterior, idioma);
       }
 
-      if (idiomaAnterior == idioma) {
+      // Un alta o baja anterior falló (sin conexión, sin Google Play Services...): se reintenta aunque el idioma no cambie.
+      final pendientes = await AppPreferences.obtenerTopicsPendientes();
+
+      if (idiomaAnterior == idioma && !pendientes) {
         return;
       }
 
@@ -251,9 +288,11 @@ class PushNotificationService {
       }
 
       await AppPreferences.guardarIdiomaTopics(idioma);
-    } catch (e) {
+      await AppPreferences.guardarTopicsPendientes(false);
+    } catch (e, pila) {
       // Se reintenta en el siguiente arranque.
       debugPrint('ERROR AL SINCRONIZAR LOS TOPICS ANÓNIMOS: $e');
+      InformesErrores.registrarNoFatal(e, pila, 'topics FCM');
     }
   }
 
@@ -265,8 +304,9 @@ class PushNotificationService {
   static Future<void> desuscribirDeTopicsAnonimos() async {
     try {
       await topicsAnonimos.desuscribirDeTodos();
-    } catch (e) {
+    } catch (e, pila) {
       debugPrint('ERROR AL DESUSCRIBIR DE TOPICS ANÓNIMOS: $e');
+      InformesErrores.registrarNoFatal(e, pila, 'topics FCM');
     }
   }
 
@@ -284,8 +324,9 @@ class PushNotificationService {
     try {
       // ignore: deprecated_member_use
       token = await _messaging.getToken();
-    } catch (e) {
+    } catch (e, pila) {
       debugPrint('NO SE PUDO OBTENER EL TOKEN FCM: $e');
+      InformesErrores.registrarNoFatal(e, pila, 'token FCM');
     }
 
     if (token != null && token.isNotEmpty) {
@@ -296,8 +337,9 @@ class PushNotificationService {
         );
 
         debugPrint('DISPOSITIVO FCM REGISTRADO CORRECTAMENTE');
-      } catch (e) {
+      } catch (e, pila) {
         debugPrint('ERROR AL REGISTRAR EL DISPOSITIVO FCM: $e');
+        InformesErrores.registrarNoFatal(e, pila, 'token FCM');
       }
     }
 
@@ -312,8 +354,9 @@ class PushNotificationService {
         );
 
         debugPrint('NUEVO TOKEN FCM REGISTRADO CORRECTAMENTE');
-      } catch (e) {
+      } catch (e, pila) {
         debugPrint('ERROR AL REGISTRAR EL NUEVO TOKEN FCM: $e');
+        InformesErrores.registrarNoFatal(e, pila, 'token FCM');
       }
     });
 
@@ -348,11 +391,12 @@ class PushNotificationService {
       );
 
       debugPrint('DISPOSITIVO FCM REGISTRADO CORRECTAMENTE');
-    } catch (e) {
+    } catch (e, pila) {
       // En iOS sin APNs (cuenta gratuita, simulador, o token aún no
       // disponible) getToken lanza apns-token-not-set: no debe
       // impedir el login.
       debugPrint('ERROR AL REGISTRAR EL DISPOSITIVO FCM: $e');
+      InformesErrores.registrarNoFatal(e, pila, 'token FCM');
     }
   }
 
@@ -363,8 +407,9 @@ class PushNotificationService {
     try {
       // ignore: deprecated_member_use
       await _messaging.deleteToken();
-    } catch (e) {
+    } catch (e, pila) {
       debugPrint('ERROR AL BORRAR EL TOKEN FCM LOCAL: $e');
+      InformesErrores.registrarNoFatal(e, pila, 'token FCM');
     }
   }
 
@@ -389,8 +434,9 @@ class PushNotificationService {
       await _messaging.deleteToken();
 
       debugPrint('DISPOSITIVO FCM DESREGISTRADO CORRECTAMENTE');
-    } catch (e) {
+    } catch (e, pila) {
       debugPrint('ERROR AL DESREGISTRAR EL DISPOSITIVO FCM: $e');
+      InformesErrores.registrarNoFatal(e, pila, 'token FCM');
     }
   }
 
