@@ -47,9 +47,9 @@ if [ -n "$FLUTTER_BIN" ]; then
   RAIZ_FLUTTER="$(cd "$(dirname "$FLUTTER_BIN")/.." && pwd)"
 
   for candidato in \
+    "$RAIZ_FLUTTER"/bin/cache/artifacts/engine/ios-release/Flutter.xcframework/ios-arm64/dSYMs/Flutter.framework.dSYM \
     "$RAIZ_FLUTTER"/bin/cache/artifacts/engine/ios-release/Flutter.framework.dSYM \
-    "$RAIZ_FLUTTER"/bin/cache/artifacts/engine/ios/Flutter.framework.dSYM \
-    "$(dirname "$RAIZ_FLUTTER")"/Flutter.xcframework/ios-arm64/dSYMs/Flutter.framework.dSYM; do
+    "$RAIZ_FLUTTER"/bin/cache/artifacts/engine/ios/Flutter.framework.dSYM; do
     if [ -d "$candidato" ]; then FLUTTER_DSYM="$candidato"; break; fi
   done
 fi
