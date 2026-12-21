@@ -492,6 +492,26 @@ void main() {
       );
     });
 
+    test('listar pide siempre incluirSoloTema=true, con y sin temporada', () async {
+      final urls = <Uri>[];
+
+      Future<http.Response> responder(http.Request r) async {
+        urls.add(r.url);
+
+        return http.Response('[]', 200);
+      }
+
+      await conMockHttp(responder, () => const FestivosService().listar());
+      await conMockHttp(
+        responder,
+        () => const FestivosService().listar(temporadaId: 4),
+      );
+
+      expect(urls[0].path, endsWith('/app/periodos-festivos'));
+      expect(urls[0].query, 'incluirSoloTema=true');
+      expect(urls[1].query, 'temporadaId=4&incluirSoloTema=true');
+    });
+
     test(
       'con tema manda temaArranque y soloTema; con categorias o sin tema, null y false',
       () async {

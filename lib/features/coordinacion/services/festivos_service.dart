@@ -10,12 +10,14 @@ String _fecha(DateTime f) =>
 class FestivosService {
   const FestivosService();
 
-  /// Los de la temporada indicada (por defecto, la activa).
+  /// Los de la temporada indicada (por defecto, la activa), también los periodos «solo tema»: la 1.0.19 los pide con
+  /// `incluirSoloTema=true` (la 1.0.18 no conoce el parámetro y el servidor no se los manda).
   Future<List<PeriodoFestivoModel>> listar({int? temporadaId}) async {
     final data =
         await ApiClient.get(
               '/app/periodos-festivos'
-              '${temporadaId != null ? '?temporadaId=$temporadaId' : ''}',
+              '?${temporadaId != null ? 'temporadaId=$temporadaId&' : ''}'
+              'incluirSoloTema=true',
               autenticado: true,
             )
             as List<dynamic>;
