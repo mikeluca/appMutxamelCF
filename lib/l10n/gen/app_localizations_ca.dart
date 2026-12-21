@@ -5426,4 +5426,82 @@ class AppLocalizationsCa extends AppLocalizations {
   String scheduleDurationMinutes(int minutos) {
     return '$minutos min';
   }
+
+  @override
+  String get bootGreetingChristmas => 'Bon Nadal!';
+
+  @override
+  String bootGreetingNewYear(String year) {
+    return 'Bon $year!';
+  }
+
+  @override
+  String get bootGreetingKings => 'Bon dia de Reis!';
+
+  @override
+  String get bootGreetingEaster => 'Bona Pasqua!';
+
+  @override
+  String get bootGreetingBonfires => 'Bones Fogueres!';
+
+  @override
+  String get bootGreetingSummer => 'Bon estiu!';
+
+  @override
+  String get bootGreetingValencianDay => 'Bon 9 d\'Octubre!';
+
+  @override
+  String get bootGreetingMoorsChristians =>
+      'Bones Festes de Moros i Cristians!';
+
+  @override
+  String get bootGreetingBreastCancer => 'Junts contra el càncer de mama';
+
+  @override
+  String get holidayThemeLabel => 'Tema de l\'app';
+
+  @override
+  String get holidayThemeNone => 'Cap';
+
+  @override
+  String get holidayThemeChristmas => 'Nadal';
+
+  @override
+  String get holidayThemeNewYear => 'Cap d\'Any';
+
+  @override
+  String get holidayThemeKings => 'Dia de Reis';
+
+  @override
+  String get holidayThemeEaster => 'Pasqua';
+
+  @override
+  String get holidayThemeBonfires => 'Fogueres';
+
+  @override
+  String get holidayThemeSummer => 'Estiu';
+
+  @override
+  String get holidayThemeValencianDay => 'Dia de la Comunitat Valenciana';
+
+  @override
+  String get holidayThemeMoorsChristians => 'Moros i Cristians';
+
+  @override
+  String get holidayThemeBreastCancer => 'Dia del càncer de mama';
+
+  @override
+  String get holidayOnlyThemeLabel =>
+      'Només tema (no lleva entrenaments ni avisa)';
+
+  @override
+  String get holidayOnlyThemeBadge => 'Només tema';
+
+  @override
+  String get holidayThemeHelp =>
+      'Mentre dure el període, la pantalla d\'arrencada de l\'app porta adorns d\'aquella època. Activa \"Només tema\" per a dates en què s\'entrena amb normalitat.';
+
+  @override
+  String get holidayOnlyThemeSaved =>
+      'Període guardat. No canvia cap entrenament.';
 }

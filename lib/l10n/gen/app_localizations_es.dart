@@ -5435,4 +5435,82 @@ class AppLocalizationsEs extends AppLocalizations {
   String scheduleDurationMinutes(int minutos) {
     return '$minutos min';
   }
+
+  @override
+  String get bootGreetingChristmas => '¡Feliz Navidad!';
+
+  @override
+  String bootGreetingNewYear(String year) {
+    return '¡Feliz $year!';
+  }
+
+  @override
+  String get bootGreetingKings => '¡Felices Reyes!';
+
+  @override
+  String get bootGreetingEaster => '¡Feliz Pascua!';
+
+  @override
+  String get bootGreetingBonfires => '¡Felices Hogueras!';
+
+  @override
+  String get bootGreetingSummer => '¡Feliz verano!';
+
+  @override
+  String get bootGreetingValencianDay => '¡Feliz 9 d\'Octubre!';
+
+  @override
+  String get bootGreetingMoorsChristians =>
+      '¡Felices Fiestas de Moros y Cristianos!';
+
+  @override
+  String get bootGreetingBreastCancer => 'Juntos contra el cáncer de mama';
+
+  @override
+  String get holidayThemeLabel => 'Tema de la app';
+
+  @override
+  String get holidayThemeNone => 'Ninguno';
+
+  @override
+  String get holidayThemeChristmas => 'Navidad';
+
+  @override
+  String get holidayThemeNewYear => 'Año Nuevo';
+
+  @override
+  String get holidayThemeKings => 'Día de Reyes';
+
+  @override
+  String get holidayThemeEaster => 'Pascua';
+
+  @override
+  String get holidayThemeBonfires => 'Hogueras';
+
+  @override
+  String get holidayThemeSummer => 'Verano';
+
+  @override
+  String get holidayThemeValencianDay => 'Día de la Comunitat Valenciana';
+
+  @override
+  String get holidayThemeMoorsChristians => 'Moros i Cristians';
+
+  @override
+  String get holidayThemeBreastCancer => 'Día del cáncer de mama';
+
+  @override
+  String get holidayOnlyThemeLabel =>
+      'Solo tema (no quita entrenamientos ni avisa)';
+
+  @override
+  String get holidayOnlyThemeBadge => 'Solo tema';
+
+  @override
+  String get holidayThemeHelp =>
+      'Mientras dure el periodo, la pantalla de arranque de la app lleva adornos de esa época. Activa \"Solo tema\" para fechas en las que se entrena con normalidad.';
+
+  @override
+  String get holidayOnlyThemeSaved =>
+      'Periodo guardado. No cambia ningún entrenamiento.';
 }

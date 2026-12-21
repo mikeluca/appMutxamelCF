@@ -5393,4 +5393,82 @@ class AppLocalizationsEn extends AppLocalizations {
   String scheduleDurationMinutes(int minutos) {
     return '$minutos min';
   }
+
+  @override
+  String get bootGreetingChristmas => 'Merry Christmas!';
+
+  @override
+  String bootGreetingNewYear(String year) {
+    return 'Happy $year!';
+  }
+
+  @override
+  String get bootGreetingKings => 'Happy Three Kings\' Day!';
+
+  @override
+  String get bootGreetingEaster => 'Happy Easter!';
+
+  @override
+  String get bootGreetingBonfires => 'Happy Fogueres!';
+
+  @override
+  String get bootGreetingSummer => 'Happy summer!';
+
+  @override
+  String get bootGreetingValencianDay => 'Happy Valencian Community Day!';
+
+  @override
+  String get bootGreetingMoorsChristians =>
+      'Happy Moors and Christians Festival!';
+
+  @override
+  String get bootGreetingBreastCancer => 'Together against breast cancer';
+
+  @override
+  String get holidayThemeLabel => 'App theme';
+
+  @override
+  String get holidayThemeNone => 'None';
+
+  @override
+  String get holidayThemeChristmas => 'Christmas';
+
+  @override
+  String get holidayThemeNewYear => 'New Year';
+
+  @override
+  String get holidayThemeKings => 'Three Kings\' Day';
+
+  @override
+  String get holidayThemeEaster => 'Easter';
+
+  @override
+  String get holidayThemeBonfires => 'Fogueres';
+
+  @override
+  String get holidayThemeSummer => 'Summer';
+
+  @override
+  String get holidayThemeValencianDay => 'Valencian Community Day';
+
+  @override
+  String get holidayThemeMoorsChristians => 'Moors and Christians';
+
+  @override
+  String get holidayThemeBreastCancer => 'Breast cancer day';
+
+  @override
+  String get holidayOnlyThemeLabel =>
+      'Theme only (removes no training and sends no notice)';
+
+  @override
+  String get holidayOnlyThemeBadge => 'Theme only';
+
+  @override
+  String get holidayThemeHelp =>
+      'While the period lasts, the app\'s start screen shows decorations for that time of year. Turn on \"Theme only\" for dates when training carries on as normal.';
+
+  @override
+  String get holidayOnlyThemeSaved =>
+      'Period saved. No training session changes.';
 }

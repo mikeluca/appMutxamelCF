@@ -1,6 +1,7 @@
 import 'dart:convert';
 
 import 'package:app_mutxamel_cf/core/network/api_client.dart';
+import 'package:app_mutxamel_cf/core/version/tema_arranque.dart';
 import 'package:app_mutxamel_cf/features/auth/models/auth_user.dart';
 import 'package:app_mutxamel_cf/features/auth/models/club_menu.dart';
 import 'package:app_mutxamel_cf/features/auth/models/login_response.dart';
@@ -47,6 +48,8 @@ class _FestivosFalso extends FestivosService {
     required DateTime fin,
     required bool todoElClub,
     required List<String> categorias,
+    TemaArranque temaArranque = TemaArranque.ninguno,
+    bool soloTema = false,
   }) async {
     if (error != null) throw error!;
 
@@ -57,6 +60,8 @@ class _FestivosFalso extends FestivosService {
       'fin': fin,
       'todoElClub': todoElClub,
       'categorias': categorias,
+      'temaArranque': temaArranque,
+      'soloTema': soloTema,
     });
 
     return resumen;
@@ -70,6 +75,8 @@ class _FestivosFalso extends FestivosService {
     required DateTime fin,
     required bool todoElClub,
     required List<String> categorias,
+    TemaArranque temaArranque = TemaArranque.ninguno,
+    bool soloTema = false,
   }) async {
     if (error != null) throw error!;
 
@@ -79,6 +86,8 @@ class _FestivosFalso extends FestivosService {
       'nombre': nombre,
       'todoElClub': todoElClub,
       'categorias': categorias,
+      'temaArranque': temaArranque,
+      'soloTema': soloTema,
     });
 
     return resumen;
@@ -484,6 +493,49 @@ void main() {
     });
 
     test(
+      'con tema manda temaArranque y soloTema; con categorias o sin tema, null y false',
+      () async {
+        final cuerpos = <Map<String, dynamic>>[];
+
+        Future<http.Response> responder(http.Request r) async {
+          cuerpos.add(jsonDecode(r.body) as Map<String, dynamic>);
+
+          return http.Response(jsonEncode({'resumen': {}}), 201);
+        }
+
+        await conMockHttp(
+          responder,
+          () => const FestivosService().crear(
+            nombre: 'Cancer',
+            inicio: DateTime(2026, 10, 19),
+            fin: DateTime(2026, 10, 19),
+            todoElClub: true,
+            categorias: const [],
+            temaArranque: TemaArranque.cancerMama,
+            soloTema: true,
+          ),
+        );
+        await conMockHttp(
+          responder,
+          () => const FestivosService().crear(
+            nombre: 'Fiesta',
+            inicio: DateTime(2026, 10, 19),
+            fin: DateTime(2026, 10, 19),
+            todoElClub: false,
+            categorias: const ['Alevín'],
+            temaArranque: TemaArranque.navidad,
+            soloTema: true,
+          ),
+        );
+
+        expect(cuerpos[0]['temaArranque'], 'CANCER_MAMA');
+        expect(cuerpos[0]['soloTema'], isTrue);
+        expect(cuerpos[1]['temaArranque'], isNull);
+        expect(cuerpos[1]['soloTema'], isFalse);
+      },
+    );
+
+    test(
       'crea con el cuerpo del contrato y lee el resumen; el borrado devuelve 200 con resumen',
       () async {
         late http.Request visto;
@@ -522,6 +574,8 @@ void main() {
           'fechaFin': '2027-01-06',
           'todoElClub': false,
           'categorias': ['Alevín'],
+          'temaArranque': null,
+          'soloTema': false,
         });
         expect(resumen.sesionesBorradas, 3);
         expect(resumen.equiposAvisados, 2);

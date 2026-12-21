@@ -9365,6 +9365,150 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'{minutos} min'**
   String scheduleDurationMinutes(int minutos);
+
+  /// No description provided for @bootGreetingChristmas.
+  ///
+  /// In es, this message translates to:
+  /// **'¡Feliz Navidad!'**
+  String get bootGreetingChristmas;
+
+  /// No description provided for @bootGreetingNewYear.
+  ///
+  /// In es, this message translates to:
+  /// **'¡Feliz {year}!'**
+  String bootGreetingNewYear(String year);
+
+  /// No description provided for @bootGreetingKings.
+  ///
+  /// In es, this message translates to:
+  /// **'¡Felices Reyes!'**
+  String get bootGreetingKings;
+
+  /// No description provided for @bootGreetingEaster.
+  ///
+  /// In es, this message translates to:
+  /// **'¡Feliz Pascua!'**
+  String get bootGreetingEaster;
+
+  /// No description provided for @bootGreetingBonfires.
+  ///
+  /// In es, this message translates to:
+  /// **'¡Felices Hogueras!'**
+  String get bootGreetingBonfires;
+
+  /// No description provided for @bootGreetingSummer.
+  ///
+  /// In es, this message translates to:
+  /// **'¡Feliz verano!'**
+  String get bootGreetingSummer;
+
+  /// No description provided for @bootGreetingValencianDay.
+  ///
+  /// In es, this message translates to:
+  /// **'¡Feliz 9 d\'Octubre!'**
+  String get bootGreetingValencianDay;
+
+  /// No description provided for @bootGreetingMoorsChristians.
+  ///
+  /// In es, this message translates to:
+  /// **'¡Felices Fiestas de Moros y Cristianos!'**
+  String get bootGreetingMoorsChristians;
+
+  /// No description provided for @bootGreetingBreastCancer.
+  ///
+  /// In es, this message translates to:
+  /// **'Juntos contra el cáncer de mama'**
+  String get bootGreetingBreastCancer;
+
+  /// No description provided for @holidayThemeLabel.
+  ///
+  /// In es, this message translates to:
+  /// **'Tema de la app'**
+  String get holidayThemeLabel;
+
+  /// No description provided for @holidayThemeNone.
+  ///
+  /// In es, this message translates to:
+  /// **'Ninguno'**
+  String get holidayThemeNone;
+
+  /// No description provided for @holidayThemeChristmas.
+  ///
+  /// In es, this message translates to:
+  /// **'Navidad'**
+  String get holidayThemeChristmas;
+
+  /// No description provided for @holidayThemeNewYear.
+  ///
+  /// In es, this message translates to:
+  /// **'Año Nuevo'**
+  String get holidayThemeNewYear;
+
+  /// No description provided for @holidayThemeKings.
+  ///
+  /// In es, this message translates to:
+  /// **'Día de Reyes'**
+  String get holidayThemeKings;
+
+  /// No description provided for @holidayThemeEaster.
+  ///
+  /// In es, this message translates to:
+  /// **'Pascua'**
+  String get holidayThemeEaster;
+
+  /// No description provided for @holidayThemeBonfires.
+  ///
+  /// In es, this message translates to:
+  /// **'Hogueras'**
+  String get holidayThemeBonfires;
+
+  /// No description provided for @holidayThemeSummer.
+  ///
+  /// In es, this message translates to:
+  /// **'Verano'**
+  String get holidayThemeSummer;
+
+  /// No description provided for @holidayThemeValencianDay.
+  ///
+  /// In es, this message translates to:
+  /// **'Día de la Comunitat Valenciana'**
+  String get holidayThemeValencianDay;
+
+  /// No description provided for @holidayThemeMoorsChristians.
+  ///
+  /// In es, this message translates to:
+  /// **'Moros i Cristians'**
+  String get holidayThemeMoorsChristians;
+
+  /// No description provided for @holidayThemeBreastCancer.
+  ///
+  /// In es, this message translates to:
+  /// **'Día del cáncer de mama'**
+  String get holidayThemeBreastCancer;
+
+  /// No description provided for @holidayOnlyThemeLabel.
+  ///
+  /// In es, this message translates to:
+  /// **'Solo tema (no quita entrenamientos ni avisa)'**
+  String get holidayOnlyThemeLabel;
+
+  /// No description provided for @holidayOnlyThemeBadge.
+  ///
+  /// In es, this message translates to:
+  /// **'Solo tema'**
+  String get holidayOnlyThemeBadge;
+
+  /// No description provided for @holidayThemeHelp.
+  ///
+  /// In es, this message translates to:
+  /// **'Mientras dure el periodo, la pantalla de arranque de la app lleva adornos de esa época. Activa \"Solo tema\" para fechas en las que se entrena con normalidad.'**
+  String get holidayThemeHelp;
+
+  /// No description provided for @holidayOnlyThemeSaved.
+  ///
+  /// In es, this message translates to:
+  /// **'Periodo guardado. No cambia ningún entrenamiento.'**
+  String get holidayOnlyThemeSaved;
 }
 
 class _AppLocalizationsDelegate

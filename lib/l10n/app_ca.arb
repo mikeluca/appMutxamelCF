@@ -1919,5 +1919,33 @@
   "scheduleDurationHoursMinutes": "{horas} h {minutos}",
   "@scheduleDurationHoursMinutes": { "placeholders": { "horas": { "type": "int" }, "minutos": { "type": "int" } } },
   "scheduleDurationMinutes": "{minutos} min",
-  "@scheduleDurationMinutes": { "placeholders": { "minutos": { "type": "int" } } }
+  "@scheduleDurationMinutes": { "placeholders": { "minutos": { "type": "int" } } },
+
+  "bootGreetingChristmas": "Bon Nadal!",
+  "bootGreetingNewYear": "Bon {year}!",
+  "@bootGreetingNewYear": { "placeholders": { "year": { "type": "String" } } },
+  "bootGreetingKings": "Bon dia de Reis!",
+  "bootGreetingEaster": "Bona Pasqua!",
+  "bootGreetingBonfires": "Bones Fogueres!",
+  "bootGreetingSummer": "Bon estiu!",
+  "bootGreetingValencianDay": "Bon 9 d'Octubre!",
+  "bootGreetingMoorsChristians": "Bones Festes de Moros i Cristians!",
+  "bootGreetingBreastCancer": "Junts contra el càncer de mama",
+
+  "holidayThemeLabel": "Tema de l'app",
+  "holidayThemeNone": "Cap",
+  "holidayThemeChristmas": "Nadal",
+  "holidayThemeNewYear": "Cap d'Any",
+  "holidayThemeKings": "Dia de Reis",
+  "holidayThemeEaster": "Pasqua",
+  "holidayThemeBonfires": "Fogueres",
+  "holidayThemeSummer": "Estiu",
+  "holidayThemeValencianDay": "Dia de la Comunitat Valenciana",
+  "holidayThemeMoorsChristians": "Moros i Cristians",
+  "holidayThemeBreastCancer": "Dia del càncer de mama",
+  "holidayOnlyThemeLabel": "Només tema (no lleva entrenaments ni avisa)",
+  "holidayOnlyThemeBadge": "Només tema",
+  "holidayThemeHelp": "Mentre dure el període, la pantalla d'arrencada de l'app porta adorns d'aquella època. Activa \"Només tema\" per a dates en què s'entrena amb normalitat.",
+  "holidayOnlyThemeSaved": "Període guardat. No canvia cap entrenament."
+
 }

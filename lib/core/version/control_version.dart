@@ -1,5 +1,6 @@
 import 'dart:io' show Platform;
 
+import 'package:flutter/foundation.dart' show kDebugMode, kProfileMode;
 import 'package:material_ui/material_ui.dart';
 import 'package:package_info_plus/package_info_plus.dart';
 import 'package:url_launcher/url_launcher.dart';
@@ -9,6 +10,9 @@ import '../config/app_preferences.dart';
 import '../navigation/app_navigator.dart';
 import '../network/api_client.dart';
 import 'pantalla_version_obsoleta.dart';
+import 'tema_arranque.dart';
+
+export 'tema_arranque.dart';
 
 /// Compara dos versiones semánticas ("1.0.10" > "1.0.9"): negativo si [a] es
 /// anterior a [b], 0 si son iguales y positivo si es posterior. Ignora el
@@ -52,6 +56,10 @@ class VersionRemota {
   final String urlAndroid;
   final String urlIos;
 
+  /// El tema de la pantalla de arranque de hoy ([TemaArranque.ninguno] si no hay, no llega o no se conoce). Solo vive
+  /// en memoria: no se guarda nada en el móvil.
+  final TemaArranque temaArranque;
+
   const VersionRemota({
     required this.minimaAndroid,
     required this.minimaIos,
@@ -59,6 +67,7 @@ class VersionRemota {
     required this.recomendadaIos,
     required this.urlAndroid,
     required this.urlIos,
+    this.temaArranque = TemaArranque.ninguno,
   });
 
   factory VersionRemota.fromJson(Map<String, dynamic> json) {
@@ -71,6 +80,7 @@ class VersionRemota {
       recomendadaIos: texto('recomendadaIos'),
       urlAndroid: texto('urlAndroid'),
       urlIos: texto('urlIos'),
+      temaArranque: TemaArranque.desdeServidor(json['temaArranque']),
     );
   }
 
@@ -160,10 +170,35 @@ class ControlVersion {
   static bool _bloqueada = false;
   static bool _comprobando = false;
   static bool _splashTerminado = false;
+  static TemaArranque _temaArranque = TemaArranque.ninguno;
   static VersionRemota? _ultimaRemota;
   static EstadoVersion? _ultimoEstado;
 
   static bool get bloqueada => _bloqueada;
+
+  /// El tema de arranque que mandó el servidor en la última consulta que salió bien ([TemaArranque.ninguno] si no hay
+  /// o no se pudo consultar). Solo en memoria.
+  static TemaArranque get temaArranque => _temaArranque;
+
+  /// Solo para tests: el valor de `--dart-define=TEMA_ARRANQUE=`.
+  @visibleForTesting
+  static String temaForzadoDefinido = const String.fromEnvironment(
+    'TEMA_ARRANQUE',
+  );
+
+  /// Solo para tests: si la compilación es de depuración o profile.
+  @visibleForTesting
+  static bool Function() esDepuracion = () => kDebugMode || kProfileMode;
+
+  /// El tema que fuerza `--dart-define=TEMA_ARRANQUE=NAVIDAD` (cualquiera de los nueve), sin servidor. Solo en builds de
+  /// debug y profile: en release se ignora.
+  static TemaArranque get temaForzado => esDepuracion()
+      ? TemaArranque.desdeServidor(temaForzadoDefinido)
+      : TemaArranque.ninguno;
+
+  /// El tema que toca pintar: el forzado (si lo hay y no es release) y, si no, el del servidor.
+  static TemaArranque get temaEfectivo =>
+      temaForzado != TemaArranque.ninguno ? temaForzado : _temaArranque;
 
   @visibleForTesting
   static EstadoVersion? get ultimoEstado => _ultimoEstado;
@@ -175,6 +210,7 @@ class ControlVersion {
     _splashTerminado = false;
     _ultimaRemota = null;
     _ultimoEstado = null;
+    _temaArranque = TemaArranque.ninguno;
   }
 
   /// El splash ya ha dado paso a home: desde ahora se puede avisar encima.
@@ -208,6 +244,7 @@ class ControlVersion {
       );
 
       _ultimaRemota = remota;
+      _temaArranque = remota.temaArranque;
       _ultimoEstado = estado;
 
       if (estado == EstadoVersion.obligatoria) {

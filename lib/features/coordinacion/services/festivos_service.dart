@@ -1,4 +1,5 @@
 import '../../../core/network/api_client.dart';
+import '../../../core/version/tema_arranque.dart';
 import '../../calendario/model/festivo_model.dart';
 
 String _fecha(DateTime f) =>
@@ -39,12 +40,19 @@ class FestivosService {
     required DateTime fin,
     required bool todoElClub,
     required List<String> categorias,
+    required TemaArranque temaArranque,
+    required bool soloTema,
   }) => {
     'nombre': nombre,
     'fechaInicio': _fecha(inicio),
     'fechaFin': _fecha(fin),
     'todoElClub': todoElClub,
     'categorias': todoElClub ? <String>[] : categorias,
+    // La app siempre manda los dos: null es "Ninguno".
+    'temaArranque': todoElClub && temaArranque != TemaArranque.ninguno
+        ? temaArranque.valor
+        : null,
+    'soloTema': todoElClub && temaArranque != TemaArranque.ninguno && soloTema,
   };
 
   Future<ResumenFestivoModel> crear({
@@ -53,6 +61,8 @@ class FestivosService {
     required DateTime fin,
     required bool todoElClub,
     required List<String> categorias,
+    TemaArranque temaArranque = TemaArranque.ninguno,
+    bool soloTema = false,
   }) async {
     final data = await ApiClient.post(
       '/app/periodos-festivos',
@@ -63,6 +73,8 @@ class FestivosService {
         fin: fin,
         todoElClub: todoElClub,
         categorias: categorias,
+        temaArranque: temaArranque,
+        soloTema: soloTema,
       ),
     );
 
@@ -76,6 +88,8 @@ class FestivosService {
     required DateTime fin,
     required bool todoElClub,
     required List<String> categorias,
+    TemaArranque temaArranque = TemaArranque.ninguno,
+    bool soloTema = false,
   }) async {
     final data = await ApiClient.put(
       '/app/periodos-festivos/$id',
@@ -86,6 +100,8 @@ class FestivosService {
         fin: fin,
         todoElClub: todoElClub,
         categorias: categorias,
+        temaArranque: temaArranque,
+        soloTema: soloTema,
       ),
     );
 

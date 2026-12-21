@@ -2,15 +2,20 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../core/utils/fecha_visualizacion.dart';
 import '../../../core/utils/mensaje_error.dart';
+import '../../../core/version/tema_arranque.dart';
 import '../../../core/widget/club_app_bar_title.dart';
 import '../../../l10n/gen/app_localizations.dart';
 import '../../calendario/model/festivo_model.dart';
+import '../../splash/temas/saludo_tema.dart';
 import '../services/festivos_service.dart';
 
 /// "Se han quitado 34 entrenamientos (2 cancelados porque tenían asistencia). Se ha avisado a 5 equipos." Lo que ha hecho
 /// crear, editar o borrar un festivo, con el resumen del servidor.
 String textoResumenFestivo(AppLocalizations t, ResumenFestivoModel r) {
-  if (r.sinCambios) return t.holidaySummaryNothing;
+  // Un periodo "solo tema" no toca entrenamientos: el resumen no habla de ellos.
+  if (r.sinCambios) {
+    return r.soloTema ? t.holidayOnlyThemeSaved : t.holidaySummaryNothing;
+  }
 
   final partes = <String>[];
 
@@ -244,10 +249,44 @@ class _FestivosPageState extends State<FestivosPage> {
                       p.nombre,
                       style: const TextStyle(fontWeight: FontWeight.bold),
                     ),
-                    subtitle: Text(
-                      '${_fechas(p)}\n'
-                      '${t.holidayDaysCount(p.dias)} · '
-                      '${p.todoElClub ? t.holidayAllClub : p.categorias.join(', ')}',
+                    subtitle: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          '${_fechas(p)}\n'
+                          '${t.holidayDaysCount(p.dias)} · '
+                          '${p.todoElClub ? t.holidayAllClub : p.categorias.join(', ')}',
+                        ),
+                        if (p.temaArranque != TemaArranque.ninguno ||
+                            p.soloTema)
+                          Padding(
+                            padding: const EdgeInsets.only(top: 4),
+                            child: Wrap(
+                              spacing: 6,
+                              runSpacing: 4,
+                              children: [
+                                if (p.temaArranque != TemaArranque.ninguno)
+                                  Chip(
+                                    key: ValueKey('tema-festivo-${p.id}'),
+                                    avatar: const Icon(
+                                      Icons.auto_awesome,
+                                      size: 16,
+                                    ),
+                                    label: Text(
+                                      nombreDeTema(t, p.temaArranque),
+                                    ),
+                                    visualDensity: VisualDensity.compact,
+                                  ),
+                                if (p.soloTema)
+                                  Chip(
+                                    key: ValueKey('solo-tema-festivo-${p.id}'),
+                                    label: Text(t.holidayOnlyThemeBadge),
+                                    visualDensity: VisualDensity.compact,
+                                  ),
+                              ],
+                            ),
+                          ),
+                      ],
                     ),
                     isThreeLine: true,
                     onTap: () => _abrirFormulario(existente: p),
@@ -305,6 +344,9 @@ class _FestivoFormPageState extends State<FestivoFormPage> {
   late DateTime? _fin = widget.existente?.fechaFin;
   late bool _todoElClub = widget.existente?.todoElClub ?? true;
   late final Set<String> _elegidas = {...?widget.existente?.categorias};
+  late TemaArranque _tema =
+      widget.existente?.temaArranque ?? TemaArranque.ninguno;
+  late bool _soloTema = widget.existente?.soloTema ?? false;
 
   List<String>? _categorias;
   String? _errorCategorias;
@@ -421,6 +463,8 @@ class _FestivoFormPageState extends State<FestivoFormPage> {
               fin: _fin!,
               todoElClub: _todoElClub,
               categorias: categorias,
+              temaArranque: _tema,
+              soloTema: _soloTema,
             )
           : await widget.servicio.actualizar(
               id: existente!.id!,
@@ -429,11 +473,13 @@ class _FestivoFormPageState extends State<FestivoFormPage> {
               fin: _fin!,
               todoElClub: _todoElClub,
               categorias: categorias,
+              temaArranque: _tema,
+              soloTema: _soloTema,
             );
 
       if (!mounted) return;
 
-      Navigator.pop(context, resumen);
+      Navigator.pop(context, resumen.conSoloTema(_soloTema));
     } catch (e) {
       if (!mounted) return;
 
@@ -443,6 +489,57 @@ class _FestivoFormPageState extends State<FestivoFormPage> {
         _guardando = false;
       });
     }
+  }
+
+  /// "Tema de la app" (solo con Todo el club), "Solo tema" (solo con tema) y la ayuda.
+  Widget _selectorTema(AppLocalizations t) {
+    final conTema = _todoElClub;
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        const SizedBox(height: 6),
+        DropdownButtonFormField<TemaArranque>(
+          key: const ValueKey('festivo-tema'),
+          initialValue: _tema,
+          enabled: conTema && !_guardando,
+          isExpanded: true,
+          decoration: InputDecoration(
+            labelText: t.holidayThemeLabel,
+            border: const OutlineInputBorder(),
+          ),
+          items: [
+            for (final tema in [
+              TemaArranque.ninguno,
+              ...TemaArranque.conAdornos,
+            ])
+              DropdownMenuItem(value: tema, child: Text(nombreDeTema(t, tema))),
+          ],
+          // Sin "Todo el club" o guardando, el desplegable no se puede cambiar.
+          onChanged: conTema && !_guardando
+              ? (v) => setState(() {
+                  _tema = v ?? TemaArranque.ninguno;
+                  if (_tema == TemaArranque.ninguno) _soloTema = false;
+                })
+              : null,
+        ),
+        SwitchListTile(
+          key: const ValueKey('festivo-solo-tema'),
+          contentPadding: EdgeInsets.zero,
+          title: Text(t.holidayOnlyThemeLabel),
+          value: _soloTema,
+          onChanged: conTema && _tema != TemaArranque.ninguno && !_guardando
+              ? (v) => setState(() => _soloTema = v)
+              : null,
+        ),
+        Text(
+          t.holidayThemeHelp,
+          key: const ValueKey('festivo-tema-ayuda'),
+          style: Theme.of(context).textTheme.bodySmall,
+        ),
+        const SizedBox(height: 8),
+      ],
+    );
   }
 
   Widget _campoFecha({
@@ -513,8 +610,16 @@ class _FestivoFormPageState extends State<FestivoFormPage> {
             value: _todoElClub,
             onChanged: _guardando
                 ? null
-                : (v) => setState(() => _todoElClub = v),
+                : (v) => setState(() {
+                    _todoElClub = v;
+                    // El tema solo existe con "Todo el club": con categorías concretas vuelve a Ninguno.
+                    if (!v) {
+                      _tema = TemaArranque.ninguno;
+                      _soloTema = false;
+                    }
+                  }),
           ),
+          _selectorTema(t),
           if (!_todoElClub) ...[
             Text(
               t.holidayCategoriesLabel,
