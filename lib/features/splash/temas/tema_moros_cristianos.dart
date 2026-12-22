@@ -1,159 +1,278 @@
+import 'dart:math' as math;
+
 import 'package:material_ui/material_ui.dart';
 
-import '../../../core/theme/app_colors.dart';
 import 'pintura.dart';
 
-/// Banderines y estandartes de colores (rojo, verde, dorado y blanco) colgando arriba, sin escudos ni emblemas ni símbolos
-/// religiosos, y un poco de humo de pólvora que se deshace abajo.
+/// Las fiestas de Moros i Cristians, con los `path` de `docs/temas_referencia/moros_cristians.svg` (lienzo de 360 × 780).
+///
+/// Aquí **sí** van los emblemas de los dos bandos, porque son los de la fiesta y el club los quiere: arriba, una línea de
+/// estandartes que alternan el bando cristiano (blanco con cruz roja) y el moro (verde con media luna dorada); a los lados,
+/// por encima del escudo, la cruz a la izquierda y la media luna con estrella a la derecha, del mismo tamaño y a la misma
+/// altura; y abajo, justo encima de los patrocinadores, el castillo de fiestas con una bandera de cada bando y humo de
+/// arcabuces a los lados.
+///
+/// Los estandartes y las banderas se mecen y el humo sube y se deshace; la cruz y la luna se quedan quietas, con un brillo
+/// suave.
 class CapaMorosCristianos extends StatelessWidget {
-  const CapaMorosCristianos({super.key, required this.t});
+  const CapaMorosCristianos({super.key, required this.t, required this.c});
 
   final Animation<double> t;
+  final Colocacion c;
 
-  static const double instanteQuieto = 0.25;
+  static const double instanteQuieto = 0;
 
   @override
   Widget build(BuildContext context) => CustomPaint(
     key: const Key('tema_moros_cristians'),
     size: Size.infinite,
-    painter: _PintorMorosCristianos(t),
+    painter: _PintorMorosCristianos(t, c),
   );
 }
 
-const List<Color> _coloresBanderin = [
-  Color(0xFFC62828),
-  Color(0xFF2E8B57),
-  AppColors.dorado,
-  Color(0xFFFFFDF8),
-];
+const Color _oro = Color(0xFFF2C230);
+const Color _rojaCruz = Color(0xFFC81E1E);
+const Color _verde = Color(0xFF15703F);
+const Color _castilloColor = Color(0xFF0B2F4F);
 
-final List<Particula> _humo = generarParticulas(67, 8, ciclos: [1, 2]);
+final Path _estandarte = caminoSvg('M-14 0H14V40L0 52L-14 40Z');
+final Path _cruzEstandarte = caminoSvg(
+  'M-2.600 7H2.600V16H9V21H2.600V37H-2.600V21H-9V16H-2.600Z',
+);
+final Path _luna = caminoSvg('M22 -36A42 42 0 1 0 22 36A37 37 0 1 1 22 -36Z');
+final Path _cruzGrande = caminoSvg(
+  'M-7 -44H7V-17H27V-3H7V46H-7V-3H-27V-17H-7Z',
+);
+final Path _estrellaLuna = caminoSvg(
+  'M14 -14L17.500 -4.500L28 -4L20 2.500L22.600 12.500L14 7L5.400 12.500L8 2.500L0 -4L10.500 -4.500Z',
+);
 
-class _PintorMorosCristianos extends PintorTema {
-  _PintorMorosCristianos(super.t);
+final Path _almenasTorres = Path()
+  ..addRect(const Rect.fromLTWH(98, 624, 32.4, 62))
+  ..addRect(const Rect.fromLTWH(228, 624, 32.4, 62))
+  ..addRect(const Rect.fromLTWH(163, 614, 32.4, 72))
+  ..addRect(const Rect.fromLTWH(132, 642, 94.4, 44));
+
+final Path _almenas = () {
+  final p = Path();
+
+  void fila(double x0, double y, int cuantas, double paso, double ancho) {
+    for (var i = 0; i < cuantas; i++) {
+      p.addRect(Rect.fromLTWH(x0 + i * paso, y, ancho, 9));
+    }
+  }
+
+  fila(98, 616, 4, 8.5, 5.1);
+  fila(132, 634, 12, 8, 4.8);
+  fila(228, 616, 4, 8.5, 5.1);
+  fila(163, 606, 4, 8.5, 5.1);
+
+  return p;
+}();
+
+final Path _puerta = caminoSvg('M168 686V664a12 12 0 0 1 24 0V686Z');
+final Path _ventanas = caminoSvg(
+  'M111 640h7v13h-7Z M241 640h7v13h-7Z M176 628h7v13h-7Z',
+);
+
+final Path _banderaCristiana = caminoSvg('M115 586h22l-6 7 6 7h-22Z');
+final Path _banderaCruz = caminoSvg('M124 588h4v4h4v3h-4v4h-4v-4h-4v-3h4Z');
+final Path _banderaMora = caminoSvg('M245 586h22l-6 7 6 7h-22Z');
+
+class _PintorMorosCristianos extends PintorEscena {
+  _PintorMorosCristianos(super.t, super.c);
+
+  /// El castillo: de las banderas (y ≈ 586) a la base.
+  static const double _alto = 100;
+  static const double _base = 686;
 
   @override
   void paint(Canvas canvas, Size size) {
-    final w = size.width;
-    final h = size.height;
     final v = t.value;
 
-    _humoPolvora(canvas, w, h, v);
-    _banderines(canvas, w, v);
-    _estandarte(canvas, Offset(w * 0.07, 70), 0, v);
-    _estandarte(canvas, Offset(w * 0.93, 70), 2, v);
+    canvas.save();
+    c.anclarArriba(canvas);
+    _estandartes(canvas, v);
+    _cruzYLuna(canvas, v);
+    canvas.restore();
+
+    final s = c.escalaAbajo(_alto);
+
+    canvas.save();
+    c.anclarAbajo(canvas, _base, s);
+    _humo(canvas, v);
+    _castillo(canvas, v);
+    canvas.restore();
   }
 
-  /// Una cuerda con banderines triangulares que se mecen un poco.
-  void _banderines(Canvas canvas, double w, double v) {
-    const tramos = 2;
-    final ancho = w / tramos;
-    const base = 16.0;
-    const caida = 20.0;
+  /// La cuerda dorada del SVG (`M0 12Q90 52 180 12Q270 52 360 12`) se repite cada 180 para llenar el ancho.
+  static double _alturaCuerda(double x) {
+    final u = (x % 180) / 180;
 
-    Offset punto(double u) {
-      final tramo = (u * tramos).floor().clamp(0, tramos - 1);
-      final local = u * tramos - tramo;
-      final x0 = ancho * tramo;
-      final x =
-          (1 - local) * (1 - local) * x0 +
-          2 * (1 - local) * local * (x0 + ancho / 2) +
-          local * local * (x0 + ancho);
-      final y =
-          (1 - local) * (1 - local) * base +
-          2 * (1 - local) * local * (base + caida * 2) +
-          local * local * base;
-      return Offset(x, y);
+    return 12 + 80 * u * (1 - u);
+  }
+
+  void _estandartes(Canvas canvas, double v) {
+    final sobra = c.sobrante(c.escala);
+    final desde = -sobra - 20;
+    final hasta = 360 + sobra + 20;
+
+    final cuerda = Path();
+    final primero = (desde / 180).floor();
+    final ultimo = (hasta / 180).ceil();
+
+    cuerda.moveTo(primero * 180.0, 12);
+    for (var i = primero; i < ultimo; i++) {
+      cuerda.quadraticBezierTo(i * 180.0 + 90, 52, i * 180.0 + 180, 12);
     }
+    canvas.drawPath(cuerda, trazo(_oro, 2.5)..strokeCap = StrokeCap.butt);
 
-    final cuerda = Path()..moveTo(0, base);
-    for (var i = 0; i < tramos; i++) {
-      cuerda.quadraticBezierTo(
-        ancho * i + ancho / 2,
-        base + caida * 2,
-        ancho * (i + 1),
-        base,
-      );
+    final k0 = ((desde - 18) / 36).floor();
+    final k1 = ((hasta - 18) / 36).ceil();
+
+    for (var k = k0; k <= k1; k++) {
+      final x = 18 + 36.0 * k;
+      final cristiano = k.isEven;
+
+      canvas.save();
+      canvas.translate(x, _alturaCuerda(x));
+      // Se mece colgado de la cuerda.
+      canvas.rotate(onda(v, 3, k * 0.11) * 0.07);
+
+      canvas.drawPath(_estandarte, relleno(cristiano ? Colors.white : _verde));
+      canvas.drawPath(_estandarte, trazo(_oro, 2)..strokeCap = StrokeCap.butt);
+
+      if (cristiano) {
+        canvas.drawPath(_cruzEstandarte, relleno(_rojaCruz));
+      } else {
+        canvas.save();
+        canvas.translate(-1, 22);
+        canvas.scale(0.27);
+        canvas.drawPath(_luna, relleno(_oro));
+        canvas.restore();
+      }
+      canvas.restore();
     }
-    canvas.drawPath(cuerda, trazo(Colors.white.withValues(alpha: 0.7), 1.5));
+  }
 
-    const cuantos = 14;
-    for (var i = 0; i < cuantos; i++) {
-      final p = punto((i + 0.5) / cuantos);
-      final balanceo = onda(v, 3, i * 0.11) * 2.5;
-      final banderin = Path()
-        ..moveTo(p.dx - 8, p.dy)
-        ..lineTo(p.dx + 8, p.dy)
-        ..lineTo(p.dx + balanceo, p.dy + 20)
-        ..close();
+  /// La cruz (izquierda) y la media luna con estrella (derecha), a la misma altura (y = 178) y del mismo tamaño: los dos
+  /// bandos, iguales. Quietas; solo un brillo suave detrás.
+  void _cruzYLuna(Canvas canvas, double v) {
+    final brillo = 0.5 + 0.5 * onda(v, 2);
 
-      canvas.drawPath(
-        banderin,
-        relleno(
-          _coloresBanderin[i % _coloresBanderin.length].withValues(alpha: 0.95),
+    for (final x in [46.0, 314.0]) {
+      final centro = Offset(x, 178);
+
+      canvas.drawCircle(
+        centro,
+        52,
+        conShader(
+          RadialGradient(
+            colors: [
+              Colors.white.withValues(alpha: 0.06 + 0.07 * brillo),
+              Colors.white.withValues(alpha: 0),
+            ],
+          ).createShader(Rect.fromCircle(center: centro, radius: 52)),
         ),
       );
     }
-  }
-
-  /// Un estandarte colgando de un asta: tela de franjas con la parte de abajo en cola de golondrina, sin emblemas.
-  void _estandarte(Canvas canvas, Offset arriba, int estilo, double v) {
-    const ancho = 26.0;
-    const largo = 78.0;
-    final balanceo = onda(v, 2, estilo * 0.17) * 3;
-
-    // Asta.
-    canvas.drawLine(
-      arriba.translate(-ancho / 2 - 4, -4),
-      arriba.translate(ancho / 2 + 4, -4),
-      trazo(AppColors.dorado, 3),
-    );
-
-    final tela = Path()
-      ..moveTo(arriba.dx - ancho / 2, arriba.dy)
-      ..lineTo(arriba.dx + ancho / 2, arriba.dy)
-      ..lineTo(arriba.dx + ancho / 2 + balanceo, arriba.dy + largo)
-      ..lineTo(arriba.dx + balanceo, arriba.dy + largo - 14)
-      ..lineTo(arriba.dx - ancho / 2 + balanceo, arriba.dy + largo)
-      ..close();
 
     canvas.save();
-    canvas.clipPath(tela);
-    final fondo = estilo == 0
-        ? const Color(0xFFC62828)
-        : const Color(0xFF2E8B57);
-    canvas.drawPath(tela, relleno(fondo));
-    // Franjas doradas y blancas, sin dibujos.
-    canvas.drawRect(
-      Rect.fromLTWH(arriba.dx - ancho / 2, arriba.dy + 12, ancho, 5),
-      relleno(AppColors.dorado),
+    canvas.translate(46, 178);
+    canvas.drawPath(
+      _cruzGrande,
+      trazo(
+        Colors.white,
+        3.5,
+      ), // el borde blanco del SVG, por detrás del relleno
     );
-    canvas.drawRect(
-      Rect.fromLTWH(arriba.dx - ancho / 2, arriba.dy + 22, ancho, 3),
-      relleno(const Color(0xFFFFFDF8)),
-    );
-    canvas.drawRect(
-      Rect.fromLTWH(arriba.dx - ancho / 2, arriba.dy + 40, ancho, 5),
-      relleno(AppColors.dorado),
-    );
+    canvas.drawPath(_cruzGrande, relleno(_rojaCruz));
     canvas.restore();
-    canvas.drawPath(tela, trazo(Colors.white.withValues(alpha: 0.6), 1));
+
+    canvas.save();
+    canvas.translate(314, 178);
+    canvas.drawPath(_luna, relleno(_oro));
+    canvas.drawPath(_luna, trazo(Colors.white, 2));
+    canvas.save();
+    canvas.translate(8, 2);
+    canvas.drawPath(_estrellaLuna, relleno(_oro));
+    canvas.restore();
+    canvas.restore();
   }
 
-  /// Bocanadas de humo que suben, se agrandan y se deshacen, abajo a los lados.
-  void _humoPolvora(Canvas canvas, double w, double h, double v) {
-    for (final p in _humo) {
-      final u = fr(v * p.ciclos + p.fase);
-      final lado = p.indice.isEven ? 0.12 : 0.88;
-      final x = w * (lado + (p.x - 0.5) * 0.2) + onda(v, 2, p.fase) * 6;
-      final y = h - 70 - u * 90;
-      final radio = mezcla(10, 36, u) * mezcla(0.8, 1.2, p.tamano);
+  /// Humo de arcabuces a los dos lados del castillo: tres bocanadas que suben, crecen y se deshacen, desfasadas. Al
+  /// empezar se ven como en el diseño (tres círculos blancos escalonados, cada uno más tenue y más alto).
+  void _humo(Canvas canvas, double v) {
+    const fases = [0.12, 0.45, 0.78];
+    const desplazamientos = [0.0, -18.0, 6.0];
 
-      canvas.drawCircle(
-        Offset(x, y),
-        radio,
-        relleno(const Color(0xFFE6E6E6).withValues(alpha: 0.28 * (1 - u))),
-      );
+    for (final derecha in [false, true]) {
+      final signo = derecha ? 1.0 : -1.0;
+      final baseX = derecha ? 300.0 : 60.0;
+
+      for (var i = 0; i < 3; i++) {
+        final u = fr(v * 4 + fases[i]);
+        final entra = math.min(1.0, u / 0.12);
+        final sale = u < 0.85 ? 1.0 : 1 - (u - 0.85) / 0.15;
+        final alfa = 0.3 * (1 - 0.75 * u) * entra * sale;
+        final x =
+            baseX -
+            signo * desplazamientos[i] +
+            signo * (u * 8 + onda(v, 2, i * 0.3) * 3);
+        final y = 670 - 60 * u;
+        final radio = 17 + 6 * math.sin(math.pi * u);
+
+        canvas.drawCircle(
+          Offset(x, y),
+          radio,
+          relleno(Colors.white.withValues(alpha: alfa.clamp(0.0, 0.3))),
+        );
+      }
     }
+  }
+
+  void _castillo(Canvas canvas, double v) {
+    final color = relleno(_castilloColor);
+
+    canvas.drawPath(_almenasTorres, color);
+    canvas.drawPath(_almenas, color);
+    canvas.drawPath(_puerta, relleno(_oro));
+    canvas.drawPath(_ventanas, relleno(_oro));
+
+    // Banderas: cada una se mece desde el pie del asta.
+    _bandera(canvas, v, const Offset(115, 616), 0.0, () {
+      canvas.drawPath(_banderaCristiana, relleno(Colors.white));
+      canvas.drawPath(_banderaCruz, relleno(_rojaCruz));
+    });
+    _bandera(canvas, v, const Offset(245, 616), 0.4, () {
+      canvas.drawPath(_banderaMora, relleno(_verde));
+      canvas.save();
+      canvas.translate(253, 593);
+      canvas.scale(0.115);
+      canvas.drawPath(_luna, relleno(_oro));
+      canvas.restore();
+    });
+  }
+
+  void _bandera(
+    Canvas canvas,
+    double v,
+    Offset pie,
+    double fase,
+    VoidCallback pintarTela,
+  ) {
+    canvas.save();
+    canvas.translate(pie.dx, pie.dy);
+    canvas.rotate(onda(v, 3, fase) * 0.045);
+    canvas.translate(-pie.dx, -pie.dy);
+
+    canvas.drawPath(
+      Path()
+        ..moveTo(pie.dx, pie.dy)
+        ..lineTo(pie.dx, 586),
+      trazo(_oro, 2.5)..strokeCap = StrokeCap.butt,
+    );
+    pintarTela();
+    canvas.restore();
   }
 }

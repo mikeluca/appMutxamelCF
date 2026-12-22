@@ -9384,18 +9384,6 @@ abstract class AppLocalizations {
   /// **'¡Felices Reyes!'**
   String get bootGreetingKings;
 
-  /// No description provided for @bootGreetingEaster.
-  ///
-  /// In es, this message translates to:
-  /// **'¡Feliz Pascua!'**
-  String get bootGreetingEaster;
-
-  /// No description provided for @bootGreetingBonfires.
-  ///
-  /// In es, this message translates to:
-  /// **'¡Felices Hogueras!'**
-  String get bootGreetingBonfires;
-
   /// No description provided for @bootGreetingSummer.
   ///
   /// In es, this message translates to:
@@ -9449,18 +9437,6 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'Día de Reyes'**
   String get holidayThemeKings;
-
-  /// No description provided for @holidayThemeEaster.
-  ///
-  /// In es, this message translates to:
-  /// **'Pascua'**
-  String get holidayThemeEaster;
-
-  /// No description provided for @holidayThemeBonfires.
-  ///
-  /// In es, this message translates to:
-  /// **'Hogueras'**
-  String get holidayThemeBonfires;
 
   /// No description provided for @holidayThemeSummer.
   ///

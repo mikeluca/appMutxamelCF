@@ -146,7 +146,7 @@ void main() {
       expect(_soloTema(tester).value, isFalse);
     });
 
-    testWidgets('trae Ninguno y los nueve temas, y la ayuda', (tester) async {
+    testWidgets('trae Ninguno y los siete temas, y la ayuda', (tester) async {
       await _pintar(
         tester,
         FestivoFormPage(servicio: _Falso(), existente: _periodo()),
@@ -160,8 +160,6 @@ void main() {
         'Navidad',
         'Año Nuevo',
         'Día de Reyes',
-        'Pascua',
-        'Hogueras',
         'Verano',
         'Día de la Comunitat Valenciana',
         'Moros i Cristians',
@@ -169,6 +167,19 @@ void main() {
       ]) {
         expect(find.text(nombre), findsWidgets, reason: nombre);
       }
+
+      // Siete temas más Ninguno: Pascua y Hogueras ya no están.
+      expect(TemaArranque.conAdornos, hasLength(7));
+      expect(
+        find
+            .byType(DropdownMenuItem<TemaArranque>)
+            .evaluate()
+            .map((e) => (e.widget as DropdownMenuItem<TemaArranque>).value)
+            .toSet(),
+        {...TemaArranque.conAdornos, TemaArranque.ninguno},
+      );
+      expect(find.text('Pascua'), findsNothing);
+      expect(find.text('Hogueras'), findsNothing);
 
       await tester.tap(find.text('Navidad').last);
       await tester.pumpAndSettle();

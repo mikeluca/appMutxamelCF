@@ -5406,12 +5406,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get bootGreetingKings => 'Happy Three Kings\' Day!';
 
   @override
-  String get bootGreetingEaster => 'Happy Easter!';
-
-  @override
-  String get bootGreetingBonfires => 'Happy Fogueres!';
-
-  @override
   String get bootGreetingSummer => 'Happy summer!';
 
   @override
@@ -5438,12 +5432,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get holidayThemeKings => 'Three Kings\' Day';
-
-  @override
-  String get holidayThemeEaster => 'Easter';
-
-  @override
-  String get holidayThemeBonfires => 'Fogueres';
 
   @override
   String get holidayThemeSummer => 'Summer';

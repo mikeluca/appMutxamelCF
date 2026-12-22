@@ -12,8 +12,6 @@ const _claveDe = {
   TemaArranque.navidad: 'tema_navidad',
   TemaArranque.anoNuevo: 'tema_ano_nuevo',
   TemaArranque.reyes: 'tema_reyes',
-  TemaArranque.pascua: 'tema_pascua',
-  TemaArranque.hogueras: 'tema_hogueras',
   TemaArranque.verano: 'tema_verano',
   TemaArranque.diaComunitat: 'tema_dia_comunitat',
   TemaArranque.morosCristianos: 'tema_moros_cristians',
@@ -24,8 +22,6 @@ const _saludosEs = {
   TemaArranque.navidad: '¡Feliz Navidad!',
   TemaArranque.anoNuevo: '¡Feliz 2027!',
   TemaArranque.reyes: '¡Felices Reyes!',
-  TemaArranque.pascua: '¡Feliz Pascua!',
-  TemaArranque.hogueras: '¡Felices Hogueras!',
   TemaArranque.verano: '¡Feliz verano!',
   TemaArranque.diaComunitat: "¡Feliz 9 d'Octubre!",
   TemaArranque.morosCristianos: '¡Felices Fiestas de Moros y Cristianos!',
@@ -36,8 +32,6 @@ const _saludosCa = {
   TemaArranque.navidad: 'Bon Nadal!',
   TemaArranque.anoNuevo: 'Bon 2027!',
   TemaArranque.reyes: 'Bon dia de Reis!',
-  TemaArranque.pascua: 'Bona Pasqua!',
-  TemaArranque.hogueras: 'Bones Fogueres!',
   TemaArranque.verano: 'Bon estiu!',
   TemaArranque.diaComunitat: "Bon 9 d'Octubre!",
   TemaArranque.morosCristianos: 'Bones Festes de Moros i Cristians!',
@@ -48,8 +42,6 @@ const _saludosEn = {
   TemaArranque.navidad: 'Merry Christmas!',
   TemaArranque.anoNuevo: 'Happy 2027!',
   TemaArranque.reyes: "Happy Three Kings' Day!",
-  TemaArranque.pascua: 'Happy Easter!',
-  TemaArranque.hogueras: 'Happy Fogueres!',
   TemaArranque.verano: 'Happy summer!',
   TemaArranque.diaComunitat: 'Happy Valencian Community Day!',
   TemaArranque.morosCristianos: 'Happy Moors and Christians Festival!',
@@ -217,6 +209,124 @@ void main() {
     }
   });
 
+  testWidgets('el gorro solo sale en Navidad y va dentro del Transform.scale '
+      'del escudo', (tester) async {
+    for (final tema in TemaArranque.conAdornos) {
+      await _pintar(tester, tema: () async => tema);
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 500));
+
+      final gorro = find.byKey(const Key('tema_navidad_gorro'));
+
+      if (tema == TemaArranque.navidad) {
+        expect(gorro, findsOneWidget);
+
+        // El mismo Transform.scale que lleva el escudo: late con él.
+        final transformEscudo = find
+            .ancestor(
+              of: find.byKey(const Key('splash_escudo')),
+              matching: find.byType(Transform),
+            )
+            .first;
+        expect(
+          find.descendant(of: transformEscudo, matching: gorro),
+          findsOneWidget,
+        );
+
+        // En coordenadas del escudo (180 × 220) y sin recortar lo que se sale por arriba.
+        final pila = tester.widget<Stack>(
+          find
+              .ancestor(
+                of: find.byKey(const Key('splash_escudo')),
+                matching: find.byType(Stack),
+              )
+              .first,
+        );
+        expect(pila.clipBehavior, Clip.none);
+        expect(tester.getSize(gorro), const Size(180, 220));
+        expect(
+          tester.getTopLeft(gorro),
+          tester.getTopLeft(find.byKey(const Key('splash_escudo'))),
+        );
+      } else {
+        expect(gorro, findsNothing, reason: tema.valor);
+      }
+
+      await _terminar(tester);
+      await tester.pumpWidget(const SizedBox());
+    }
+
+    // Sin tema, tampoco.
+    await _pintar(tester, tema: () async => TemaArranque.ninguno);
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 500));
+    expect(find.byKey(const Key('tema_navidad_gorro')), findsNothing);
+    await _terminar(tester);
+  });
+
+  testWidgets('el gorro entra con el fundido de 400 ms', (tester) async {
+    await _pintar(tester, tema: () async => TemaArranque.navidad);
+    await tester.pump();
+    await tester.pump();
+
+    double opacidad() => tester
+        .widget<Opacity>(
+          find
+              .descendant(
+                of: find.byKey(const Key('tema_gorro_aparece')),
+                matching: find.byType(Opacity),
+              )
+              .first,
+        )
+        .opacity;
+
+    expect(opacidad(), lessThan(0.2));
+    await tester.pump(const Duration(milliseconds: 450));
+    expect(opacidad(), 1.0);
+
+    await _terminar(tester);
+  });
+
+  testWidgets('PASCUA y HOGUERAS (retirados) no pintan nada, como cualquier '
+      'valor desconocido', (tester) async {
+    for (final valor in ['PASCUA', 'HOGUERAS', 'NOEXISTE']) {
+      ControlVersion.temaForzadoDefinido = valor;
+
+      await _pintar(tester);
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 500));
+
+      expect(
+        find.byKey(const Key('tema_arranque_capa')),
+        findsNothing,
+        reason: valor,
+      );
+
+      await _terminar(tester);
+      await tester.pumpWidget(const SizedBox());
+    }
+  });
+
+  testWidgets('el 9 d\'Octubre carga la Senyera y la pinta sin excepciones', (
+    tester,
+  ) async {
+    await _pintar(tester, tema: () async => TemaArranque.diaComunitat);
+    await tester.pump();
+
+    // La imagen se decodifica fuera del reloj falso de los tests.
+    await tester.runAsync(
+      () => Future<void>.delayed(const Duration(milliseconds: 300)),
+    );
+    for (var i = 0; i < 6; i++) {
+      await tester.pump(const Duration(milliseconds: 400));
+    }
+
+    expect(find.byKey(const Key('tema_dia_comunitat')), findsOneWidget);
+    expect(tester.takeException(), isNull);
+
+    await _terminar(tester);
+  });
+
   testWidgets('los adornos entran con un fundido de 400 ms', (tester) async {
     await _pintar(tester, tema: () async => TemaArranque.navidad);
     await tester.pump(); // llega el tema
@@ -278,19 +388,19 @@ void main() {
   });
 
   testWidgets('el forzado con --dart-define sale sin servidor', (tester) async {
-    ControlVersion.temaForzadoDefinido = 'HOGUERAS';
+    ControlVersion.temaForzadoDefinido = 'VERANO';
 
     await _pintar(tester);
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 500));
 
-    expect(find.byKey(const Key('tema_hogueras')), findsOneWidget);
+    expect(find.byKey(const Key('tema_verano')), findsOneWidget);
 
     await _terminar(tester);
   });
 
   testWidgets('en release el forzado se ignora', (tester) async {
-    ControlVersion.temaForzadoDefinido = 'HOGUERAS';
+    ControlVersion.temaForzadoDefinido = 'VERANO';
     ControlVersion.esDepuracion = () => false;
 
     await _pintar(tester);
@@ -360,9 +470,9 @@ void main() {
 
   group('cada capa pinta sin excepciones', () {
     for (final tamano in const [
+      Size(360, 780),
       Size(320, 568),
-      Size(412, 915),
-      Size(820, 1180),
+      Size(800, 1280),
     ]) {
       for (final tema in TemaArranque.conAdornos) {
         for (final quieto in [false, true]) {

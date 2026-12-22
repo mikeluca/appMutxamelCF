@@ -4,8 +4,6 @@ enum TemaArranque {
   navidad('NAVIDAD'),
   anoNuevo('ANO_NUEVO'),
   reyes('REYES'),
-  pascua('PASCUA'),
-  hogueras('HOGUERAS'),
   verano('VERANO'),
   diaComunitat('DIA_COMUNITAT'),
   morosCristianos('MOROS_CRISTIANS'),
@@ -19,7 +17,7 @@ enum TemaArranque {
   /// El valor tal cual lo manda el servidor ("NAVIDAD"…); vacío en [ninguno].
   final String valor;
 
-  /// Los nueve temas con adornos, en el orden del desplegable del panel.
+  /// Los siete temas con adornos, en el orden del desplegable del panel.
   static List<TemaArranque> get conAdornos => [
     for (final t in values)
       if (t != ninguno) t,

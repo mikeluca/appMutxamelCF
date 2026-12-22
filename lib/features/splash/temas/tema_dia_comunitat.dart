@@ -1,29 +1,46 @@
 import 'dart:math' as math;
+import 'dart:ui' as ui;
 
 import 'package:material_ui/material_ui.dart';
 
 import 'pintura.dart';
 
-/// Una cinta ondeando arriba con las cuatro barras rojas sobre amarillo y la franja azul de la senyera, dibujada sencilla,
-/// y unas pocas chispas de traca. La cinta va arriba del todo: no se acerca al escudo.
+/// La bandera oficial de la Comunitat Valenciana en un asta, arriba y centrada, ondeando despacio, y unas pocas chispas de
+/// traca a los lados.
+///
+/// La bandera es la imagen `assets/images/senyera.png` (proporción 3:2, sin deformar ni recortar): es la única excepción a
+/// «todo dibujado en código», porque el adorno de la franja azul tiene demasiado detalle. Ondea pintándola en tiras
+/// verticales con un pequeño desplazamiento (cuanto más lejos del asta, más); las tiras se solapan medio píxel para que no
+/// se vean cortes entre ellas. Mientras la imagen no ha cargado se ve solo el asta.
 class CapaDiaComunitat extends StatelessWidget {
-  const CapaDiaComunitat({super.key, required this.t});
+  const CapaDiaComunitat({
+    super.key,
+    required this.t,
+    required this.c,
+    this.senyera,
+  });
 
   final Animation<double> t;
+  final Colocacion c;
 
-  static const double instanteQuieto = 0.2;
+  /// La imagen de la bandera, ya cargada (la carga la capa; ver `TemaArranqueCapa`).
+  final ui.Image? senyera;
+
+  /// Ruta del asset (declarado en `pubspec.yaml`).
+  static const String rutaSenyera = 'assets/images/senyera.png';
+
+  static const double instanteQuieto = 0.1;
 
   @override
   Widget build(BuildContext context) => CustomPaint(
     key: const Key('tema_dia_comunitat'),
     size: Size.infinite,
-    painter: _PintorDiaComunitat(t),
+    painter: _PintorDiaComunitat(t, c, senyera),
   );
 }
 
 const Color _amarilla = Color(0xFFFCDD09);
-const Color _roja = Color(0xFFDA121A);
-const Color _azulSenyera = Color(0xFF1D4F9C);
+const Color _asta = Color(0xFFE5A928);
 
 final List<Particula> _chispasTraca = generarParticulas(
   53,
@@ -31,8 +48,26 @@ final List<Particula> _chispasTraca = generarParticulas(
   ciclos: [4, 5, 6],
 );
 
-class _PintorDiaComunitat extends PintorTema {
-  _PintorDiaComunitat(super.t);
+class _PintorDiaComunitat extends PintorEscena {
+  _PintorDiaComunitat(super.t, super.c, this.senyera);
+
+  final ui.Image? senyera;
+
+  // Medidas de la maqueta (lienzo de 360): el asta, y la bandera pegada a ella, centrada en la pantalla.
+  static const double _anchoBandera = 216;
+  static const double _astaX = 67;
+  static const double _banderaX = 72;
+  static const double _banderaY = 66;
+  static const double _astaArriba = 49;
+  static const double _astaAbajo = 255;
+
+  /// Hasta dónde llega la bandera, con su ondulación (el asta baja más, pero queda a un lado del escudo).
+  static const double _altoZona = 218;
+
+  @override
+  bool shouldRepaint(covariant PintorEscena oldDelegate) =>
+      super.shouldRepaint(oldDelegate) ||
+      (oldDelegate as _PintorDiaComunitat).senyera != senyera;
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -40,56 +75,64 @@ class _PintorDiaComunitat extends PintorTema {
     final h = size.height;
     final v = t.value;
 
-    _cinta(canvas, w, v);
+    // La bandera (y el asta) no pueden llegar al escudo: si no caben, se reducen.
+    canvas.save();
+    c.anclarArriba(canvas, c.escalaArriba(_altoZona));
+    _banderaOndeando(canvas, v);
+    canvas.restore();
+
     _traca(canvas, w, h, v);
   }
 
-  /// La cinta: franjas verticales de 4 px que suben y bajan con una onda; 9 bandas horizontales (5 amarillas y 4 rojas) y,
-  /// a la izquierda, la franja azul con borde blanco.
-  void _cinta(Canvas canvas, double w, double v) {
-    const alto = 36.0;
-    const base = 44.0;
-    const paso = 4.0;
-    final azulHasta = w * 0.16;
-    final banda = alto / 9;
+  void _banderaOndeando(Canvas canvas, double v) {
+    final imagen = senyera;
 
-    for (double x = -paso; x < w + paso; x += paso) {
-      final dy = math.sin(dosPi * (x / w * 1.5 - v * 3)) * 6;
-      final y0 = base + dy;
+    if (imagen != null) {
+      // La imagen es 3:2 (900 × 597); la bandera se pinta a 216 × 144 sin recortarla.
+      final alto = _anchoBandera * imagen.height / imagen.width;
+      const tiras = 72;
+      const ancho = _anchoBandera / tiras;
+      final origen = imagen.width / tiras;
+      final pintura = Paint()..filterQuality = FilterQuality.medium;
 
-      if (x < azulHasta) {
-        canvas.drawRect(
-          Rect.fromLTWH(x, y0, paso + 0.5, alto),
-          relleno(_azulSenyera),
+      for (var i = 0; i < tiras; i++) {
+        final u = i / (tiras - 1); // 0 junto al asta, 1 en el extremo libre
+        final fase = u * 1.35 - v * 2;
+        // Cuanto más lejos del asta, más sube y baja; junto al asta, nada.
+        final dy = math.sin(dosPi * fase) * 5.5 * u;
+        final sombra = math.cos(dosPi * fase) * u;
+
+        final destino = Rect.fromLTWH(
+          _banderaX + i * ancho,
+          _banderaY + dy,
+          ancho + 0.6,
+          alto,
         );
-        continue;
-      }
 
-      canvas.drawRect(
-        Rect.fromLTWH(x, y0, paso + 0.5, alto),
-        relleno(_amarilla),
-      );
-      for (var i = 1; i < 9; i += 2) {
-        canvas.drawRect(
-          Rect.fromLTWH(x, y0 + i * banda, paso + 0.5, banda),
-          relleno(_roja),
+        canvas.drawImageRect(
+          imagen,
+          Rect.fromLTWH(i * origen, 0, origen, imagen.height.toDouble()),
+          destino,
+          pintura,
         );
-      }
-    }
 
-    // Bordes de la cinta, para que no se confunda con el fondo azul.
-    for (final extra in [0.0, alto]) {
-      final borde = Path();
-      for (double x = -paso; x <= w + paso; x += paso) {
-        final y = base + extra + math.sin(dosPi * (x / w * 1.5 - v * 3)) * 6;
-        if (x < 0) {
-          borde.moveTo(x, y);
-        } else {
-          borde.lineTo(x, y);
+        // Un poco de sombra en las partes de la tela que bajan (da volumen sin tocar los colores).
+        if (sombra > 0) {
+          canvas.drawRect(
+            destino,
+            relleno(Colors.black.withValues(alpha: 0.10 * sombra)),
+          );
         }
       }
-      canvas.drawPath(borde, trazo(Colors.white.withValues(alpha: 0.85), 1.2));
     }
+
+    // El asta, por encima del borde de la bandera, con su remate.
+    canvas.drawLine(
+      const Offset(_astaX, _astaArriba),
+      const Offset(_astaX, _astaAbajo),
+      trazo(_asta, 5)..strokeCap = StrokeCap.round,
+    );
+    canvas.drawCircle(const Offset(_astaX, _astaArriba), 6, relleno(_asta));
   }
 
   /// Chispas de traca a los lados, en estallidos cortos.

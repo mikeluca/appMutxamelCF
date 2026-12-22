@@ -21,13 +21,11 @@ void main() {
   });
 
   group('VersionRemota lee temaArranque', () {
-    test('los nueve valores', () {
+    test('los siete valores', () {
       const esperados = {
         'NAVIDAD': TemaArranque.navidad,
         'ANO_NUEVO': TemaArranque.anoNuevo,
         'REYES': TemaArranque.reyes,
-        'PASCUA': TemaArranque.pascua,
-        'HOGUERAS': TemaArranque.hogueras,
         'VERANO': TemaArranque.verano,
         'DIA_COMUNITAT': TemaArranque.diaComunitat,
         'MOROS_CRISTIANS': TemaArranque.morosCristianos,
@@ -42,7 +40,22 @@ void main() {
         );
       }
 
-      expect(TemaArranque.conAdornos, hasLength(9));
+      expect(TemaArranque.conAdornos, hasLength(7));
+    });
+
+    test('el enum tiene siete temas más ninguno y PASCUA y HOGUERAS dan '
+        'ninguno', () {
+      expect(TemaArranque.values, hasLength(8));
+      expect(TemaArranque.values.last, TemaArranque.ninguno);
+
+      for (final retirado in ['PASCUA', 'HOGUERAS', 'pascua', ' Hogueras ']) {
+        expect(
+          VersionRemota.fromJson(_json(retirado)).temaArranque,
+          TemaArranque.ninguno,
+          reason: retirado,
+        );
+        expect(TemaArranque.desdeServidor(retirado), TemaArranque.ninguno);
+      }
     });
 
     test('un valor desconocido, null o la clave ausente dan ninguno', () {
@@ -92,7 +105,7 @@ void main() {
     );
 
     test('el forzado con --dart-define gana en debug y profile', () async {
-      ControlVersion.temaForzadoDefinido = 'PASCUA';
+      ControlVersion.temaForzadoDefinido = 'VERANO';
       ControlVersion.obtenerInstalada = () async => '1.0.19';
       ControlVersion.esIos = () => false;
       ControlVersion.obtenerRemota = () async =>
@@ -100,12 +113,12 @@ void main() {
 
       await ControlVersion.comprobar();
 
-      expect(ControlVersion.temaForzado, TemaArranque.pascua);
-      expect(ControlVersion.temaEfectivo, TemaArranque.pascua);
+      expect(ControlVersion.temaForzado, TemaArranque.verano);
+      expect(ControlVersion.temaEfectivo, TemaArranque.verano);
     });
 
     test('en release se ignora y manda el servidor', () async {
-      ControlVersion.temaForzadoDefinido = 'PASCUA';
+      ControlVersion.temaForzadoDefinido = 'VERANO';
       ControlVersion.esDepuracion = () => false;
       ControlVersion.obtenerInstalada = () async => '1.0.19';
       ControlVersion.esIos = () => false;

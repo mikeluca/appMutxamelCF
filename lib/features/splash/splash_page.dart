@@ -12,6 +12,7 @@ import '../../l10n/gen/app_localizations.dart';
 import '../auth/services/idioma_service.dart';
 import 'temas/saludo_tema.dart';
 import 'temas/tema_arranque_capa.dart';
+import 'temas/tema_navidad.dart' show GorroNavidad;
 
 /// Medidas de la pantalla de arranque. Tienen que coincidir con las de las
 /// imágenes de la pantalla nativa (tool/generar_splash.dart y
@@ -315,7 +316,7 @@ class _SplashPageState extends State<SplashPage>
           return Stack(
             fit: StackFit.expand,
             children: [
-              // ADORNOS DE LA ÉPOCA: debajo de todo, sin tocar el escudo ni el texto. Solo se pinta la capa, no la página.
+              // ADORNOS DE LA ÉPOCA: debajo de todo (el escudo no cambia de sitio ni de tamaño; solo en Navidad lleva el gorro). Solo se pinta la capa, no la página.
               if (_tema != TemaArranque.ninguno)
                 Positioned.fill(
                   child: _Aparece(
@@ -336,13 +337,37 @@ class _SplashPageState extends State<SplashPage>
                       Center(
                         child: Transform.scale(
                           scale: SplashMedidas.escalaLatido(ms),
-                          child: Image.asset(
-                            'assets/images/splash_escudo.png',
-                            key: const Key('splash_escudo'),
-                            width: SplashMedidas.escudoAncho,
-                            height: SplashMedidas.escudoAlto,
-                            fit: BoxFit.contain,
-                            filterQuality: FilterQuality.high,
+                          // Sin recorte: en Navidad el gorro se sale por arriba del recuadro del escudo.
+                          child: Stack(
+                            clipBehavior: Clip.none,
+                            children: [
+                              Image.asset(
+                                'assets/images/splash_escudo.png',
+                                key: const Key('splash_escudo'),
+                                width: SplashMedidas.escudoAncho,
+                                height: SplashMedidas.escudoAlto,
+                                fit: BoxFit.contain,
+                                filterQuality: FilterQuality.high,
+                              ),
+                              // SOLO en Navidad: el gorro de Papá Noel, dentro del mismo Transform.scale (late con el
+                              // escudo). No cambia ni el sitio ni el tamaño de la imagen del escudo.
+                              if (_tema == TemaArranque.navidad)
+                                Positioned(
+                                  left: 0,
+                                  top: 0,
+                                  width: SplashMedidas.escudoAncho,
+                                  height: SplashMedidas.escudoAlto,
+                                  child: IgnorePointer(
+                                    child: ExcludeSemantics(
+                                      child: _Aparece(
+                                        key: const Key('tema_gorro_aparece'),
+                                        reducir: reducir,
+                                        child: const GorroNavidad(),
+                                      ),
+                                    ),
+                                  ),
+                                ),
+                            ],
                           ),
                         ),
                       ),

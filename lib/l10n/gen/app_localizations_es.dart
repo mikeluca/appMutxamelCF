@@ -5448,12 +5448,6 @@ class AppLocalizationsEs extends AppLocalizations {
   String get bootGreetingKings => '¡Felices Reyes!';
 
   @override
-  String get bootGreetingEaster => '¡Feliz Pascua!';
-
-  @override
-  String get bootGreetingBonfires => '¡Felices Hogueras!';
-
-  @override
   String get bootGreetingSummer => '¡Feliz verano!';
 
   @override
@@ -5480,12 +5474,6 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get holidayThemeKings => 'Día de Reyes';
-
-  @override
-  String get holidayThemeEaster => 'Pascua';
-
-  @override
-  String get holidayThemeBonfires => 'Hogueras';
 
   @override
   String get holidayThemeSummer => 'Verano';
