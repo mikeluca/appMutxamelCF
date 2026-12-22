@@ -88,10 +88,16 @@ class _TemaArranqueCapaState extends State<TemaArranqueCapa>
     late final ImageStreamListener escuchador;
 
     escuchador = ImageStreamListener((info, sincrono) {
-      final anterior = _senyera;
-      _senyera = info.clone();
+      // Cada oyente recibe su propio `ImageInfo` (el flujo ya lo clonó para él): es suyo y tiene que liberarlo.
+      if (!mounted) {
+        info.dispose();
+        return;
+      }
 
-      if (mounted && !sincrono) {
+      final anterior = _senyera;
+      _senyera = info;
+
+      if (!sincrono) {
         setState(() {});
       }
 

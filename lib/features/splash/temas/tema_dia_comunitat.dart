@@ -95,11 +95,50 @@ class _PintorDiaComunitat extends PintorEscena {
       final origen = imagen.width / tiras;
       final pintura = Paint()..filterQuality = FilterQuality.medium;
 
-      for (var i = 0; i < tiras; i++) {
+      double desplazamiento(int i) {
         final u = i / (tiras - 1); // 0 junto al asta, 1 en el extremo libre
-        final fase = u * 1.35 - v * 2;
         // Cuanto más lejos del asta, más sube y baja; junto al asta, nada.
-        final dy = math.sin(dosPi * fase) * 5.5 * u;
+        return math.sin(dosPi * (u * 1.35 - v * 2)) * 5.5 * u;
+      }
+
+      // La silueta de la bandera, con la misma ondulación que las tiras: por arriba y por abajo, a medio paso de cada tira.
+      Path silueta(double margen) {
+        final p = Path()..moveTo(_banderaX - margen, _banderaY - margen);
+
+        for (var i = 0; i < tiras; i++) {
+          p.lineTo(
+            _banderaX + (i + 0.5) * ancho,
+            _banderaY + desplazamiento(i) - margen,
+          );
+        }
+        final fin = _banderaX + _anchoBandera + margen;
+        p.lineTo(fin, _banderaY + desplazamiento(tiras - 1) - margen);
+        p.lineTo(fin, _banderaY + desplazamiento(tiras - 1) + alto + margen);
+
+        for (var i = tiras - 1; i >= 0; i--) {
+          p.lineTo(
+            _banderaX + (i + 0.5) * ancho,
+            _banderaY + desplazamiento(i) + alto + margen,
+          );
+        }
+
+        return p
+          ..lineTo(_banderaX - margen, _banderaY + alto + margen)
+          ..close();
+      }
+
+      // Detrás, una sombra suave (negro al 25 %, desenfoque de ~6 px, 3 px más abajo) con la misma forma.
+      canvas.drawPath(
+        silueta(0).shift(const Offset(0, 3)),
+        Paint()
+          ..color = Colors.black.withValues(alpha: 0.25)
+          ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 3),
+      );
+
+      for (var i = 0; i < tiras; i++) {
+        final u = i / (tiras - 1);
+        final fase = u * 1.35 - v * 2;
+        final dy = desplazamiento(i);
         final sombra = math.cos(dosPi * fase) * u;
 
         final destino = Rect.fromLTWH(
@@ -124,6 +163,17 @@ class _PintorDiaComunitat extends PintorEscena {
           );
         }
       }
+
+      // Contorno blanco fino por FUERA del borde (a 0,75 px, con 1,5 de grosor): separa la franja azul del fondo sin tapar
+      // la corona ni las barras.
+      canvas.drawPath(
+        silueta(0.75),
+        Paint()
+          ..style = PaintingStyle.stroke
+          ..strokeWidth = 1.5
+          ..strokeJoin = StrokeJoin.round
+          ..color = Colors.white.withValues(alpha: 0.9),
+      );
     }
 
     // El asta, por encima del borde de la bandera, con su remate.
