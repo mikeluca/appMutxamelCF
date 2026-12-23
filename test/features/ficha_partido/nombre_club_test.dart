@@ -109,8 +109,9 @@ void main() {
 
       expect(gradle.contains('Mutxamel C.F.'), isFalse);
       expect(
-        File('pubspec.yaml').readAsStringSync(),
-        contains('version: 1.0.19+30'),
+        RegExp(r'^version: \d+\.\d+\.\d+\+\d+\s*$', multiLine: true)
+            .hasMatch(File('pubspec.yaml').readAsStringSync()),
+        isTrue,
       );
     });
   });

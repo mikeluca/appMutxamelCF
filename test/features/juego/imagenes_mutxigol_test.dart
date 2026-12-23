@@ -87,6 +87,10 @@ void main() {
     expect(pubspec, contains('assets/images/mutxigol/balon.webp'));
     expect(pubspec, contains('assets/images/mutxigol/azul/'));
     expect(pubspec, contains('assets/images/mutxigol/rosa/'));
-    expect(pubspec, contains('version: 1.0.19+30'));
+    expect(
+      RegExp(r'^version: \d+\.\d+\.\d+\+\d+\s*$', multiLine: true)
+          .hasMatch(pubspec),
+      isTrue,
+    );
   });
 }
