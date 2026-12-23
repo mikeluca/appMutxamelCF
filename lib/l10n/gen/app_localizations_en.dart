@@ -5419,9 +5419,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get bootGreetingBreastCancer => 'Together against breast cancer';
 
   @override
-  String get holidayThemeLabel => 'App theme';
-
-  @override
   String get holidayThemeNone => 'None';
 
   @override
@@ -5444,21 +5441,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get holidayThemeBreastCancer => 'Breast cancer day';
-
-  @override
-  String get holidayOnlyThemeLabel =>
-      'Theme only (removes no training and sends no notice)';
-
-  @override
-  String get holidayOnlyThemeBadge => 'Theme only';
-
-  @override
-  String get holidayThemeHelp =>
-      'While the period lasts, the app\'s start screen shows decorations for that time of year. Turn on \"Theme only\" for dates when training carries on as normal.';
-
-  @override
-  String get holidayOnlyThemeSaved =>
-      'Period saved. No training session changes.';
 
   @override
   String get matchStatusSuspended => 'Postponed';

@@ -1,3 +1,5 @@
+import 'package:app_mutxamel_cf/features/auth/models/auth_user.dart';
+import 'package:app_mutxamel_cf/features/auth/models/club_menu.dart';
 import 'package:app_mutxamel_cf/core/version/tema_arranque.dart';
 import 'package:app_mutxamel_cf/features/admin/models/tema_app_model.dart';
 import 'package:app_mutxamel_cf/features/admin/pages/temas_app_page.dart';
@@ -74,6 +76,39 @@ class _Servicio extends TemasAppService {
 
 void main() {
   setUpAll(() async => initializeDateFormatting('es'));
+
+  test('menú: ADMIN_APP ve Festivos y Temas en Administración; '
+      'COORDINADOR ninguno y conserva Coordinación', () {
+    List<SeccionClub> de(String rol) => construirSeccionesClub(
+      AuthUser(usuarioId: 1, email: 'a@b.c', roles: [rol]),
+      cuotasDisponibles: false,
+    );
+
+    final admin = de(
+      'ADMIN_APP',
+    ).firstWhere((s) => s.id == SeccionClubId.administracion).opciones;
+
+    expect(admin, [
+      OpcionClub.moderacion,
+      OpcionClub.usuarios,
+      OpcionClub.festivos,
+      OpcionClub.temas,
+      OpcionClub.subirDatosFfcv,
+      OpcionClub.estadoApp,
+    ]);
+
+    final coordinador = de('COORDINADOR');
+    final todas = coordinador.expand((s) => s.opciones);
+
+    expect(todas, isNot(contains(OpcionClub.festivos)));
+    expect(todas, isNot(contains(OpcionClub.temas)));
+    expect(todas, contains(OpcionClub.horarios));
+    expect(todas, contains(OpcionClub.finDeSemana));
+    expect(
+      coordinador.map((s) => s.id),
+      isNot(contains(SeccionClubId.administracion)),
+    );
+  });
 
   final hoy = DateTime.now();
   final d = DateTime(hoy.year, hoy.month, hoy.day);

@@ -9408,12 +9408,6 @@ abstract class AppLocalizations {
   /// **'Juntos contra el cáncer de mama'**
   String get bootGreetingBreastCancer;
 
-  /// No description provided for @holidayThemeLabel.
-  ///
-  /// In es, this message translates to:
-  /// **'Tema de la app'**
-  String get holidayThemeLabel;
-
   /// No description provided for @holidayThemeNone.
   ///
   /// In es, this message translates to:
@@ -9461,30 +9455,6 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'Día del cáncer de mama'**
   String get holidayThemeBreastCancer;
-
-  /// No description provided for @holidayOnlyThemeLabel.
-  ///
-  /// In es, this message translates to:
-  /// **'Solo tema (no quita entrenamientos ni avisa)'**
-  String get holidayOnlyThemeLabel;
-
-  /// No description provided for @holidayOnlyThemeBadge.
-  ///
-  /// In es, this message translates to:
-  /// **'Solo tema'**
-  String get holidayOnlyThemeBadge;
-
-  /// No description provided for @holidayThemeHelp.
-  ///
-  /// In es, this message translates to:
-  /// **'Mientras dure el periodo, la pantalla de arranque de la app lleva adornos de esa época. Activa \"Solo tema\" para fechas en las que se entrena con normalidad.'**
-  String get holidayThemeHelp;
-
-  /// No description provided for @holidayOnlyThemeSaved.
-  ///
-  /// In es, this message translates to:
-  /// **'Periodo guardado. No cambia ningún entrenamiento.'**
-  String get holidayOnlyThemeSaved;
 
   /// No description provided for @matchStatusSuspended.
   ///

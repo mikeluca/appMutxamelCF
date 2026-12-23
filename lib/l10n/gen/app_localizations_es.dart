@@ -5461,9 +5461,6 @@ class AppLocalizationsEs extends AppLocalizations {
   String get bootGreetingBreastCancer => 'Juntos contra el cáncer de mama';
 
   @override
-  String get holidayThemeLabel => 'Tema de la app';
-
-  @override
   String get holidayThemeNone => 'Ninguno';
 
   @override
@@ -5486,21 +5483,6 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get holidayThemeBreastCancer => 'Día del cáncer de mama';
-
-  @override
-  String get holidayOnlyThemeLabel =>
-      'Solo tema (no quita entrenamientos ni avisa)';
-
-  @override
-  String get holidayOnlyThemeBadge => 'Solo tema';
-
-  @override
-  String get holidayThemeHelp =>
-      'Mientras dure el periodo, la pantalla de arranque de la app lleva adornos de esa época. Activa \"Solo tema\" para fechas en las que se entrena con normalidad.';
-
-  @override
-  String get holidayOnlyThemeSaved =>
-      'Periodo guardado. No cambia ningún entrenamiento.';
 
   @override
   String get matchStatusSuspended => 'Suspendido';

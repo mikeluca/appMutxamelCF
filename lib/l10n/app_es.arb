@@ -1944,7 +1944,6 @@
   "bootGreetingMoorsChristians": "¡Felices Fiestas de Moros y Cristianos!",
   "bootGreetingBreastCancer": "Juntos contra el cáncer de mama",
 
-  "holidayThemeLabel": "Tema de la app",
   "holidayThemeNone": "Ninguno",
   "holidayThemeChristmas": "Navidad",
   "holidayThemeNewYear": "Año Nuevo",
@@ -1953,10 +1952,6 @@
   "holidayThemeValencianDay": "Día de la Comunitat Valenciana",
   "holidayThemeMoorsChristians": "Moros i Cristians",
   "holidayThemeBreastCancer": "Día del cáncer de mama",
-  "holidayOnlyThemeLabel": "Solo tema (no quita entrenamientos ni avisa)",
-  "holidayOnlyThemeBadge": "Solo tema",
-  "holidayThemeHelp": "Mientras dure el periodo, la pantalla de arranque de la app lleva adornos de esa época. Activa \"Solo tema\" para fechas en las que se entrena con normalidad.",
-  "holidayOnlyThemeSaved": "Periodo guardado. No cambia ningún entrenamiento.",
   "matchStatusSuspended": "Suspendido",
   "matchSuspendedPendingDate": "Pendiente de nueva fecha",
   "matchModePlayed": "Jugado",

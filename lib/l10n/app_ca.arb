@@ -1930,7 +1930,6 @@
   "bootGreetingMoorsChristians": "Bones Festes de Moros i Cristians!",
   "bootGreetingBreastCancer": "Junts contra el càncer de mama",
 
-  "holidayThemeLabel": "Tema de l'app",
   "holidayThemeNone": "Cap",
   "holidayThemeChristmas": "Nadal",
   "holidayThemeNewYear": "Cap d'Any",
@@ -1939,10 +1938,6 @@
   "holidayThemeValencianDay": "Dia de la Comunitat Valenciana",
   "holidayThemeMoorsChristians": "Moros i Cristians",
   "holidayThemeBreastCancer": "Dia del càncer de mama",
-  "holidayOnlyThemeLabel": "Només tema (no lleva entrenaments ni avisa)",
-  "holidayOnlyThemeBadge": "Només tema",
-  "holidayThemeHelp": "Mentre dure el període, la pantalla d'arrencada de l'app porta adorns d'aquella època. Activa \"Només tema\" per a dates en què s'entrena amb normalitat.",
-  "holidayOnlyThemeSaved": "Període guardat. No canvia cap entrenament.",
   "matchStatusSuspended": "Suspès",
   "matchSuspendedPendingDate": "Pendent de nova data",
   "matchModePlayed": "Jugat",

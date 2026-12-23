@@ -199,7 +199,6 @@ List<SeccionClub> construirSeccionesClub(
       if (esGestionGlobal) OpcionClub.seguimientoJugadores,
       if (esGestionGlobal) OpcionClub.repartoEquipos,
       if (esGestionGlobal) OpcionClub.horarios,
-      if (esGestionGlobal) OpcionClub.festivos,
       if (esGestionGlobal) OpcionClub.altaPrueba,
       if (esGestionGlobal) OpcionClub.invitaciones,
       if (esGestionGlobal) OpcionClub.solicitudesFamilia,
@@ -207,6 +206,7 @@ List<SeccionClub> construirSeccionesClub(
     SeccionClub(SeccionClubId.administracion, [
       if (esAdmin) OpcionClub.moderacion,
       if (esAdmin) OpcionClub.usuarios,
+      if (esAdmin) OpcionClub.festivos,
       if (esAdmin) OpcionClub.temas,
       if (esAdmin) OpcionClub.subirDatosFfcv,
       if (esAdmin) OpcionClub.estadoApp,

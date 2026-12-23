@@ -1,5 +1,4 @@
 import '../../../core/utils/backend_date.dart';
-import '../../../core/version/tema_arranque.dart';
 
 /// "dd/MM" (22/12): como se enseñan las fechas de un festivo.
 String formatearDiaMes(DateTime fecha) =>
@@ -66,8 +65,6 @@ class PeriodoFestivoModel {
     required this.dias,
     required this.todoElClub,
     this.categorias = const [],
-    this.temaArranque = TemaArranque.ninguno,
-    this.soloTema = false,
   });
 
   final int? id;
@@ -79,12 +76,6 @@ class PeriodoFestivoModel {
   final int dias;
   final bool todoElClub;
   final List<String> categorias;
-
-  /// El tema de la pantalla de arranque mientras dura el periodo (solo de todo el club).
-  final TemaArranque temaArranque;
-
-  /// Solo sirve para el tema: no quita entrenamientos ni avisa.
-  final bool soloTema;
 
   factory PeriodoFestivoModel.fromJson(Map<String, dynamic> json) {
     final inicio = parseFechaBackend(json['fechaInicio'])!;
@@ -107,8 +98,6 @@ class PeriodoFestivoModel {
       categorias: [
         for (final c in json['categorias'] as List<dynamic>? ?? []) c as String,
       ],
-      temaArranque: TemaArranque.desdeServidor(json['temaArranque']),
-      soloTema: json['soloTema'] as bool? ?? false,
     );
   }
 }
@@ -120,16 +109,12 @@ class ResumenFestivoModel {
     this.sesionesCanceladas = 0,
     this.equiposAvisados = 0,
     this.sesionesRegeneradas = 0,
-    this.soloTema = false,
   });
 
   final int sesionesBorradas;
   final int sesionesCanceladas;
   final int equiposAvisados;
   final int sesionesRegeneradas;
-
-  /// El periodo guardado era "solo tema": el resumen no habla de entrenamientos.
-  final bool soloTema;
 
   factory ResumenFestivoModel.fromJson(Map<String, dynamic>? json) =>
       ResumenFestivoModel(
@@ -139,14 +124,6 @@ class ResumenFestivoModel {
         sesionesRegeneradas:
             (json?['sesionesRegeneradas'] as num?)?.toInt() ?? 0,
       );
-
-  ResumenFestivoModel conSoloTema(bool soloTema) => ResumenFestivoModel(
-    sesionesBorradas: sesionesBorradas,
-    sesionesCanceladas: sesionesCanceladas,
-    equiposAvisados: equiposAvisados,
-    sesionesRegeneradas: sesionesRegeneradas,
-    soloTema: soloTema,
-  );
 
   /// Los entrenamientos que se han quitado (borrados + cancelados).
   int get quitados => sesionesBorradas + sesionesCanceladas;

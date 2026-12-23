@@ -129,7 +129,6 @@ void main() {
         OpcionClub.seguimientoJugadores,
         OpcionClub.repartoEquipos,
         OpcionClub.horarios,
-        OpcionClub.festivos,
         OpcionClub.altaPrueba,
         OpcionClub.invitaciones,
         OpcionClub.solicitudesFamilia,
@@ -150,6 +149,7 @@ void main() {
       expect(_opciones(s, SeccionClubId.administracion), [
         OpcionClub.moderacion,
         OpcionClub.usuarios,
+        OpcionClub.festivos,
         OpcionClub.temas,
         OpcionClub.subirDatosFfcv,
         OpcionClub.estadoApp,
@@ -437,7 +437,7 @@ void main() {
       '/coordination/player-tracking',
     );
     expect(rutaDeOpcionClub(OpcionClub.repartoEquipos), '/coordination/roster');
-    expect(rutaDeOpcionClub(OpcionClub.festivos), '/coordination/holidays');
+    expect(rutaDeOpcionClub(OpcionClub.festivos), '/admin/holidays');
     expect(rutaDeOpcionClub(OpcionClub.horarios), '/coordination/schedules');
     expect(
       rutaDeOpcionClub(OpcionClub.altaPrueba),
@@ -555,14 +555,14 @@ void pruebasOpcionHorarios() {
   ).expand((s) => s.opciones).toList();
 
   test(
-    'Horarios solo para coordinador y ADMIN_APP, justo antes de Festivos',
+    'Horarios solo para coordinador y ADMIN_APP, justo antes de Alta de prueba',
     () {
       for (final rol in ['COORDINADOR', 'ADMIN_APP']) {
         final opciones = todas([rol]);
         final i = opciones.indexOf(OpcionClub.horarios);
 
         expect(i, isNonNegative, reason: rol);
-        expect(opciones[i + 1], OpcionClub.festivos);
+        expect(opciones[i + 1], OpcionClub.altaPrueba);
       }
 
       for (final rol in ['ENTRENADOR', 'JUGADOR', 'FAMILIAR']) {

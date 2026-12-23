@@ -1930,7 +1930,6 @@
   "bootGreetingMoorsChristians": "Happy Moors and Christians Festival!",
   "bootGreetingBreastCancer": "Together against breast cancer",
 
-  "holidayThemeLabel": "App theme",
   "holidayThemeNone": "None",
   "holidayThemeChristmas": "Christmas",
   "holidayThemeNewYear": "New Year",
@@ -1939,10 +1938,6 @@
   "holidayThemeValencianDay": "Valencian Community Day",
   "holidayThemeMoorsChristians": "Moors and Christians",
   "holidayThemeBreastCancer": "Breast cancer day",
-  "holidayOnlyThemeLabel": "Theme only (removes no training and sends no notice)",
-  "holidayOnlyThemeBadge": "Theme only",
-  "holidayThemeHelp": "While the period lasts, the app's start screen shows decorations for that time of year. Turn on \"Theme only\" for dates when training carries on as normal.",
-  "holidayOnlyThemeSaved": "Period saved. No training session changes.",
   "matchStatusSuspended": "Postponed",
   "matchSuspendedPendingDate": "Awaiting a new date",
   "matchModePlayed": "Played",
