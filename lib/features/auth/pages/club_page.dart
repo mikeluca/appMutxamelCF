@@ -518,6 +518,14 @@ class _ClubPageState extends State<ClubPage> {
           descripcion: t.clubPageUsersDesc,
           onTap: () => _navegar(opcion),
         );
+      case OpcionClub.temas:
+        return _construirOpcion(
+          context,
+          icono: Icons.palette_outlined,
+          titulo: t.clubPageThemes,
+          descripcion: t.clubPageThemesDesc,
+          onTap: () => _navegar(opcion),
+        );
       case OpcionClub.subirDatosFfcv:
         return _construirOpcion(
           context,

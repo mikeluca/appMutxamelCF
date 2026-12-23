@@ -30,6 +30,7 @@ enum OpcionClub {
   repartoEquipos,
   horarios,
   festivos,
+  temas,
   altaPrueba,
   invitaciones,
   moderacion,
@@ -90,6 +91,8 @@ String? rutaDeOpcionClub(OpcionClub opcion) {
       return AppRoutes.users;
     case OpcionClub.subirDatosFfcv:
       return AppRoutes.ffcvUpload;
+    case OpcionClub.temas:
+      return AppRoutes.themes;
     case OpcionClub.estadoApp:
       return AppRoutes.appStatus;
     case OpcionClub.partidoEnDirecto:
@@ -204,6 +207,7 @@ List<SeccionClub> construirSeccionesClub(
     SeccionClub(SeccionClubId.administracion, [
       if (esAdmin) OpcionClub.moderacion,
       if (esAdmin) OpcionClub.usuarios,
+      if (esAdmin) OpcionClub.temas,
       if (esAdmin) OpcionClub.subirDatosFfcv,
       if (esAdmin) OpcionClub.estadoApp,
     ]),

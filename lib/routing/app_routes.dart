@@ -18,6 +18,7 @@ class AppRoutes {
   static const String users = '/admin/users';
   static const String ffcvUpload = '/admin/ffcv-upload';
   static const String appStatus = '/admin/app-status';
+  static const String themes = '/admin/themes';
   static const String weekend = '/coordination/weekend';
   static const String playerTracking = '/coordination/player-tracking';
   static const String rosterAllocation = '/coordination/roster';

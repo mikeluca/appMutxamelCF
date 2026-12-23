@@ -150,6 +150,7 @@ void main() {
       expect(_opciones(s, SeccionClubId.administracion), [
         OpcionClub.moderacion,
         OpcionClub.usuarios,
+        OpcionClub.temas,
         OpcionClub.subirDatosFfcv,
         OpcionClub.estadoApp,
       ]);
@@ -450,6 +451,7 @@ void main() {
     expect(rutaDeOpcionClub(OpcionClub.usuarios), '/admin/users');
     expect(rutaDeOpcionClub(OpcionClub.subirDatosFfcv), '/admin/ffcv-upload');
     expect(rutaDeOpcionClub(OpcionClub.estadoApp), '/admin/app-status');
+    expect(rutaDeOpcionClub(OpcionClub.temas), '/admin/themes');
     expect(rutaDeOpcionClub(OpcionClub.partidoEnDirecto), '/live-match');
     expect(rutaDeOpcionClub(OpcionClub.miPerfil), '/profile');
     expect(rutaDeOpcionClub(OpcionClub.cuotas), isNull);

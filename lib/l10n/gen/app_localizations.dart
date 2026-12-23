@@ -9605,6 +9605,162 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'Suspendidos'**
   String get weekendSuspended;
+
+  /// No description provided for @clubPageThemes.
+  ///
+  /// In es, this message translates to:
+  /// **'Temas'**
+  String get clubPageThemes;
+
+  /// No description provided for @clubPageThemesDesc.
+  ///
+  /// In es, this message translates to:
+  /// **'Adornos de la pantalla de arranque por fechas'**
+  String get clubPageThemesDesc;
+
+  /// No description provided for @themesTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Temas de la app'**
+  String get themesTitle;
+
+  /// No description provided for @themesTodayActive.
+  ///
+  /// In es, this message translates to:
+  /// **'Tema de la app hoy: {nombre}'**
+  String themesTodayActive(Object nombre);
+
+  /// No description provided for @themesTodayNone.
+  ///
+  /// In es, this message translates to:
+  /// **'Tema de la app hoy: ninguno'**
+  String get themesTodayNone;
+
+  /// No description provided for @themesEmpty.
+  ///
+  /// In es, this message translates to:
+  /// **'Todavía no hay temas. Crea uno para que la pantalla de arranque lleve adornos en unas fechas.'**
+  String get themesEmpty;
+
+  /// No description provided for @themesAdd.
+  ///
+  /// In es, this message translates to:
+  /// **'Añadir tema'**
+  String get themesAdd;
+
+  /// No description provided for @themeStateActive.
+  ///
+  /// In es, this message translates to:
+  /// **'Activo'**
+  String get themeStateActive;
+
+  /// No description provided for @themeStateNext.
+  ///
+  /// In es, this message translates to:
+  /// **'Próximo'**
+  String get themeStateNext;
+
+  /// No description provided for @themeStatePast.
+  ///
+  /// In es, this message translates to:
+  /// **'Pasado'**
+  String get themeStatePast;
+
+  /// No description provided for @themeHiddenBadge.
+  ///
+  /// In es, this message translates to:
+  /// **'Oculto por otro tema'**
+  String get themeHiddenBadge;
+
+  /// No description provided for @themeWinsToday.
+  ///
+  /// In es, this message translates to:
+  /// **'Se ve hoy'**
+  String get themeWinsToday;
+
+  /// No description provided for @themeFormTitleNew.
+  ///
+  /// In es, this message translates to:
+  /// **'Nuevo tema'**
+  String get themeFormTitleNew;
+
+  /// No description provided for @themeFormTitleEdit.
+  ///
+  /// In es, this message translates to:
+  /// **'Editar tema'**
+  String get themeFormTitleEdit;
+
+  /// No description provided for @themeNameLabel.
+  ///
+  /// In es, this message translates to:
+  /// **'Nombre'**
+  String get themeNameLabel;
+
+  /// No description provided for @themeNameRequired.
+  ///
+  /// In es, this message translates to:
+  /// **'Escribe el nombre del tema.'**
+  String get themeNameRequired;
+
+  /// No description provided for @themeSelectLabel.
+  ///
+  /// In es, this message translates to:
+  /// **'Tema'**
+  String get themeSelectLabel;
+
+  /// No description provided for @themeSelectRequired.
+  ///
+  /// In es, this message translates to:
+  /// **'Elige un tema.'**
+  String get themeSelectRequired;
+
+  /// No description provided for @themeOverlap.
+  ///
+  /// In es, this message translates to:
+  /// **'Se solapa con \"{nombre}\". Esos días se verá el que empieza más tarde.'**
+  String themeOverlap(Object nombre);
+
+  /// No description provided for @themePreview.
+  ///
+  /// In es, this message translates to:
+  /// **'Vista previa'**
+  String get themePreview;
+
+  /// No description provided for @themeEditTooltip.
+  ///
+  /// In es, this message translates to:
+  /// **'Editar tema'**
+  String get themeEditTooltip;
+
+  /// No description provided for @themeDeleteTooltip.
+  ///
+  /// In es, this message translates to:
+  /// **'Borrar tema'**
+  String get themeDeleteTooltip;
+
+  /// No description provided for @themeDeleteConfirmTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'¿Borrar el tema?'**
+  String get themeDeleteConfirmTitle;
+
+  /// No description provided for @themeDeleteConfirmMessage.
+  ///
+  /// In es, this message translates to:
+  /// **'La pantalla de arranque dejará de llevar esos adornos en esas fechas.'**
+  String get themeDeleteConfirmMessage;
+
+  /// No description provided for @themeSaved.
+  ///
+  /// In es, this message translates to:
+  /// **'Tema guardado.'**
+  String get themeSaved;
+
+  /// No description provided for @themeDeleted.
+  ///
+  /// In es, this message translates to:
+  /// **'Tema borrado.'**
+  String get themeDeleted;
 }
 
 class _AppLocalizationsDelegate

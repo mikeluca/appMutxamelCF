@@ -5523,4 +5523,88 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get weekendSuspended => 'Postponed';
+
+  @override
+  String get clubPageThemes => 'Themes';
+
+  @override
+  String get clubPageThemesDesc => 'Start screen decorations by date';
+
+  @override
+  String get themesTitle => 'App themes';
+
+  @override
+  String themesTodayActive(Object nombre) {
+    return 'App theme today: $nombre';
+  }
+
+  @override
+  String get themesTodayNone => 'App theme today: none';
+
+  @override
+  String get themesEmpty =>
+      'There are no themes yet. Create one so the start screen carries decorations on some dates.';
+
+  @override
+  String get themesAdd => 'Add theme';
+
+  @override
+  String get themeStateActive => 'Active';
+
+  @override
+  String get themeStateNext => 'Upcoming';
+
+  @override
+  String get themeStatePast => 'Past';
+
+  @override
+  String get themeHiddenBadge => 'Hidden by another theme';
+
+  @override
+  String get themeWinsToday => 'Shown today';
+
+  @override
+  String get themeFormTitleNew => 'New theme';
+
+  @override
+  String get themeFormTitleEdit => 'Edit theme';
+
+  @override
+  String get themeNameLabel => 'Name';
+
+  @override
+  String get themeNameRequired => 'Enter the theme name.';
+
+  @override
+  String get themeSelectLabel => 'Theme';
+
+  @override
+  String get themeSelectRequired => 'Choose a theme.';
+
+  @override
+  String themeOverlap(Object nombre) {
+    return 'It overlaps \"$nombre\". On those days the one that starts later will be shown.';
+  }
+
+  @override
+  String get themePreview => 'Preview';
+
+  @override
+  String get themeEditTooltip => 'Edit theme';
+
+  @override
+  String get themeDeleteTooltip => 'Delete theme';
+
+  @override
+  String get themeDeleteConfirmTitle => 'Delete the theme?';
+
+  @override
+  String get themeDeleteConfirmMessage =>
+      'The start screen will stop carrying those decorations on those dates.';
+
+  @override
+  String get themeSaved => 'Theme saved.';
+
+  @override
+  String get themeDeleted => 'Theme deleted.';
 }

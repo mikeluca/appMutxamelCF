@@ -5565,4 +5565,89 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get weekendSuspended => 'Suspendidos';
+
+  @override
+  String get clubPageThemes => 'Temas';
+
+  @override
+  String get clubPageThemesDesc =>
+      'Adornos de la pantalla de arranque por fechas';
+
+  @override
+  String get themesTitle => 'Temas de la app';
+
+  @override
+  String themesTodayActive(Object nombre) {
+    return 'Tema de la app hoy: $nombre';
+  }
+
+  @override
+  String get themesTodayNone => 'Tema de la app hoy: ninguno';
+
+  @override
+  String get themesEmpty =>
+      'Todavía no hay temas. Crea uno para que la pantalla de arranque lleve adornos en unas fechas.';
+
+  @override
+  String get themesAdd => 'Añadir tema';
+
+  @override
+  String get themeStateActive => 'Activo';
+
+  @override
+  String get themeStateNext => 'Próximo';
+
+  @override
+  String get themeStatePast => 'Pasado';
+
+  @override
+  String get themeHiddenBadge => 'Oculto por otro tema';
+
+  @override
+  String get themeWinsToday => 'Se ve hoy';
+
+  @override
+  String get themeFormTitleNew => 'Nuevo tema';
+
+  @override
+  String get themeFormTitleEdit => 'Editar tema';
+
+  @override
+  String get themeNameLabel => 'Nombre';
+
+  @override
+  String get themeNameRequired => 'Escribe el nombre del tema.';
+
+  @override
+  String get themeSelectLabel => 'Tema';
+
+  @override
+  String get themeSelectRequired => 'Elige un tema.';
+
+  @override
+  String themeOverlap(Object nombre) {
+    return 'Se solapa con \"$nombre\". Esos días se verá el que empieza más tarde.';
+  }
+
+  @override
+  String get themePreview => 'Vista previa';
+
+  @override
+  String get themeEditTooltip => 'Editar tema';
+
+  @override
+  String get themeDeleteTooltip => 'Borrar tema';
+
+  @override
+  String get themeDeleteConfirmTitle => '¿Borrar el tema?';
+
+  @override
+  String get themeDeleteConfirmMessage =>
+      'La pantalla de arranque dejará de llevar esos adornos en esas fechas.';
+
+  @override
+  String get themeSaved => 'Tema guardado.';
+
+  @override
+  String get themeDeleted => 'Tema borrado.';
 }

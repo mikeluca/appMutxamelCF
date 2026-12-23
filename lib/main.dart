@@ -33,6 +33,7 @@ import 'features/admin/models/admin_model.dart';
 import 'features/admin/pages/subir_datos_ffcv_page.dart';
 import 'features/admin/pages/usuarios_admin_page.dart';
 import 'features/admin/pages/estado_app_page.dart';
+import 'features/admin/pages/temas_app_page.dart';
 import 'features/admin/pages/moderacion_page.dart';
 import 'features/coordinacion/pages/fin_de_semana_page.dart';
 import 'features/coordinacion/pages/seguimiento_jugadores_page.dart';
@@ -257,6 +258,7 @@ class _MutxamelCfAppState extends State<MutxamelCfApp>
         AppRoutes.users: (context) => const UsuariosAdminPage(),
         AppRoutes.ffcvUpload: (context) => const SubirDatosFfcvPage(),
         AppRoutes.appStatus: (context) => const EstadoAppPage(),
+        AppRoutes.themes: (context) => const TemasAppPage(),
         AppRoutes.weekend: (context) => const FinDeSemanaPage(),
         AppRoutes.playerTracking: (context) => const SeguimientoJugadoresPage(),
         AppRoutes.rosterAllocation: (context) => const RepartoPage(),
