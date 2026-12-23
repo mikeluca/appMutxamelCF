@@ -5589,4 +5589,11 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get themeDeleted => 'Theme deleted.';
+
+  @override
+  String get matchSetNewDate => 'Set new date';
+
+  @override
+  String get matchSuspendRemoveConfirm =>
+      'The match will go back to being pending to play or to get a result. Remove the suspension?';
 }

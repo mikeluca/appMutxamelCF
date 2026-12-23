@@ -10,6 +10,7 @@ import '../../teams/services/team_services.dart';
 import '../models/match_model.dart';
 import '../models/partido_estadisticas_model.dart';
 import '../services/match_service.dart';
+import '../widgets/editar_partido_dialog.dart';
 
 /// Formulario para introducir (o editar) el resultado y las estadísticas
 /// por jugador (goles, asistencias, tarjetas) de un partido ya jugado.
@@ -270,6 +271,44 @@ class _ResultadoPartidoFormPageState extends State<ResultadoPartidoFormPage> {
     });
   }
 
+  /// Abre la edición del partido (la misma de Mis partidos) para poner su nueva fecha. Si el partido llegó resumido (sin
+  /// tipo, como desde Fin de semana) se carga entero antes: el diálogo guarda lo que ve y no debe guardar vacío lo que no
+  /// se ha cargado.
+  Future<void> _ponerNuevaFecha() async {
+    var partido = widget.partido;
+
+    if (partido.id == null || partido.equipoId == null) return;
+
+    if (partido.tipo == null) {
+      final completo = await cargarPartidoCompleto(
+        equipoId: partido.equipoId!,
+        partidoId: partido.id!,
+        servicio: _matchService,
+      );
+
+      if (!mounted) return;
+
+      if (completo == null) {
+        ScaffoldMessenger.of(
+          context,
+        ).showSnackBar(SnackBar(content: Text(_t.connectionError)));
+
+        return;
+      }
+
+      partido = completo;
+    }
+
+    final guardado = await abrirEdicionPartido(
+      context,
+      partido: partido,
+      equipoId: partido.equipoId!,
+      servicio: _matchService,
+    );
+
+    if (guardado && mounted) Navigator.pop(context, true);
+  }
+
   /// Marca el partido como suspendido (con el motivo y el aviso) o, con [quitar], le quita la suspensión. Si el servidor
   /// responde 400 o 403 se enseña su mensaje tal cual.
   Future<void> _guardarSuspension({bool quitar = false}) async {
@@ -517,6 +556,16 @@ class _ResultadoPartidoFormPageState extends State<ResultadoPartidoFormPage> {
         ),
       ),
       if (partido.suspendido) ...[
+        const SizedBox(height: 10),
+        SizedBox(
+          height: 48,
+          child: OutlinedButton.icon(
+            key: const ValueKey('boton-nueva-fecha'),
+            onPressed: _guardando ? null : _ponerNuevaFecha,
+            icon: const Icon(Icons.edit_calendar_outlined),
+            label: Text(_t.matchSetNewDate),
+          ),
+        ),
         const SizedBox(height: 10),
         SizedBox(
           height: 48,

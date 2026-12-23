@@ -1,4 +1,5 @@
 import '../../matches/widgets/etiqueta_suspendido.dart';
+import '../../matches/widgets/editar_partido_dialog.dart';
 import '../../matches/widgets/suspender_partido_dialog.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -790,8 +791,29 @@ class _CalendarioGestionPageState extends State<CalendarioGestionPage> {
         );
       }
 
-      // Suspender (o quitar la suspensión): también los partidos que aún no se han jugado; no con el rival retirado
-      if (!partido.rivalRetirado) {
+      // Un suspendido siempre se puede editar (poner la nueva fecha), aunque su fecha haya pasado
+      if (partido.suspendido) {
+        botones.add(
+          IconButton(
+            key: const ValueKey('accion-nueva-fecha'),
+            icon: const Icon(Icons.edit_calendar_outlined),
+            tooltip: _t.matchSetNewDate,
+            onPressed: () async {
+              if (await abrirEdicionPartido(
+                context,
+                partido: partido,
+                equipoId: widget.equipo.id,
+              )) {
+                await _recargar();
+              }
+            },
+          ),
+        );
+      }
+
+      // Suspender (o quitar la suspensión): también los partidos que aún no se han jugado; no con el rival retirado ni con
+      // resultado (el servidor lo rechaza)
+      if (admiteSuspension(partido)) {
         botones.add(
           IconButton(
             key: const ValueKey('accion-suspender'),

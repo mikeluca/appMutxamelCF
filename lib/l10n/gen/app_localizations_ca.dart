@@ -5476,7 +5476,7 @@ class AppLocalizationsCa extends AppLocalizations {
   String get holidayThemeBreastCancer => 'Dia del càncer de mama';
 
   @override
-  String get matchStatusSuspended => 'Suspès';
+  String get matchStatusSuspended => 'Suspés';
 
   @override
   String get matchSuspendedPendingDate => 'Pendent de nova data';
@@ -5485,14 +5485,14 @@ class AppLocalizationsCa extends AppLocalizations {
   String get matchModePlayed => 'Jugat';
 
   @override
-  String get matchModeSuspended => 'Suspès';
+  String get matchModeSuspended => 'Suspés';
 
   @override
   String get matchSuspendReasonLabel => 'Motiu (opcional)';
 
   @override
   String get matchSuspendReasonHelp =>
-      'Ho veurà tothom. No hi posis noms ni dades personals.';
+      'Ho veurà tothom. No hi poses noms ni dades personals.';
 
   @override
   String get matchSuspendNotifyLabel => 'Avisar l\'equip';
@@ -5502,23 +5502,23 @@ class AppLocalizationsCa extends AppLocalizations {
       'Jugadors, famílies i cos tècnic rebran una notificació.';
 
   @override
-  String get matchSuspendButton => 'Marcar com a suspès';
+  String get matchSuspendButton => 'Marcar com a suspés';
 
   @override
-  String get matchSuspendedSaved => 'Partit marcat com a suspès.';
+  String get matchSuspendedSaved => 'Partit marcat com a suspés.';
 
   @override
-  String get matchSuspendRemoveButton => 'Treure la suspensió';
+  String get matchSuspendRemoveButton => 'Llevar la suspensió';
 
   @override
-  String get matchSuspendRemoved => 'Suspensió treta.';
+  String get matchSuspendRemoved => 'Suspensió llevada.';
 
   @override
   String get matchSuspendDiscardTitle => 'Descartar els gols?';
 
   @override
   String get matchSuspendDiscardMessage =>
-      'Si marques el partit com a suspès es perdran els gols que has escrit i no has guardat.';
+      'Si marques el partit com a suspés es perdran els gols que has escrit i no has guardat.';
 
   @override
   String get matchSuspendDiscardConfirm => 'Descartar';
@@ -5531,10 +5531,10 @@ class AppLocalizationsCa extends AppLocalizations {
 
   @override
   String get matchSuspendChangeDateWarning =>
-      'En canviar la data, el partit deixarà d\'estar suspès.';
+      'En canviar la data, el partit deixarà d\'estar suspés.';
 
   @override
-  String get matchSuspendedShareLabel => 'SUSPÈS';
+  String get matchSuspendedShareLabel => 'SUSPÉS';
 
   @override
   String get weekendSuspended => 'Suspesos';
@@ -5623,4 +5623,11 @@ class AppLocalizationsCa extends AppLocalizations {
 
   @override
   String get themeDeleted => 'Tema esborrat.';
+
+  @override
+  String get matchSetNewDate => 'Posar nova data';
+
+  @override
+  String get matchSuspendRemoveConfirm =>
+      'El partit tornarà a estar pendent de jugar o de resultat. Vols llevar la suspensió?';
 }

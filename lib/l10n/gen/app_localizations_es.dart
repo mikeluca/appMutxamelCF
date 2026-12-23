@@ -5632,4 +5632,11 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get themeDeleted => 'Tema borrado.';
+
+  @override
+  String get matchSetNewDate => 'Poner nueva fecha';
+
+  @override
+  String get matchSuspendRemoveConfirm =>
+      'El partido volverá a estar pendiente de jugar o de resultado. ¿Quitar la suspensión?';
 }

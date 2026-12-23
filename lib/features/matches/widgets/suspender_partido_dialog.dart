@@ -107,6 +107,27 @@ Future<bool> suspenderOQuitarSuspension(
 
   try {
     if (partido.suspendido) {
+      // Un solo toque borra el motivo: antes se pide confirmación.
+      final seguir = await showDialog<bool>(
+        context: context,
+        builder: (context) => AlertDialog(
+          content: Text(t.matchSuspendRemoveConfirm),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.pop(context, false),
+              child: Text(t.cancel),
+            ),
+            FilledButton(
+              key: const ValueKey('confirmar-quitar-suspension'),
+              onPressed: () => Navigator.pop(context, true),
+              child: Text(t.matchSuspendRemoveButton),
+            ),
+          ],
+        ),
+      );
+
+      if (seguir != true) return false;
+
       await matchService.quitarSuspension(id);
       mensajero.showSnackBar(SnackBar(content: Text(t.matchSuspendRemoved)));
 
@@ -132,3 +153,10 @@ Future<bool> suspenderOQuitarSuspension(
     return false;
   }
 }
+
+/// Si el icono de suspender (o de quitar la suspensión) se ofrece para [partido]: no si está cancelado, el rival se ha
+/// retirado o ya tiene resultado (el servidor lo rechaza siempre). Un suspendido sí, aunque su fecha haya pasado.
+bool admiteSuspension(MatchModel partido) =>
+    !partido.cancelado &&
+    !partido.rivalRetirado &&
+    (partido.suspendido || (!partido.estaJugado && partido.golesFavor == null));

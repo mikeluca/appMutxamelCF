@@ -10,6 +10,7 @@ import '../../convocatorias/pages/convocatoria_form_page.dart';
 import '../../matches/models/match_model.dart';
 import '../../matches/pages/resultado_partido_form_page.dart';
 import '../../matches/services/match_service.dart';
+import '../../matches/widgets/editar_partido_dialog.dart';
 import '../../matches/widgets/etiqueta_suspendido.dart';
 import '../../matches/widgets/suspender_partido_dialog.dart';
 import '../models/coordinacion_model.dart';
@@ -159,6 +160,35 @@ class _FinDeSemanaPageState extends State<FinDeSemanaPage> {
     );
   }
 
+  /// Abre la edición del partido suspendido para poner su nueva fecha. El resumen de Fin de semana no trae el campo ni el
+  /// tipo: se carga el partido completo antes (si no se puede, no se abre: se guardarían vacíos).
+  Future<void> _ponerNuevaFecha(PartidoPanelModel resumen) async {
+    final partido = await cargarPartidoCompleto(
+      equipoId: resumen.equipoId,
+      partidoId: resumen.partidoId,
+      servicio: widget.matchService,
+    );
+
+    if (!mounted) return;
+
+    if (partido == null) {
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(SnackBar(content: Text(_t.connectionError)));
+
+      return;
+    }
+
+    final guardado = await abrirEdicionPartido(
+      context,
+      partido: partido,
+      equipoId: resumen.equipoId,
+      servicio: widget.matchService,
+    );
+
+    if (guardado && mounted) await _recargar();
+  }
+
   /// Suspende el partido sin esperar al resultado (diálogo con motivo y aviso) y recarga la pantalla.
   Future<void> _suspender(PartidoPanelModel partido) async {
     final cambiado = await suspenderOQuitarSuspension(
@@ -290,16 +320,25 @@ class _FinDeSemanaPageState extends State<FinDeSemanaPage> {
               for (final p in datos.suspendidos)
                 ListTile(
                   key: ValueKey('suspendido-${p.partidoId}'),
-                  title: Text(
-                    '${p.equipo} - ${nombreRivalVisible(p.rival)}',
-                  ),
+                  title: Text('${p.equipo} - ${nombreRivalVisible(p.rival)}'),
                   subtitle: Text(
                     [
                       '${_fechaCorta(p.dia)} ${p.hora ?? ''}'.trim(),
                       if (p.motivoSuspension != null) p.motivoSuspension!,
                     ].join(' · '),
                   ),
-                  trailing: const Icon(Icons.chevron_right),
+                  trailing: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      IconButton(
+                        key: ValueKey('nueva-fecha-${p.partidoId}'),
+                        tooltip: _t.matchSetNewDate,
+                        icon: const Icon(Icons.edit_calendar_outlined),
+                        onPressed: () => _ponerNuevaFecha(p),
+                      ),
+                      const Icon(Icons.chevron_right),
+                    ],
+                  ),
                   onTap: () => _abrirResultado(p, suspendido: true),
                 ),
             ],

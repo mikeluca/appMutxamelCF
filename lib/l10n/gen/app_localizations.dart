@@ -9731,6 +9731,18 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'Tema borrado.'**
   String get themeDeleted;
+
+  /// No description provided for @matchSetNewDate.
+  ///
+  /// In es, this message translates to:
+  /// **'Poner nueva fecha'**
+  String get matchSetNewDate;
+
+  /// No description provided for @matchSuspendRemoveConfirm.
+  ///
+  /// In es, this message translates to:
+  /// **'El partido volverá a estar pendiente de jugar o de resultado. ¿Quitar la suspensión?'**
+  String get matchSuspendRemoveConfirm;
 }
 
 class _AppLocalizationsDelegate

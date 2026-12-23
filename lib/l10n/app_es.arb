@@ -1997,6 +1997,8 @@
   "themeDeleteConfirmTitle": "¿Borrar el tema?",
   "themeDeleteConfirmMessage": "La pantalla de arranque dejará de llevar esos adornos en esas fechas.",
   "themeSaved": "Tema guardado.",
-  "themeDeleted": "Tema borrado."
+  "themeDeleted": "Tema borrado.",
+  "matchSetNewDate": "Poner nueva fecha",
+  "matchSuspendRemoveConfirm": "El partido volverá a estar pendiente de jugar o de resultado. ¿Quitar la suspensión?"
 
 }

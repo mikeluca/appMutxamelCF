@@ -1983,6 +1983,8 @@
   "themeDeleteConfirmTitle": "Delete the theme?",
   "themeDeleteConfirmMessage": "The start screen will stop carrying those decorations on those dates.",
   "themeSaved": "Theme saved.",
-  "themeDeleted": "Theme deleted."
+  "themeDeleted": "Theme deleted.",
+  "matchSetNewDate": "Set new date",
+  "matchSuspendRemoveConfirm": "The match will go back to being pending to play or to get a result. Remove the suspension?"
 
 }
