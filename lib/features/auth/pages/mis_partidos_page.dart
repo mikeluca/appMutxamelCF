@@ -1,3 +1,5 @@
+import '../../matches/widgets/etiqueta_suspendido.dart';
+import '../../matches/widgets/suspender_partido_dialog.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../core/theme/app_colors.dart';
@@ -633,6 +635,38 @@ class _EquipoSeccionState extends State<_EquipoSeccion> {
     return Stack(
       children: [
         MatchCard(match: partido, notasConvocatoria: _notasConvocatoria),
+        if (!partido.rivalRetirado && !partido.cancelado)
+          Positioned(
+            top: 4,
+            right: 48,
+            child: Material(
+              color: _colors.surface,
+              shape: const CircleBorder(),
+              elevation: 2,
+              child: IconButton(
+                key: const ValueKey('accion-suspender'),
+                icon: Icon(
+                  partido.suspendido
+                      ? Icons.event_available
+                      : Icons.pause_circle_outline,
+                  size: 20,
+                  color: colorSuspendido,
+                ),
+                tooltip: partido.suspendido
+                    ? _t.matchSuspendRemoveButton
+                    : _t.matchSuspendMenuAction,
+                onPressed: () async {
+                  if (await suspenderOQuitarSuspension(
+                    context,
+                    partido,
+                    servicio: widget.matchService,
+                  )) {
+                    _cargar();
+                  }
+                },
+              ),
+            ),
+          ),
         Positioned(
           top: 4,
           right: 4,
@@ -753,6 +787,18 @@ class _PartidoFormDialogState extends State<_PartidoFormDialog> {
     });
   }
 
+  /// El día elegido no es el que tenía el partido (solo importa el día: la hora no cuenta).
+  bool _cambiaElDia(MatchModel existente) {
+    final antes = existente.dia;
+    final ahora = _dia;
+
+    if (antes == null || ahora == null) return antes != ahora;
+
+    return antes.year != ahora.year ||
+        antes.month != ahora.month ||
+        antes.day != ahora.day;
+  }
+
   Future<void> _guardar() async {
     final rival = _rivalController.text.trim();
 
@@ -761,6 +807,31 @@ class _PartidoFormDialogState extends State<_PartidoFormDialog> {
         _error = _t.rivalRequiredError;
       });
       return;
+    }
+
+    // Un partido suspendido que cambia de día deja de estar suspendido: se avisa antes de guardar
+    final existente = widget.partidoExistente;
+
+    if (existente != null && existente.suspendido && _cambiaElDia(existente)) {
+      final seguir = await showDialog<bool>(
+        context: context,
+        builder: (context) => AlertDialog(
+          content: Text(_t.matchSuspendChangeDateWarning),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.pop(context, false),
+              child: Text(_t.cancel),
+            ),
+            FilledButton(
+              key: const ValueKey('confirmar-cambio-fecha'),
+              onPressed: () => Navigator.pop(context, true),
+              child: Text(_t.save),
+            ),
+          ],
+        ),
+      );
+
+      if (seguir != true || !mounted) return;
     }
 
     setState(() {

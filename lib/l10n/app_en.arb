@@ -1942,6 +1942,26 @@
   "holidayOnlyThemeLabel": "Theme only (removes no training and sends no notice)",
   "holidayOnlyThemeBadge": "Theme only",
   "holidayThemeHelp": "While the period lasts, the app's start screen shows decorations for that time of year. Turn on \"Theme only\" for dates when training carries on as normal.",
-  "holidayOnlyThemeSaved": "Period saved. No training session changes."
+  "holidayOnlyThemeSaved": "Period saved. No training session changes.",
+  "matchStatusSuspended": "Postponed",
+  "matchSuspendedPendingDate": "Awaiting a new date",
+  "matchModePlayed": "Played",
+  "matchModeSuspended": "Postponed",
+  "matchSuspendReasonLabel": "Reason (optional)",
+  "matchSuspendReasonHelp": "Everyone will see it. Do not include names or personal details.",
+  "matchSuspendNotifyLabel": "Notify the team",
+  "matchSuspendNotifyHelp": "Players, families and coaching staff will get a notification.",
+  "matchSuspendButton": "Mark as postponed",
+  "matchSuspendedSaved": "Match marked as postponed.",
+  "matchSuspendRemoveButton": "Remove postponement",
+  "matchSuspendRemoved": "Postponement removed.",
+  "matchSuspendDiscardTitle": "Discard the goals?",
+  "matchSuspendDiscardMessage": "If you mark the match as postponed, the goals you typed and have not saved will be lost.",
+  "matchSuspendDiscardConfirm": "Discard",
+  "matchSuspendMenuAction": "Postpone match",
+  "matchSuspendDialogTitle": "Postpone match",
+  "matchSuspendChangeDateWarning": "If you change the date, the match will no longer be postponed.",
+  "matchSuspendedShareLabel": "POSTPONED",
+  "weekendSuspended": "Postponed"
 
 }

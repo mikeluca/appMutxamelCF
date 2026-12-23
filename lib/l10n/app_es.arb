@@ -1956,6 +1956,26 @@
   "holidayOnlyThemeLabel": "Solo tema (no quita entrenamientos ni avisa)",
   "holidayOnlyThemeBadge": "Solo tema",
   "holidayThemeHelp": "Mientras dure el periodo, la pantalla de arranque de la app lleva adornos de esa época. Activa \"Solo tema\" para fechas en las que se entrena con normalidad.",
-  "holidayOnlyThemeSaved": "Periodo guardado. No cambia ningún entrenamiento."
+  "holidayOnlyThemeSaved": "Periodo guardado. No cambia ningún entrenamiento.",
+  "matchStatusSuspended": "Suspendido",
+  "matchSuspendedPendingDate": "Pendiente de nueva fecha",
+  "matchModePlayed": "Jugado",
+  "matchModeSuspended": "Suspendido",
+  "matchSuspendReasonLabel": "Motivo (opcional)",
+  "matchSuspendReasonHelp": "Lo verá todo el mundo. No pongas nombres ni datos personales.",
+  "matchSuspendNotifyLabel": "Avisar al equipo",
+  "matchSuspendNotifyHelp": "Jugadores, familias y cuerpo técnico recibirán una notificación.",
+  "matchSuspendButton": "Marcar como suspendido",
+  "matchSuspendedSaved": "Partido marcado como suspendido.",
+  "matchSuspendRemoveButton": "Quitar suspensión",
+  "matchSuspendRemoved": "Suspensión quitada.",
+  "matchSuspendDiscardTitle": "¿Descartar los goles?",
+  "matchSuspendDiscardMessage": "Si marcas el partido como suspendido se perderán los goles que has escrito y no has guardado.",
+  "matchSuspendDiscardConfirm": "Descartar",
+  "matchSuspendMenuAction": "Suspender partido",
+  "matchSuspendDialogTitle": "Suspender partido",
+  "matchSuspendChangeDateWarning": "Al cambiar la fecha, el partido dejará de estar suspendido.",
+  "matchSuspendedShareLabel": "SUSPENDIDO",
+  "weekendSuspended": "Suspendidos"
 
 }

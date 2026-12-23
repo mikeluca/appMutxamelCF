@@ -83,6 +83,11 @@ class MatchModel {
   /// "Rival retirado" en lugar de la cuenta atrás o del resultado y no ofrece convocar, poner resultado ni directo.
   final bool rivalRetirado;
 
+  /// El partido está suspendido (no es lo mismo que cancelado): sigue en el calendario a la espera de nueva fecha. El
+  /// servidor manda `suspendido` y `motivoSuspension`; ausentes en un backend antiguo: false y null.
+  final bool suspendido;
+  final String? motivoSuspension;
+
   /// El rival como se enseña: sin las siglas de la entidad ("C.D. Salesianos Alicante" → "Salesianos Alicante"). Los
   /// equipos de nuestro club (el filial) siguen como vienen. Solo para pintar: [rival] no cambia.
   String get rivalVisible => nombreRivalVisible(rival, esPropio: rivalEsPropio);
@@ -120,6 +125,8 @@ class MatchModel {
     this.escudoRivalUrl,
     this.rivalEsPropio = false,
     this.rivalRetirado = false,
+    this.suspendido = false,
+    this.motivoSuspension,
   });
 
   factory MatchModel.fromJson(Map<String, dynamic> json) {
@@ -162,6 +169,8 @@ class MatchModel {
       escudoRivalUrl: json['escudoRivalUrl'] as String?,
       rivalEsPropio: json['rivalEsPropio'] as bool? ?? false,
       rivalRetirado: json['rivalRetirado'] as bool? ?? false,
+      suspendido: json['suspendido'] as bool? ?? false,
+      motivoSuspension: json['motivoSuspension'] as String?,
     );
   }
 

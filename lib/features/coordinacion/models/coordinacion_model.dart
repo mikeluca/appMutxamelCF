@@ -45,6 +45,9 @@ class PartidoPanelModel {
   /// Solo en los resultados pendientes.
   final int diasDeRetraso;
 
+  /// Solo en la lista de suspendidos: el motivo si lo hay.
+  final String? motivoSuspension;
+
   const PartidoPanelModel({
     required this.equipoId,
     required this.equipo,
@@ -54,6 +57,7 @@ class PartidoPanelModel {
     required this.hora,
     required this.local,
     this.diasDeRetraso = 0,
+    this.motivoSuspension,
   });
 
   factory PartidoPanelModel.fromJson(Map<String, dynamic> json) {
@@ -66,6 +70,7 @@ class PartidoPanelModel {
       hora: json['hora']?.toString(),
       local: json['local'] as bool? ?? true,
       diasDeRetraso: _entero(json['diasDeRetraso']),
+      motivoSuspension: _textoOpcional(json['motivo'] ?? json['motivoSuspension']),
     );
   }
 }
@@ -108,6 +113,9 @@ class FinDeSemanaModel {
   final List<PartidoPanelModel> resultadosPendientes;
   final List<EquipoPanelModel> descansan;
   final List<EquipoPanelModel> sinPartido;
+
+  /// Partidos suspendidos del fin de semana. Un backend antiguo no lo manda: vacía.
+  final List<PartidoPanelModel> suspendidos;
   final DateTime? ultimaImportacionFfcv;
 
   const FinDeSemanaModel({
@@ -118,6 +126,7 @@ class FinDeSemanaModel {
     required this.descansan,
     required this.sinPartido,
     required this.ultimaImportacionFfcv,
+    this.suspendidos = const [],
   });
 
   /// Nada que hacer: sin partidos sin convocatoria, sin resultados pendientes
@@ -148,6 +157,7 @@ class FinDeSemanaModel {
       ),
       descansan: lista('descansan', EquipoPanelModel.fromJson),
       sinPartido: lista('sinPartido', EquipoPanelModel.fromJson),
+      suspendidos: lista('suspendidos', PartidoPanelModel.fromJson),
       ultimaImportacionFfcv: importacion,
     );
   }

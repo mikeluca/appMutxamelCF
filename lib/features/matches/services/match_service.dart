@@ -138,6 +138,37 @@ class MatchService {
     return MatchModel.fromJson(data as Map<String, dynamic>);
   }
 
+  /// Marca el partido como suspendido (POST /app/partidos/{id}/suspender). [motivo] opcional (máx. 200); con [avisar]
+  /// el servidor notifica al equipo. Un 400 o 403 trae su mensaje en la [ApiException].
+  Future<MatchModel> suspenderPartido({
+    required int partidoId,
+    String? motivo,
+    bool avisar = false,
+  }) async {
+    final limpio = motivo?.trim();
+
+    final data = await ApiClient.post(
+      '/app/partidos/$partidoId/suspender',
+      autenticado: true,
+      body: {
+        'motivo': limpio == null || limpio.isEmpty ? null : limpio,
+        'avisar': avisar,
+      },
+    );
+
+    return MatchModel.fromJson(data as Map<String, dynamic>);
+  }
+
+  /// Quita la suspensión (DELETE /app/partidos/{id}/suspender).
+  Future<MatchModel> quitarSuspension(int partidoId) async {
+    final data = await ApiClient.delete(
+      '/app/partidos/$partidoId/suspender',
+      autenticado: true,
+    );
+
+    return MatchModel.fromJson(data as Map<String, dynamic>);
+  }
+
   Future<void> eliminarPartido(int partidoId) async {
     await ApiClient.delete('/app/partidos/$partidoId', autenticado: true);
   }

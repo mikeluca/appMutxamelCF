@@ -1,3 +1,4 @@
+import '../../matches/widgets/etiqueta_suspendido.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../core/theme/app_colors.dart';
@@ -602,6 +603,7 @@ class _CalendarioPageState extends State<CalendarioPage> {
         evento.jugadorId != null &&
         !item.cancelado &&
         item.partido?.rivalRetirado != true &&
+        item.partido?.suspendido != true &&
         item.partido?.id != null;
 
     final icono = item.esEntrenamiento
@@ -688,6 +690,9 @@ class _CalendarioPageState extends State<CalendarioPage> {
                         ] else if (item.partido?.rivalRetirado == true) ...[
                           const SizedBox(width: 8),
                           _construirBadgeRivalRetirado(),
+                        ] else if (item.partido?.suspendido == true) ...[
+                          const SizedBox(width: 8),
+                          const EtiquetaSuspendido(),
                         ] else if (yaJustificado) ...[
                           const SizedBox(width: 8),
                           _construirBadgeJustificado(),
@@ -700,6 +705,19 @@ class _CalendarioPageState extends State<CalendarioPage> {
                         ],
                       ],
                     ),
+                    if (item.partido?.suspendido == true &&
+                        (item.partido?.motivoSuspension?.trim().isNotEmpty ??
+                            false)) ...[
+                      const SizedBox(height: 3),
+                      Text(
+                        item.partido!.motivoSuspension!.trim(),
+                        key: const ValueKey('motivo-suspension'),
+                        style: TextStyle(
+                          fontSize: 12,
+                          color: _colors.onSurfaceVariant,
+                        ),
+                      ),
+                    ],
                     if (etiquetaEquipo.trim().isNotEmpty) ...[
                       const SizedBox(height: 3),
                       Text(

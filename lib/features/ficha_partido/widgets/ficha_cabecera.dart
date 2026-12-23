@@ -236,43 +236,56 @@ class _Estado extends StatelessWidget {
       fontWeight: FontWeight.w600,
     );
 
-    final contenido = switch (cabecera.estado) {
-      // Con reloj, el tiempo de partido (MM:ss con el punto parpadeante) en lugar de "En directo".
-      EstadoFicha.enJuego
-          when cabecera.reloj != null && !cabecera.reloj!.enDescanso =>
-        RelojEnDirecto(
-          reloj: cabecera.reloj!,
-          conParte: true,
-          estilo: estilo,
-          ahora: ahora,
-          crearTemporizador: crearTemporizador,
-        ),
-      EstadoFicha.enJuego => Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          const PuntoEnDirecto(),
-          const SizedBox(width: 6),
-          Text(t.fichaStatusLive, style: estilo),
-        ],
-      ),
-      EstadoFicha.descanso => Text(t.fichaStatusHalftime, style: estilo),
-      EstadoFicha.finalizado => Text(t.fichaStatusFinished, style: estilo),
-      EstadoFicha.cancelado => Text(
-        t.fichaStatusCancelled,
-        style: estilo.copyWith(color: AppColors.dorado),
-      ),
-      // Con día y hora, la cuenta atrás ("Empieza en 3 h 15 min"); sin hora, como antes.
-      EstadoFicha.proximo
-          when CuentaAtrasTexto.aplica(cabecera.dia, cabecera.hora) =>
-        CuentaAtrasTexto(
-          dia: cabecera.dia,
-          hora: cabecera.hora,
-          estilo: estilo,
-          ahora: ahora,
-          crearTemporizador: crearTemporizador,
-        ),
-      EstadoFicha.proximo => Text(cabecera.hora?.trim() ?? '', style: estilo),
-    };
+    final contenido =
+        cabecera.suspendido && cabecera.estado == EstadoFicha.proximo
+        ? Text(
+            t.matchStatusSuspended,
+            key: const ValueKey('ficha-suspendido'),
+            style: estilo.copyWith(color: const Color(0xFFFFC857)),
+          )
+        : switch (cabecera.estado) {
+            // Con reloj, el tiempo de partido (MM:ss con el punto parpadeante) en lugar de "En directo".
+            EstadoFicha.enJuego
+                when cabecera.reloj != null && !cabecera.reloj!.enDescanso =>
+              RelojEnDirecto(
+                reloj: cabecera.reloj!,
+                conParte: true,
+                estilo: estilo,
+                ahora: ahora,
+                crearTemporizador: crearTemporizador,
+              ),
+            EstadoFicha.enJuego => Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                const PuntoEnDirecto(),
+                const SizedBox(width: 6),
+                Text(t.fichaStatusLive, style: estilo),
+              ],
+            ),
+            EstadoFicha.descanso => Text(t.fichaStatusHalftime, style: estilo),
+            EstadoFicha.finalizado => Text(
+              t.fichaStatusFinished,
+              style: estilo,
+            ),
+            EstadoFicha.cancelado => Text(
+              t.fichaStatusCancelled,
+              style: estilo.copyWith(color: AppColors.dorado),
+            ),
+            // Con día y hora, la cuenta atrás ("Empieza en 3 h 15 min"); sin hora, como antes.
+            EstadoFicha.proximo
+                when CuentaAtrasTexto.aplica(cabecera.dia, cabecera.hora) =>
+              CuentaAtrasTexto(
+                dia: cabecera.dia,
+                hora: cabecera.hora,
+                estilo: estilo,
+                ahora: ahora,
+                crearTemporizador: crearTemporizador,
+              ),
+            EstadoFicha.proximo => Text(
+              cabecera.hora?.trim() ?? '',
+              style: estilo,
+            ),
+          };
 
     // Que quepa siempre en la columna central, también con letra grande.
     return FittedBox(

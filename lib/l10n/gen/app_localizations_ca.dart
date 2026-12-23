@@ -5492,4 +5492,68 @@ class AppLocalizationsCa extends AppLocalizations {
   @override
   String get holidayOnlyThemeSaved =>
       'Període guardat. No canvia cap entrenament.';
+
+  @override
+  String get matchStatusSuspended => 'Suspès';
+
+  @override
+  String get matchSuspendedPendingDate => 'Pendent de nova data';
+
+  @override
+  String get matchModePlayed => 'Jugat';
+
+  @override
+  String get matchModeSuspended => 'Suspès';
+
+  @override
+  String get matchSuspendReasonLabel => 'Motiu (opcional)';
+
+  @override
+  String get matchSuspendReasonHelp =>
+      'Ho veurà tothom. No hi posis noms ni dades personals.';
+
+  @override
+  String get matchSuspendNotifyLabel => 'Avisar l\'equip';
+
+  @override
+  String get matchSuspendNotifyHelp =>
+      'Jugadors, famílies i cos tècnic rebran una notificació.';
+
+  @override
+  String get matchSuspendButton => 'Marcar com a suspès';
+
+  @override
+  String get matchSuspendedSaved => 'Partit marcat com a suspès.';
+
+  @override
+  String get matchSuspendRemoveButton => 'Treure la suspensió';
+
+  @override
+  String get matchSuspendRemoved => 'Suspensió treta.';
+
+  @override
+  String get matchSuspendDiscardTitle => 'Descartar els gols?';
+
+  @override
+  String get matchSuspendDiscardMessage =>
+      'Si marques el partit com a suspès es perdran els gols que has escrit i no has guardat.';
+
+  @override
+  String get matchSuspendDiscardConfirm => 'Descartar';
+
+  @override
+  String get matchSuspendMenuAction => 'Suspendre el partit';
+
+  @override
+  String get matchSuspendDialogTitle => 'Suspendre el partit';
+
+  @override
+  String get matchSuspendChangeDateWarning =>
+      'En canviar la data, el partit deixarà d\'estar suspès.';
+
+  @override
+  String get matchSuspendedShareLabel => 'SUSPÈS';
+
+  @override
+  String get weekendSuspended => 'Suspesos';
 }

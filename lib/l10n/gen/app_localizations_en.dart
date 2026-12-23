@@ -5459,4 +5459,68 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get holidayOnlyThemeSaved =>
       'Period saved. No training session changes.';
+
+  @override
+  String get matchStatusSuspended => 'Postponed';
+
+  @override
+  String get matchSuspendedPendingDate => 'Awaiting a new date';
+
+  @override
+  String get matchModePlayed => 'Played';
+
+  @override
+  String get matchModeSuspended => 'Postponed';
+
+  @override
+  String get matchSuspendReasonLabel => 'Reason (optional)';
+
+  @override
+  String get matchSuspendReasonHelp =>
+      'Everyone will see it. Do not include names or personal details.';
+
+  @override
+  String get matchSuspendNotifyLabel => 'Notify the team';
+
+  @override
+  String get matchSuspendNotifyHelp =>
+      'Players, families and coaching staff will get a notification.';
+
+  @override
+  String get matchSuspendButton => 'Mark as postponed';
+
+  @override
+  String get matchSuspendedSaved => 'Match marked as postponed.';
+
+  @override
+  String get matchSuspendRemoveButton => 'Remove postponement';
+
+  @override
+  String get matchSuspendRemoved => 'Postponement removed.';
+
+  @override
+  String get matchSuspendDiscardTitle => 'Discard the goals?';
+
+  @override
+  String get matchSuspendDiscardMessage =>
+      'If you mark the match as postponed, the goals you typed and have not saved will be lost.';
+
+  @override
+  String get matchSuspendDiscardConfirm => 'Discard';
+
+  @override
+  String get matchSuspendMenuAction => 'Postpone match';
+
+  @override
+  String get matchSuspendDialogTitle => 'Postpone match';
+
+  @override
+  String get matchSuspendChangeDateWarning =>
+      'If you change the date, the match will no longer be postponed.';
+
+  @override
+  String get matchSuspendedShareLabel => 'POSTPONED';
+
+  @override
+  String get weekendSuspended => 'Postponed';
 }

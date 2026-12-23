@@ -1,3 +1,4 @@
+import '../../matches/widgets/etiqueta_suspendido.dart';
 import 'dart:async';
 
 import 'package:material_ui/material_ui.dart';
@@ -345,11 +346,20 @@ class _FichaPartidoPageState extends State<FichaPartidoPage>
     final cabecera = ficha.cabecera;
     final terminado =
         cabecera.estado == EstadoFicha.finalizado ||
-        cabecera.estado == EstadoFicha.cancelado;
+        cabecera.estado == EstadoFicha.cancelado ||
+        cabecera.suspendido;
 
     final cuerpo = Column(
       children: [
         FichaCabecera(cabecera: cabecera),
+        if (cabecera.suspendido)
+          Padding(
+            padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
+            child: BloqueSuspendido(
+              motivo: cabecera.motivoSuspension,
+              conNotaFecha: true,
+            ),
+          ),
         if (!terminado)
           BotonSeguirPartido(
             partidoId: widget.partidoId,

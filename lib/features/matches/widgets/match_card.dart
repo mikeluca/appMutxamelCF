@@ -13,6 +13,7 @@ import '../../directo/widgets/cuenta_atras_texto.dart';
 import '../../directo/widgets/marcador_que_late.dart';
 import '../models/match_model.dart';
 import 'boton_anadir_calendario.dart';
+import 'etiqueta_suspendido.dart';
 
 class MatchCard extends StatelessWidget {
   final MatchModel match;
@@ -39,6 +40,10 @@ class MatchCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     if (match.estaDescansando) return _buildRestCard(context);
+    // Suspendido: sigue en el calendario a la espera de nueva fecha; sin cuenta atrás, resultado ni "pendiente de resultado"
+    if (match.suspendido && !match.cancelado) {
+      return _buildUpcomingMatchCard(context, suspendido: true);
+    }
     if (match.enJuego) return _buildLiveMatchCard(context);
     // El rival se ha retirado: el partido no se juega, sin resultado ni cuenta atrás
     if (match.rivalRetirado) {
@@ -54,6 +59,7 @@ class MatchCard extends StatelessWidget {
   /// El partido aun no se ha jugado, no esta cancelado y tiene dia: se puede anadir al calendario.
   bool get _sePuedeAnadirAlCalendario =>
       !match.rivalRetirado &&
+      !match.suspendido &&
       match.dia != null &&
       !match.cancelado &&
       !match.estaJugado &&
@@ -187,12 +193,14 @@ class MatchCard extends StatelessWidget {
   Widget _buildUpcomingMatchCard(
     BuildContext context, {
     bool retirado = false,
+    bool suspendido = false,
   }) {
     final t = AppLocalizations.of(context);
 
     // La tarjeta del Primer Equipo de Inicio: el mismo hueco vertical entre los nombres, la cuenta atrás y la fecha.
     final conCuentaAtras =
         !retirado &&
+        !suspendido &&
         mostrarPrimerEquipo &&
         CuentaAtrasTexto.aplica(match.dia, match.hora);
     final hueco = mostrarPrimerEquipo ? _huecoVertical(context) : null;
@@ -205,12 +213,18 @@ class MatchCard extends StatelessWidget {
         Column(
           children: [
             _buildHeader(
-              retirado
+              suspendido
+                  ? t.matchStatusSuspended
+                  : retirado
                   ? t.matchRivalWithdrawn
                   : mostrarPrimerEquipo
                   ? t.matchUpcomingFirstTeam
                   : t.matchUpcoming,
-              color: retirado ? Colors.grey.shade600 : AppColors.azul,
+              color: suspendido
+                  ? colorSuspendido
+                  : retirado
+                  ? Colors.grey.shade600
+                  : AppColors.azul,
             ),
 
             Padding(
@@ -274,6 +288,15 @@ class MatchCard extends StatelessWidget {
                   ),
 
                   _buildMatchInformation(context),
+
+                  if (suspendido)
+                    Padding(
+                      padding: const EdgeInsets.only(top: 6),
+                      child: BloqueSuspendido(
+                        motivo: match.motivoSuspension,
+                        conNotaFecha: true,
+                      ),
+                    ),
 
                   if (_sePuedeAnadirAlCalendario) _botonCalendario(),
                 ],

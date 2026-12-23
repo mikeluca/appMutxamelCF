@@ -61,7 +61,11 @@ class _FilaEstadistica {
   final TextEditingController amarillasController;
   bool roja;
 
+  /// El texto de goles con el que se abrió el formulario (para saber si hay goles sin guardar).
+  final String golesIniciales;
+
   _FilaEstadistica({
+    required this.golesIniciales,
     required this.jugadorId,
     required this.nombre,
     required this.golesController,
@@ -92,6 +96,15 @@ class _ResultadoPartidoFormPageState extends State<ResultadoPartidoFormPage> {
   bool _filasInicializadas = false;
 
   bool _guardando = false;
+
+  /// «Jugado» (lo de siempre) o «Suspendido». Si el partido ya está suspendido, se abre en «Suspendido».
+  late bool _modoSuspendido = widget.partido.suspendido;
+  late final TextEditingController _motivoController = TextEditingController(
+    text: widget.partido.motivoSuspension ?? '',
+  );
+  bool _avisar = false;
+  String _golesFavorInicial = '0';
+  String _golesContraInicial = '0';
 
   ColorScheme get _colors => Theme.of(context).colorScheme;
   AppLocalizations get _t => AppLocalizations.of(context);
@@ -156,6 +169,8 @@ class _ResultadoPartidoFormPageState extends State<ResultadoPartidoFormPage> {
 
     _golesFavorController.text = (datos.guardadas.golesFavor ?? 0).toString();
     _golesContraController.text = (datos.guardadas.golesContra ?? 0).toString();
+    _golesFavorInicial = _golesFavorController.text;
+    _golesContraInicial = _golesContraController.text;
 
     if (!datos.admiteEstadisticas) return;
 
@@ -167,6 +182,7 @@ class _ResultadoPartidoFormPageState extends State<ResultadoPartidoFormPage> {
     for (final estadistica in combinadas) {
       _filas.add(
         _FilaEstadistica(
+          golesIniciales: estadistica.goles.toString(),
           jugadorId: estadistica.jugadorId,
           nombre: estadistica.jugador,
           golesController: TextEditingController(
@@ -188,6 +204,7 @@ class _ResultadoPartidoFormPageState extends State<ResultadoPartidoFormPage> {
   void dispose() {
     _golesFavorController.dispose();
     _golesContraController.dispose();
+    _motivoController.dispose();
 
     for (final fila in _filas) {
       fila.dispose();
@@ -200,6 +217,103 @@ class _ResultadoPartidoFormPageState extends State<ResultadoPartidoFormPage> {
     final valor = int.tryParse(texto.trim()) ?? 0;
 
     return valor < 0 ? 0 : valor;
+  }
+
+  /// Hay goles escritos (marcador o de algún jugador) que no coinciden con lo guardado.
+  bool _hayGolesSinGuardar() {
+    if (_golesFavorController.text.trim() != _golesFavorInicial.trim() ||
+        _golesContraController.text.trim() != _golesContraInicial.trim()) {
+      return true;
+    }
+
+    return _filas.any(
+      (f) => f.golesController.text.trim() != f.golesIniciales.trim(),
+    );
+  }
+
+  Future<void> _cambiarModo(bool suspendido) async {
+    if (suspendido == _modoSuspendido || _guardando) return;
+
+    if (suspendido && _hayGolesSinGuardar()) {
+      final descartar = await showDialog<bool>(
+        context: context,
+        builder: (context) => AlertDialog(
+          title: Text(_t.matchSuspendDiscardTitle),
+          content: Text(_t.matchSuspendDiscardMessage),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.pop(context, false),
+              child: Text(_t.cancel),
+            ),
+            FilledButton(
+              key: const ValueKey('descartar-goles'),
+              onPressed: () => Navigator.pop(context, true),
+              child: Text(_t.matchSuspendDiscardConfirm),
+            ),
+          ],
+        ),
+      );
+
+      if (descartar != true || !mounted) return;
+
+      // Los goles escritos se pierden: vuelve lo guardado
+      _golesFavorController.text = _golesFavorInicial;
+      _golesContraController.text = _golesContraInicial;
+
+      for (final fila in _filas) {
+        fila.golesController.text = fila.golesIniciales;
+      }
+    }
+
+    setState(() {
+      _modoSuspendido = suspendido;
+    });
+  }
+
+  /// Marca el partido como suspendido (con el motivo y el aviso) o, con [quitar], le quita la suspensión. Si el servidor
+  /// responde 400 o 403 se enseña su mensaje tal cual.
+  Future<void> _guardarSuspension({bool quitar = false}) async {
+    if (_guardando) return;
+
+    setState(() {
+      _guardando = true;
+    });
+
+    try {
+      if (quitar) {
+        await _matchService.quitarSuspension(widget.partido.id!);
+      } else {
+        await _matchService.suspenderPartido(
+          partidoId: widget.partido.id!,
+          motivo: _motivoController.text,
+          avisar: _avisar,
+        );
+      }
+
+      if (!mounted) return;
+
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(
+            quitar ? _t.matchSuspendRemoved : _t.matchSuspendedSaved,
+          ),
+        ),
+      );
+
+      Navigator.pop(context, true);
+    } catch (e) {
+      if (!mounted) return;
+
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(SnackBar(content: Text(e.toString())));
+    } finally {
+      if (mounted) {
+        setState(() {
+          _guardando = false;
+        });
+      }
+    }
   }
 
   Future<void> _guardar() async {
@@ -281,46 +395,142 @@ class _ResultadoPartidoFormPageState extends State<ResultadoPartidoFormPage> {
                 child: ListView(
                   padding: const EdgeInsets.fromLTRB(16, 20, 16, 20),
                   children: [
-                    _construirCabecera(datos.admiteEstadisticas),
-                    if (datos.admiteEstadisticas) ...[
-                      const SizedBox(height: 24),
-                      _construirTituloJugadores(),
-                      const SizedBox(height: 6),
-                      Row(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Icon(
-                            Icons.info_outline,
-                            size: 18,
-                            color: _colors.onSurfaceVariant,
-                          ),
-                          const SizedBox(width: 8),
-                          Expanded(
-                            child: Text(
-                              _t.matchResultCardsHelp,
-                              style: TextStyle(
-                                fontSize: 13,
-                                color: _colors.onSurfaceVariant,
+                    _construirSelectorModo(),
+                    const SizedBox(height: 16),
+                    if (_modoSuspendido)
+                      ..._construirFormularioSuspension()
+                    else ...[
+                      _construirCabecera(datos.admiteEstadisticas),
+                      if (datos.admiteEstadisticas) ...[
+                        const SizedBox(height: 24),
+                        _construirTituloJugadores(),
+                        const SizedBox(height: 6),
+                        Row(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Icon(
+                              Icons.info_outline,
+                              size: 18,
+                              color: _colors.onSurfaceVariant,
+                            ),
+                            const SizedBox(width: 8),
+                            Expanded(
+                              child: Text(
+                                _t.matchResultCardsHelp,
+                                style: TextStyle(
+                                  fontSize: 13,
+                                  color: _colors.onSurfaceVariant,
+                                ),
                               ),
                             ),
-                          ),
-                        ],
-                      ),
-                      const SizedBox(height: 12),
-                      if (_filas.isEmpty)
-                        _construirSinJugadores()
-                      else
-                        ..._filas.map(_construirFilaJugador),
+                          ],
+                        ),
+                        const SizedBox(height: 12),
+                        if (_filas.isEmpty)
+                          _construirSinJugadores()
+                        else
+                          ..._filas.map(_construirFilaJugador),
+                      ],
                     ],
                   ],
                 ),
               ),
-              _construirBotonGuardar(),
+              if (!_modoSuspendido) _construirBotonGuardar(),
             ],
           );
         },
       ),
     );
+  }
+
+  Widget _construirSelectorModo() {
+    return SegmentedButton<bool>(
+      key: const ValueKey('selector-modo'),
+      segments: [
+        ButtonSegment<bool>(
+          value: false,
+          label: Text(_t.matchModePlayed),
+          icon: const Icon(Icons.sports_soccer),
+        ),
+        ButtonSegment<bool>(
+          value: true,
+          label: Text(_t.matchModeSuspended),
+          icon: const Icon(Icons.pause_circle_outline),
+        ),
+      ],
+      selected: {_modoSuspendido},
+      onSelectionChanged: _guardando ? null : (s) => _cambiarModo(s.first),
+    );
+  }
+
+  /// Con «Suspendido»: el partido, el motivo (opcional, máx. 200), el aviso al equipo (apagado) y los botones.
+  List<Widget> _construirFormularioSuspension() {
+    final partido = widget.partido;
+
+    return [
+      Text(
+        '${partido.equipo} - ${nombreRivalVisible(partido.rival)}',
+        style: TextStyle(
+          fontSize: 19,
+          fontWeight: FontWeight.bold,
+          color: _colors.onSurface,
+        ),
+      ),
+      if (partido.dia != null) ...[
+        const SizedBox(height: 4),
+        Text(
+          formatearFechaConDiaSemana(partido.dia!, _t),
+          style: TextStyle(fontSize: 13, color: _colors.onSurfaceVariant),
+        ),
+      ],
+      const SizedBox(height: 16),
+      TextField(
+        key: const ValueKey('suspension-motivo'),
+        controller: _motivoController,
+        enabled: !_guardando,
+        maxLength: 200,
+        maxLines: 3,
+        minLines: 1,
+        decoration: InputDecoration(
+          labelText: _t.matchSuspendReasonLabel,
+          helperText: _t.matchSuspendReasonHelp,
+          helperMaxLines: 3,
+          border: const OutlineInputBorder(),
+        ),
+      ),
+      SwitchListTile(
+        key: const ValueKey('suspension-avisar'),
+        contentPadding: EdgeInsets.zero,
+        value: _avisar,
+        title: Text(_t.matchSuspendNotifyLabel),
+        subtitle: Text(_t.matchSuspendNotifyHelp),
+        onChanged: _guardando ? null : (v) => setState(() => _avisar = v),
+      ),
+      const SizedBox(height: 12),
+      SizedBox(
+        height: 52,
+        child: ElevatedButton.icon(
+          key: const ValueKey('boton-suspender'),
+          onPressed: _guardando ? null : () => _guardarSuspension(),
+          icon: const Icon(Icons.pause_circle_outline),
+          label: Text(_t.matchSuspendButton),
+        ),
+      ),
+      if (partido.suspendido) ...[
+        const SizedBox(height: 10),
+        SizedBox(
+          height: 48,
+          child: OutlinedButton.icon(
+            key: const ValueKey('boton-quitar-suspension'),
+            onPressed: _guardando
+                ? null
+                : () => _guardarSuspension(quitar: true),
+            icon: const Icon(Icons.event_available),
+            label: Text(_t.matchSuspendRemoveButton),
+          ),
+        ),
+      ],
+    ];
   }
 
   Widget _construirCabecera(bool admiteEstadisticas) {

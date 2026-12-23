@@ -1,3 +1,5 @@
+import '../../matches/widgets/etiqueta_suspendido.dart';
+import '../../matches/widgets/suspender_partido_dialog.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../core/utils/fecha_visualizacion.dart';
@@ -515,7 +517,8 @@ class _CalendarioGestionPageState extends State<CalendarioGestionPage> {
                       ],
                     ],
                   ),
-                  if (lugarConZona(_t, horario.lugar, horario.zona) != null) ...[
+                  if (lugarConZona(_t, horario.lugar, horario.zona) !=
+                      null) ...[
                     const SizedBox(height: 2),
                     Text(
                       lugarConZona(_t, horario.lugar, horario.zona)!,
@@ -623,6 +626,11 @@ class _CalendarioGestionPageState extends State<CalendarioGestionPage> {
                           ),
                         ),
                       ],
+                      if (item.partido?.suspendido == true &&
+                          !item.cancelado) ...[
+                        const SizedBox(width: 8),
+                        const EtiquetaSuspendido(),
+                      ],
                       if (item.cancelado) ...[
                         const SizedBox(width: 8),
                         Container(
@@ -697,6 +705,20 @@ class _CalendarioGestionPageState extends State<CalendarioGestionPage> {
                       ],
                     ),
                   ],
+                  if (item.partido?.suspendido == true &&
+                      !item.cancelado &&
+                      (item.partido?.motivoSuspension?.trim().isNotEmpty ??
+                          false)) ...[
+                    const SizedBox(height: 4),
+                    Text(
+                      item.partido!.motivoSuspension!.trim(),
+                      key: const ValueKey('motivo-suspension'),
+                      style: TextStyle(
+                        fontSize: 12,
+                        color: _colors.onSurfaceVariant,
+                      ),
+                    ),
+                  ],
                   if (item.esEntrenamiento)
                     ObservacionesEntrenamientoTexto(item.sesion?.observaciones),
                   if (item.cancelado &&
@@ -764,6 +786,29 @@ class _CalendarioGestionPageState extends State<CalendarioGestionPage> {
                 ? _t.matchEditResultTooltip
                 : _t.matchEnterResultTooltip,
             onPressed: () => _abrirFormularioResultadoPartido(partido),
+          ),
+        );
+      }
+
+      // Suspender (o quitar la suspensión): también los partidos que aún no se han jugado; no con el rival retirado
+      if (!partido.rivalRetirado) {
+        botones.add(
+          IconButton(
+            key: const ValueKey('accion-suspender'),
+            icon: Icon(
+              partido.suspendido
+                  ? Icons.event_available
+                  : Icons.pause_circle_outline,
+              color: colorSuspendido,
+            ),
+            tooltip: partido.suspendido
+                ? _t.matchSuspendRemoveButton
+                : _t.matchSuspendMenuAction,
+            onPressed: () async {
+              if (await suspenderOQuitarSuspension(context, partido)) {
+                await _recargar();
+              }
+            },
           ),
         );
       }

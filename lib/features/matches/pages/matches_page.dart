@@ -18,6 +18,7 @@ import '../services/match_service.dart';
 import '../../auth/models/perfil_app.dart';
 import '../../auth/services/auth_manager.dart';
 import '../../auth/services/perfil_service.dart';
+import '../widgets/etiqueta_suspendido.dart';
 
 class MatchesPage extends StatefulWidget {
   /// Solo para tests: sustituyen al servicio de partidos y a la carga del perfil (los equipos de la cuenta).
@@ -413,6 +414,9 @@ class PartidoListaCard extends StatelessWidget {
 
     if (partido.estaDescansando) {
       tarjeta = _buildDescansoCard(context);
+    } else if (partido.suspendido && !partido.cancelado) {
+      // Suspendido: sigue visible con su fecha y el motivo, sin cuenta atrás ni "pendiente de resultado"
+      tarjeta = _buildProximoCard(context, suspendido: true);
     } else if (partido.rivalRetirado) {
       // El rival se ha retirado: el partido no se juega, sin resultado ni cuenta atrás
       tarjeta = _buildProximoCard(context, retirado: true);
@@ -507,7 +511,11 @@ class PartidoListaCard extends StatelessWidget {
     );
   }
 
-  Widget _buildProximoCard(BuildContext context, {bool retirado = false}) {
+  Widget _buildProximoCard(
+    BuildContext context, {
+    bool retirado = false,
+    bool suspendido = false,
+  }) {
     return Card(
       margin: const EdgeInsets.only(bottom: 12),
       shape: _shapeTipo,
@@ -518,10 +526,12 @@ class PartidoListaCard extends StatelessWidget {
           children: [
             _buildHeader(
               context,
-              retirado
+              suspendido
+                  ? AppLocalizations.of(context).matchStatusSuspended
+                  : retirado
                   ? AppLocalizations.of(context).matchRivalWithdrawn
                   : AppLocalizations.of(context).matchUpcoming,
-              retirado ? Icons.event_busy : Icons.sports_soccer,
+              retirado || suspendido ? Icons.event_busy : Icons.sports_soccer,
             ),
 
             const SizedBox(height: 10),
@@ -555,6 +565,16 @@ class PartidoListaCard extends StatelessWidget {
                 ),
               ),
 
+            if (suspendido)
+              Padding(
+                padding: const EdgeInsets.only(top: 6),
+                child: BloqueSuspendido(
+                  motivo: partido.motivoSuspension,
+                  conNotaFecha: true,
+                  alineacion: CrossAxisAlignment.start,
+                ),
+              ),
+
             ..._filaAcciones(context),
           ],
         ),
@@ -572,6 +592,9 @@ class PartidoListaCard extends StatelessWidget {
   List<Widget> _filaAcciones(BuildContext context) {
     // Un partido que no se juega no se añade al calendario
     if (partido.rivalRetirado) return const [];
+
+    // Suspendido: sin "Añadir a mi calendario" (aún no tiene fecha nueva); la clasificación sigue
+    if (partido.suspendido) return _botonClasificacion(context);
 
     final calendario = partido.dia != null && !partido.cancelado
         ? BotonAnadirCalendario(

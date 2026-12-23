@@ -93,6 +93,10 @@ class CabeceraFicha {
   /// El rival se ha retirado: el partido no se juega ("Rival retirado" en lugar del estado y la cuenta atrás).
   final bool rivalRetirado;
 
+  /// El partido está suspendido (ver MatchModel.suspendido). La ficha no trae un estado nuevo: sale como próximo.
+  final bool suspendido;
+  final String? motivoSuspension;
+
   /// Cómo se llama el club en todo lo que se ve (el backend antiguo manda "Mutxamel CF"; el nuevo, quizá, con puntos).
   static const String nombreClub = 'Mutxamel C.F.';
 
@@ -135,6 +139,8 @@ class CabeceraFicha {
     this.escudoRivalUrl,
     this.rivalEsPropio = false,
     this.rivalRetirado = false,
+    this.suspendido = false,
+    this.motivoSuspension,
     this.mutxamelLocal,
     this.enCasaElsOms,
     this.goleadores = const [],
@@ -158,6 +164,8 @@ class CabeceraFicha {
       escudoRivalUrl: json['escudoRivalUrl'] as String?,
       rivalEsPropio: json['rivalEsPropio'] as bool? ?? false,
       rivalRetirado: json['rivalRetirado'] as bool? ?? false,
+      suspendido: json['suspendido'] as bool? ?? false,
+      motivoSuspension: _textoONull(json['motivoSuspension']),
       mutxamelLocal: json['mutxamelLocal'] as bool?,
       enCasaElsOms: json['enCasaElsOms'] as bool?,
       goleadores: _lista(json['goleadores'], GoleadorFicha.fromJson),

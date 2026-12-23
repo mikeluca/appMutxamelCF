@@ -66,6 +66,9 @@ enum FaseCompartir {
   descanso,
   finalizado,
   cancelado,
+
+  /// Suspendido: sin nueva fecha, la etiqueta dice "SUSPENDIDO".
+  suspendido,
 }
 
 /// Cómo acabó el partido para nosotros.
@@ -244,14 +247,17 @@ class DatosCompartir {
         c.dia!.month == ahora.month &&
         c.dia!.day == ahora.day;
 
-    final fase = switch (c.estado) {
-      EstadoFicha.enJuego =>
-        descansando ? FaseCompartir.descanso : FaseCompartir.enJuego,
-      EstadoFicha.descanso => FaseCompartir.descanso,
-      EstadoFicha.finalizado => FaseCompartir.finalizado,
-      EstadoFicha.cancelado => FaseCompartir.cancelado,
-      EstadoFicha.proximo => esHoy ? FaseCompartir.hoy : FaseCompartir.proximo,
-    };
+    final fase = c.suspendido && c.estado == EstadoFicha.proximo
+        ? FaseCompartir.suspendido
+        : switch (c.estado) {
+            EstadoFicha.enJuego =>
+              descansando ? FaseCompartir.descanso : FaseCompartir.enJuego,
+            EstadoFicha.descanso => FaseCompartir.descanso,
+            EstadoFicha.finalizado => FaseCompartir.finalizado,
+            EstadoFicha.cancelado => FaseCompartir.cancelado,
+            EstadoFicha.proximo =>
+              esHoy ? FaseCompartir.hoy : FaseCompartir.proximo,
+          };
 
     final etiqueta = switch (fase) {
       FaseCompartir.enJuego =>
@@ -259,6 +265,7 @@ class DatosCompartir {
       FaseCompartir.descanso => t.shareLabelHalftime,
       FaseCompartir.finalizado => t.shareLabelFinal,
       FaseCompartir.cancelado => t.shareLabelCancelled,
+      FaseCompartir.suspendido => t.matchSuspendedShareLabel,
       FaseCompartir.hoy => t.shareLabelMatchDay,
       FaseCompartir.proximo => t.shareLabelNextMatch,
     };
@@ -269,6 +276,7 @@ class DatosCompartir {
       FaseCompartir.descanso => t.fichaStatusHalftime,
       FaseCompartir.finalizado => t.shareStatusFinal,
       FaseCompartir.cancelado => t.fichaStatusCancelled,
+      FaseCompartir.suspendido => t.matchStatusSuspended,
       _ => [fecha, ?horaONull].where((s) => s.isNotEmpty).join(' · '),
     };
 

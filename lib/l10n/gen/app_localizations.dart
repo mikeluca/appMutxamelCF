@@ -9485,6 +9485,126 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'Periodo guardado. No cambia ningún entrenamiento.'**
   String get holidayOnlyThemeSaved;
+
+  /// No description provided for @matchStatusSuspended.
+  ///
+  /// In es, this message translates to:
+  /// **'Suspendido'**
+  String get matchStatusSuspended;
+
+  /// No description provided for @matchSuspendedPendingDate.
+  ///
+  /// In es, this message translates to:
+  /// **'Pendiente de nueva fecha'**
+  String get matchSuspendedPendingDate;
+
+  /// No description provided for @matchModePlayed.
+  ///
+  /// In es, this message translates to:
+  /// **'Jugado'**
+  String get matchModePlayed;
+
+  /// No description provided for @matchModeSuspended.
+  ///
+  /// In es, this message translates to:
+  /// **'Suspendido'**
+  String get matchModeSuspended;
+
+  /// No description provided for @matchSuspendReasonLabel.
+  ///
+  /// In es, this message translates to:
+  /// **'Motivo (opcional)'**
+  String get matchSuspendReasonLabel;
+
+  /// No description provided for @matchSuspendReasonHelp.
+  ///
+  /// In es, this message translates to:
+  /// **'Lo verá todo el mundo. No pongas nombres ni datos personales.'**
+  String get matchSuspendReasonHelp;
+
+  /// No description provided for @matchSuspendNotifyLabel.
+  ///
+  /// In es, this message translates to:
+  /// **'Avisar al equipo'**
+  String get matchSuspendNotifyLabel;
+
+  /// No description provided for @matchSuspendNotifyHelp.
+  ///
+  /// In es, this message translates to:
+  /// **'Jugadores, familias y cuerpo técnico recibirán una notificación.'**
+  String get matchSuspendNotifyHelp;
+
+  /// No description provided for @matchSuspendButton.
+  ///
+  /// In es, this message translates to:
+  /// **'Marcar como suspendido'**
+  String get matchSuspendButton;
+
+  /// No description provided for @matchSuspendedSaved.
+  ///
+  /// In es, this message translates to:
+  /// **'Partido marcado como suspendido.'**
+  String get matchSuspendedSaved;
+
+  /// No description provided for @matchSuspendRemoveButton.
+  ///
+  /// In es, this message translates to:
+  /// **'Quitar suspensión'**
+  String get matchSuspendRemoveButton;
+
+  /// No description provided for @matchSuspendRemoved.
+  ///
+  /// In es, this message translates to:
+  /// **'Suspensión quitada.'**
+  String get matchSuspendRemoved;
+
+  /// No description provided for @matchSuspendDiscardTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'¿Descartar los goles?'**
+  String get matchSuspendDiscardTitle;
+
+  /// No description provided for @matchSuspendDiscardMessage.
+  ///
+  /// In es, this message translates to:
+  /// **'Si marcas el partido como suspendido se perderán los goles que has escrito y no has guardado.'**
+  String get matchSuspendDiscardMessage;
+
+  /// No description provided for @matchSuspendDiscardConfirm.
+  ///
+  /// In es, this message translates to:
+  /// **'Descartar'**
+  String get matchSuspendDiscardConfirm;
+
+  /// No description provided for @matchSuspendMenuAction.
+  ///
+  /// In es, this message translates to:
+  /// **'Suspender partido'**
+  String get matchSuspendMenuAction;
+
+  /// No description provided for @matchSuspendDialogTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Suspender partido'**
+  String get matchSuspendDialogTitle;
+
+  /// No description provided for @matchSuspendChangeDateWarning.
+  ///
+  /// In es, this message translates to:
+  /// **'Al cambiar la fecha, el partido dejará de estar suspendido.'**
+  String get matchSuspendChangeDateWarning;
+
+  /// No description provided for @matchSuspendedShareLabel.
+  ///
+  /// In es, this message translates to:
+  /// **'SUSPENDIDO'**
+  String get matchSuspendedShareLabel;
+
+  /// No description provided for @weekendSuspended.
+  ///
+  /// In es, this message translates to:
+  /// **'Suspendidos'**
+  String get weekendSuspended;
 }
 
 class _AppLocalizationsDelegate

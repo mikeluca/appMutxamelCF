@@ -285,10 +285,14 @@ class _ConvocatoriaFormPageState extends State<ConvocatoriaFormPage> {
     });
   }
 
-  /// Un partido admite convocatoria si no está cancelado, no es anterior a hoy y todavía no
+  /// Un partido admite convocatoria si no está cancelado ni suspendido, no es anterior a hoy y todavía no
   /// tiene una (el servidor lo vuelve a comprobar al guardar).
   bool _admiteConvocatoria(MatchModel partido) {
-    if (partido.cancelado || partido.tieneConvocatoria == true) return false;
+    if (partido.cancelado ||
+        partido.suspendido ||
+        partido.tieneConvocatoria == true) {
+      return false;
+    }
 
     final dia = partido.dia;
 

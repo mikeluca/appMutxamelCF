@@ -9,6 +9,9 @@ import '../../auth/models/perfil_app.dart';
 import '../../convocatorias/pages/convocatoria_form_page.dart';
 import '../../matches/models/match_model.dart';
 import '../../matches/pages/resultado_partido_form_page.dart';
+import '../../matches/services/match_service.dart';
+import '../../matches/widgets/etiqueta_suspendido.dart';
+import '../../matches/widgets/suspender_partido_dialog.dart';
 import '../models/coordinacion_model.dart';
 import '../services/coordinacion_service.dart';
 
@@ -16,6 +19,9 @@ import '../services/coordinacion_service.dart';
 /// resultados pendientes, equipos que descansan y equipos sin partido.
 class FinDeSemanaPage extends StatefulWidget {
   final CoordinacionService? servicio;
+
+  /// Solo para tests: el servicio con el que se suspende un partido.
+  final MatchService? matchService;
 
   /// El fin de semana con el que se abre (un día cualquiera de él); sin él, el de hoy.
   final DateTime? fechaInicial;
@@ -28,6 +34,7 @@ class FinDeSemanaPage extends StatefulWidget {
   const FinDeSemanaPage({
     super.key,
     this.servicio,
+    this.matchService,
     this.fechaInicial,
     this.constructorConvocatoria,
     this.constructorResultado,
@@ -130,22 +137,37 @@ class _FinDeSemanaPageState extends State<FinDeSemanaPage> {
     );
   }
 
-  void _abrirResultado(PartidoPanelModel partido) {
+  void _abrirResultado(PartidoPanelModel partido, {bool suspendido = false}) {
     _abrir(
       widget.constructorResultado?.call(partido) ??
-          ResultadoPartidoFormPage(
-            partido: MatchModel(
-              id: partido.partidoId,
-              equipoId: partido.equipoId,
-              categoria: '',
-              equipo: partido.equipo,
-              rival: partido.rival,
-              dia: partido.dia,
-              hora: partido.hora,
-              local: partido.local,
-            ),
-          ),
+          ResultadoPartidoFormPage(partido: _partidoDe(partido, suspendido)),
     );
+  }
+
+  MatchModel _partidoDe(PartidoPanelModel partido, bool suspendido) {
+    return MatchModel(
+      id: partido.partidoId,
+      equipoId: partido.equipoId,
+      categoria: '',
+      equipo: partido.equipo,
+      rival: partido.rival,
+      dia: partido.dia,
+      hora: partido.hora,
+      local: partido.local,
+      suspendido: suspendido,
+      motivoSuspension: partido.motivoSuspension,
+    );
+  }
+
+  /// Suspende el partido sin esperar al resultado (diálogo con motivo y aviso) y recarga la pantalla.
+  Future<void> _suspender(PartidoPanelModel partido) async {
+    final cambiado = await suspenderOQuitarSuspension(
+      context,
+      _partidoDe(partido, false),
+      servicio: widget.matchService,
+    );
+
+    if (cambiado && mounted) await _recargar();
   }
 
   @override
@@ -255,6 +277,30 @@ class _FinDeSemanaPageState extends State<FinDeSemanaPage> {
                           .trim(),
                   onTap: () => _abrirResultado(p),
                   tipoRecordatorio: tipoRecordatorioResultado,
+                  conSuspender: true,
+                ),
+            ],
+          ),
+        if (datos.suspendidos.isNotEmpty)
+          _construirSeccion(
+            titulo: _t.weekendSuspended,
+            color: colorSuspendido,
+            cantidad: datos.suspendidos.length,
+            hijos: [
+              for (final p in datos.suspendidos)
+                ListTile(
+                  key: ValueKey('suspendido-${p.partidoId}'),
+                  title: Text(
+                    '${p.equipo} - ${nombreRivalVisible(p.rival)}',
+                  ),
+                  subtitle: Text(
+                    [
+                      '${_fechaCorta(p.dia)} ${p.hora ?? ''}'.trim(),
+                      if (p.motivoSuspension != null) p.motivoSuspension!,
+                    ].join(' · '),
+                  ),
+                  trailing: const Icon(Icons.chevron_right),
+                  onTap: () => _abrirResultado(p, suspendido: true),
                 ),
             ],
           ),
@@ -388,6 +434,7 @@ class _FinDeSemanaPageState extends State<FinDeSemanaPage> {
     required String subtitulo,
     required VoidCallback onTap,
     required String tipoRecordatorio,
+    bool conSuspender = false,
   }) {
     return ListTile(
       title: Text('${partido.equipo} - ${nombreRivalVisible(partido.rival)}'),
@@ -395,6 +442,16 @@ class _FinDeSemanaPageState extends State<FinDeSemanaPage> {
       trailing: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
+          if (conSuspender)
+            IconButton(
+              key: ValueKey('suspender-${partido.partidoId}'),
+              tooltip: _t.matchSuspendMenuAction,
+              icon: const Icon(
+                Icons.pause_circle_outline,
+                color: colorSuspendido,
+              ),
+              onPressed: () => _suspender(partido),
+            ),
           _construirBotonRecordar(partido, tipoRecordatorio),
           const Icon(Icons.chevron_right),
         ],

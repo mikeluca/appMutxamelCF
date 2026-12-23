@@ -1942,6 +1942,26 @@
   "holidayOnlyThemeLabel": "Només tema (no lleva entrenaments ni avisa)",
   "holidayOnlyThemeBadge": "Només tema",
   "holidayThemeHelp": "Mentre dure el període, la pantalla d'arrencada de l'app porta adorns d'aquella època. Activa \"Només tema\" per a dates en què s'entrena amb normalitat.",
-  "holidayOnlyThemeSaved": "Període guardat. No canvia cap entrenament."
+  "holidayOnlyThemeSaved": "Període guardat. No canvia cap entrenament.",
+  "matchStatusSuspended": "Suspès",
+  "matchSuspendedPendingDate": "Pendent de nova data",
+  "matchModePlayed": "Jugat",
+  "matchModeSuspended": "Suspès",
+  "matchSuspendReasonLabel": "Motiu (opcional)",
+  "matchSuspendReasonHelp": "Ho veurà tothom. No hi posis noms ni dades personals.",
+  "matchSuspendNotifyLabel": "Avisar l'equip",
+  "matchSuspendNotifyHelp": "Jugadors, famílies i cos tècnic rebran una notificació.",
+  "matchSuspendButton": "Marcar com a suspès",
+  "matchSuspendedSaved": "Partit marcat com a suspès.",
+  "matchSuspendRemoveButton": "Treure la suspensió",
+  "matchSuspendRemoved": "Suspensió treta.",
+  "matchSuspendDiscardTitle": "Descartar els gols?",
+  "matchSuspendDiscardMessage": "Si marques el partit com a suspès es perdran els gols que has escrit i no has guardat.",
+  "matchSuspendDiscardConfirm": "Descartar",
+  "matchSuspendMenuAction": "Suspendre el partit",
+  "matchSuspendDialogTitle": "Suspendre el partit",
+  "matchSuspendChangeDateWarning": "En canviar la data, el partit deixarà d'estar suspès.",
+  "matchSuspendedShareLabel": "SUSPÈS",
+  "weekendSuspended": "Suspesos"
 
 }

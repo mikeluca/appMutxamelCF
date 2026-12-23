@@ -5501,4 +5501,68 @@ class AppLocalizationsEs extends AppLocalizations {
   @override
   String get holidayOnlyThemeSaved =>
       'Periodo guardado. No cambia ningún entrenamiento.';
+
+  @override
+  String get matchStatusSuspended => 'Suspendido';
+
+  @override
+  String get matchSuspendedPendingDate => 'Pendiente de nueva fecha';
+
+  @override
+  String get matchModePlayed => 'Jugado';
+
+  @override
+  String get matchModeSuspended => 'Suspendido';
+
+  @override
+  String get matchSuspendReasonLabel => 'Motivo (opcional)';
+
+  @override
+  String get matchSuspendReasonHelp =>
+      'Lo verá todo el mundo. No pongas nombres ni datos personales.';
+
+  @override
+  String get matchSuspendNotifyLabel => 'Avisar al equipo';
+
+  @override
+  String get matchSuspendNotifyHelp =>
+      'Jugadores, familias y cuerpo técnico recibirán una notificación.';
+
+  @override
+  String get matchSuspendButton => 'Marcar como suspendido';
+
+  @override
+  String get matchSuspendedSaved => 'Partido marcado como suspendido.';
+
+  @override
+  String get matchSuspendRemoveButton => 'Quitar suspensión';
+
+  @override
+  String get matchSuspendRemoved => 'Suspensión quitada.';
+
+  @override
+  String get matchSuspendDiscardTitle => '¿Descartar los goles?';
+
+  @override
+  String get matchSuspendDiscardMessage =>
+      'Si marcas el partido como suspendido se perderán los goles que has escrito y no has guardado.';
+
+  @override
+  String get matchSuspendDiscardConfirm => 'Descartar';
+
+  @override
+  String get matchSuspendMenuAction => 'Suspender partido';
+
+  @override
+  String get matchSuspendDialogTitle => 'Suspender partido';
+
+  @override
+  String get matchSuspendChangeDateWarning =>
+      'Al cambiar la fecha, el partido dejará de estar suspendido.';
+
+  @override
+  String get matchSuspendedShareLabel => 'SUSPENDIDO';
+
+  @override
+  String get weekendSuspended => 'Suspendidos';
 }
